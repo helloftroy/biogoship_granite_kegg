@@ -7686,3 +7686,17 @@ between abundance (before depth and platform are removed) and read pairs sequenc
 interquartile range). All genes are detected more often with more sequencing; for prokaryotic genes the effect grows
 with gene length, and in core prokaryotic KOs long genes gain share and short genes lose it, as expected from the 50%
 coverage filter on mapped reads.
+
+## R76. External sets: reads downloaded; mapping environment ready (2026-11-28)
+
+- The user reports the external reads (Tara Pacific, JGI, EMO BON) downloaded on Morrill (R31, R55). Whether full runs or
+  the 20 M-pair subsample (`.sub` markers) was used is to be confirmed from `map_reads.sbatch --list`.
+- `cluster/setup_mapping_env.sbatch` ran (job 89983, 2026-11-28, service partition, 7 s, the environment already
+  existed): minimap2 2.28-r1209, samtools 1.18, trimmomatic 0.39, Python 3.11.9 in `conda_envs/bgs-mapping`. Their
+  pipeline copy at 402e528; MD5 OK for `resources/adapters.fa`, `scripts/filter_sam_header.py`,
+  `scripts/count_biogoship_annotations.py`, `scripts/count_biogoship_taxa.py`. Reference directory: `.fasta` 212.0 GB,
+  `.mmi` 470.5 GB, taxonomy 29.3 GB, eggNOG 105.7 GB.
+- morrill partition as printed: one node, morrill-01-01, 64 cores, 257,524 MB. `map_reads.sbatch` asks for 32 cores and
+  128 GB per task, so at most two tasks run at once on that node; with `-I32g` minimap2 loads the index in parts of
+  about 32 Gbases, expected to fit in 128 GB (to be confirmed by the pilot).
+- Next: `bash cluster/map_reads.sbatch --list`, then the pilot (`--array=0`, smallest run).

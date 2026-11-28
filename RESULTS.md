@@ -7700,3 +7700,9 @@ coverage filter on mapped reads.
   128 GB per task, so at most two tasks run at once on that node; with `-I32g` minimap2 loads the index in parts of
   about 32 Gbases, expected to fit in 128 GB (to be confirmed by the pilot).
 - Next: `bash cluster/map_reads.sbatch --list`, then the pilot (`--array=0`, smallest run).
+- `map_reads.sbatch --list` (2026-11-28, `logs/map_runs_20261128_093300.tsv`): 302 runs downloaded and listed, 3 still
+  downloading; none mapped yet. 606 `.sub` markers, i.e. the 20 M-pair subsample mode (R55) for all listed runs (2
+  files per run) plus 2 files of runs still downloading. The listed sizes (smallest SRR12937823, JGI, 4.8 Gbp; largest
+  ERR11733546, 95.6 Gbp) are ENA full-run base counts used only for ordering; on disk each run is ≤ 20 M pairs, so each
+  should map as a single 50 M-pair chunk. Scratch: 287 TB free of 455 TB. The first pilot submission did not run (a
+  `<stamp>` placeholder was pasted literally); resubmit with the printed line.

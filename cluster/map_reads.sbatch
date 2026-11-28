@@ -36,9 +36,10 @@
 #    logs/map_runs_<stamp>.tsv and prints the sbatch commands:
 #      cd /scratch/morrill/users/$USER/biogoship_granite_kegg
 #      bash cluster/map_reads.sbatch --list
-# 2. Pilot on the smallest run, then all (at most 20 at a time):
+# 2. Pilot on the smallest run, then all, packed into TASKS array tasks (the per-user submit limit rejects one task
+#    per run; the pilot used 23.8 GB, so 48 GB is ample; a 20 M-pair run takes ~4.9 h at 32 threads):
 #      sbatch --account=191001-364393 --array=0 --export=ALL,RUNLIST=logs/map_runs_<stamp>.tsv cluster/map_reads.sbatch
-#      sbatch --account=191001-364393 --array=0-<n-1>%20 --export=ALL,RUNLIST=... cluster/map_reads.sbatch
+#      sbatch --account=191001-364393 --mem=48G --array=0-60 --export=ALL,RUNLIST=...,TASKS=61 cluster/map_reads.sbatch
 # Resumable: re-submit the same command; finished steps and runs are skipped.
 # Outputs per run, data/external/<set>/mapping/<run>/:
 #   <run>.sorted.bam (KEEP_BAM=0 deletes it), <run>.coverage, <run>.flagstat,
@@ -80,11 +81,24 @@ EOF
   n="$(wc -l < "${list}" | tr -d ' ')"
   echo "List: ${list}"
   echo "Pilot:  sbatch --account=191001-364393 --array=0 --export=ALL,RUNLIST=${list} cluster/map_reads.sbatch"
-  echo "All:    sbatch --account=191001-364393 --array=0-$((n - 1))%20 --export=ALL,RUNLIST=${list} cluster/map_reads.sbatch"
+  echo "All:    sbatch --account=191001-364393 --mem=48G --array=0-60 --export=ALL,RUNLIST=${list},TASKS=61 cluster/map_reads.sbatch"
+  echo "        (61 tasks, <= $(( (n + 60) / 61 )) runs each in sequence; keep TASKS equal to the array size)"
   exit 0
 fi
 
 RUNLIST="${RUNLIST:?Set RUNLIST to the list from: bash cluster/map_reads.sbatch --list}"
+
+# TASKS=N (array 0..N-1): task i maps list lines i, i+N, i+2N, ... one after another, so N stays under the per-user
+# submit limit (QOSMaxSubmitJobPerUserLimit counts every array element). Unset: one run per task, line = task id.
+if [ -n "${TASKS:-}" ] && [ -z "${MAP_CHILD:-}" ]; then
+  nlines="$(wc -l < "${RUNLIST}" | tr -d ' ')"
+  rc=0
+  for ((j = SLURM_ARRAY_TASK_ID; j < nlines; j += TASKS)); do
+    echo "=== $(date '+%F %T') task ${SLURM_ARRAY_TASK_ID}: list line $((j + 1)) of ${nlines}"
+    MAP_CHILD=1 SLURM_ARRAY_TASK_ID="${j}" bash "${REPO_ROOT}/cluster/map_reads.sbatch" || { rc=1; echo "line $((j + 1)) failed" >&2; }
+  done
+  exit "${rc}"
+fi
 MAP_ENV="${MAP_ENV:-${SCRATCH_USER_DIR}/conda_envs/bgs-mapping}"
 PIPE="${BGS_PIPELINE:-${SCRATCH_USER_DIR}/biogoship-metagenomics/mapping_pipeline}"
 INDEX="${INDEX:-${REPO_ROOT}/data/reference/biogoship_2026/biogoship_2026_database_v2.mmi}"

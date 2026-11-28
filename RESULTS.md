@@ -7727,7 +7727,7 @@ coverage filter on mapped reads.
   (~4.9 h for a 20 M-pair run; ~36,000 core-hours). Wall time ≈ 1,475 h / number of concurrent tasks (2 → ~31 days;
   10 → ~6 days; 20 → ~3 days).
 - `sinfo -p morrill` (2026-11-28): 100 nodes of 64 cores and 257,524 MB each (morrill-01-01..48, 02-01..48, 03-01..04);
-  77 idle, 7 mix, 1 maint, 15 drain. The full array (`--array=0-301%20`) was rejected with
+  74 idle, 8 mix, 1 maint, 17 drain. The full array (`--array=0-301%20`) was rejected with
   `QOSMaxSubmitJobPerUserLimit`: each array element counts as one submitted job. Fix: `map_reads.sbatch` takes
   `TASKS=N`. Array task i then maps list lines i, i+N, i+2N, … one after another; the per-run steps are unchanged.
   Planned submission: 61 tasks (≤ 5 runs each, ~25 h per task at the pilot rate, under the 48 h limit; resumable),

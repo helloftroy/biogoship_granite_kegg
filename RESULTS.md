@@ -7706,3 +7706,23 @@ coverage filter on mapped reads.
   ERR11733546, 95.6 Gbp) are ENA full-run base counts used only for ordering; on disk each run is ≤ 20 M pairs, so each
   should map as a single 50 M-pair chunk. Scratch: 287 TB free of 455 TB. The first pilot submission did not run (a
   `<stamp>` placeholder was pasted literally); resubmit with the printed line.
+- Pilot (job 90034, array 0, SRR12937823, JGI, sample JGI_3300038299; node morrill-03-02, 32 threads; 2026-11-28
+  09:38–13:29, 3.85 h). Since this node is not morrill-01-01, the morrill partition has more than the one node listed
+  above (to be checked with `sinfo`).
+  | step | wall |
+  |---|---|
+  | trimmomatic | 8.5 min (15,893,945 pairs in; 15,654,196 both surviving, 98.49%; forward only 0.87%, reverse only 0.16%, dropped 0.48%) |
+  | split | 0.25 min (one chunk) |
+  | minimap2 | 12,686.8 s = 3.52 h; CPU 332,225 s (26.2 of 32 threads busy on average); peak RSS 23.78 GB |
+  | filter_sam_header | 6.5 min |
+  | sort | 3.3 min (3,027,393 reference sequences with reads) |
+  | merge, coverage, flagstat | 1.0 min |
+- Pilot summary.tsv: bases 4,799,971,390 (ENA full run); pairs after trim 15,654,196; primary reads 31,308,392 (= 2 ×
+  pairs); primary mapped 23,037,273 (73.6%); references with reads 3,027,393; references with ≥ 50% coverage 580,449.
+- Resources: peak memory 23.8 GB, so 128 GB per task is far more than needed; 48 GB is ample (sort uses in-memory
+  blocks of default size). minimap2 dominates (~0.81 ms wall per trimmed pair at 32 threads).
+- Projection for all 305 runs, pairs = min(ENA read_count, 20 M): EMO BON 131 runs, 2,620 M pairs (all at the cap);
+  JGI 90 runs, 1,776 M (75 at the cap); Tara Pacific 84 runs, 1,680 M (all at the cap); total 6.08 G pairs. At the
+  pilot rate: minimap2 ~1,370 task-hours plus ~0.35 h per run of other steps (~107 h), ~1,475 task-hours at 32 threads
+  (~4.9 h for a 20 M-pair run; ~36,000 core-hours). Wall time ≈ 1,475 h / number of concurrent tasks (2 → ~31 days;
+  10 → ~6 days; 20 → ~3 days).

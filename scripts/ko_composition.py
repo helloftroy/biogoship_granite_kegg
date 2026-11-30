@@ -39,6 +39,10 @@ from water_mass_test import features  # noqa: E402
 OUT = REPO / "data" / "results" / "ko_composition"
 MIN_PREV = 0.5
 LEVEL = 6
+if "--level" in sys.argv:  # R81: --level 7 (species) -> data/results/ko_composition/level7/
+    LEVEL = int(sys.argv[sys.argv.index("--level") + 1])
+    if LEVEL != 6:
+        OUT = OUT / f"level{LEVEL}"
 LOG: list = []
 
 
@@ -212,7 +216,7 @@ def main():
     for m in pred:
         out[f"frac_{m}"] = out[f"r2_{m}"] / out["ceiling"].clip(lower=0.1)
     out = out.join(pd.read_csv(REPO / "data" / "targets" / "domain_split" / "ko_classes.csv", index_col=0))
-    car = pd.read_csv(kc.OUT / "level6" / "ko_carrier.csv", index_col="ko")[["carrier", "dominance"]]
+    car = pd.read_csv(kc.OUT / "level6" / "ko_carrier.csv", index_col="ko")[["carrier", "dominance"]].add_suffix("_genus")
     out = out.join(car)
     out.round(4).to_csv(OUT / "ko_composition.csv")
     summary(out)

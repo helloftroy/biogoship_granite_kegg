@@ -8145,3 +8145,151 @@ have under half their reads assigned to a genus.
 - Caveats: the gene content is a pooled average per genus, so any species or strain turnover inside a genus counts as
   "gene content". Species level (level 7, stashed) would tighten this. The two ribosomal proteins (RP-L11, RP-L14) in
   the set are probably mapping / coverage artefacts, not adaptation.
+
+## R81. Species check of the 27 gene-content KOs; platform-group test for taxa; patchy KOs in the composition test (2026-11-30)
+
+### 1. Species-level composition test (level 7)
+`scripts/ko_composition.py --level 7` (outputs `data/results/ko_composition/level7/`; log
+`data/results/ko_composition_level7_run.log`). Same design as R80, with species as carriers: 2,047 species in ≥ 50% of
+libraries (of 7,812 seen) + "other species".
+- **Coverage drops.** The species-assigned share of a KO's reads has median 0.752 (10–90%: 0.407–0.863), against
+  0.962 for genus. The unassigned residual now holds a median 0.256 of the KO CLR's tile variance (genus: 0.054).
+  Eukaryotic KOs: coverage 0.281.
+- Species composition, Granite held-out R² median 0.303 over 2,048 columns.
+- All KOs (median R², R² / ceiling): oracle 0.379 / 0.552; Granite route −0.026 / −0.039; Granite direct 0.105 /
+  0.151. By reference-gene domain (oracle / route / direct): eukaryotic 0.385 / 0.210 / 0.252; mixed 0.408 / −0.034 /
+  0.091; prokaryotic 0.366 / −0.055 / 0.087. With 25% of reads unassigned at species, the species oracle is lower
+  than the genus oracle overall. Genus stays the main level.
+- **The 27 genus-level gene-content KOs (R80)**, R² direct / genus oracle / species oracle (species coverage):
+  - **Explained once species are known (18):** mtsT 0.505 / 0.344 / 0.480 (0.890); ams 0.470 / 0.356 / 0.537;
+    glsA 0.467 / 0.125 / 0.488; K07069 0.417 / 0.181 / 0.529; QTRT2 0.417 / 0.302 / 0.329; dgkA 0.401 / 0.245 /
+    0.708; mntB 0.375 / 0.173 / 0.380; fiu 0.364 / 0.262 / 0.459; thiY 0.343 / 0.240 / 0.293; petM 0.294 / 0.193 /
+    0.462; acoR 0.290 / 0.034 / 0.367; hipO 0.276 / 0.106 / 0.555; dihydroflavonol-4-reductase 0.273 / 0.088 / 0.339;
+    PMM 0.239 / 0.054 / 0.182; creatinase 0.208 / −0.046 / 0.379; polC 0.140 / −0.031 / 0.165; PUDP 0.095 / −0.037
+    / 0.460; kynB 0.080 / −0.024 / 0.027.
+  - **Still ≥ 0.1 ahead of the species oracle (9):** ATPeF0C 0.407 / 0.155 / 0.175 (coverage 0.169); NOP2 0.380 /
+    0.272 / 0.227 (0.102); alpha-1,3-glucan synthase 0.372 / −0.022 / 0.042 (0.045); poxB 0.345 / 0.147 / 0.138
+    (0.156); **ureAB 0.282 / 0.083 / 0.086 (0.854)**; RP-L11 0.208 / −0.066 / −0.058 (0.468); **moaC 0.132 / 0.031 /
+    0.016 (0.740)**; mod 0.106 / −0.040 / −0.039 (0.254); RP-L14 0.039 / −0.073 / −0.074 (0.414).
+- Species-level gene-content set: 76 KOs, of which only 6 overlap the genus set. The new ones are mostly
+  cyanobacterial core genes (ndhC/D/E/J/K/L/M, kaiB/C, pebA, cpeB, chlN, ccmK, mntA/C) and others whose species
+  assignment is incomplete. These reflect species-level coverage gaps, not adaptation.
+- **Reading.** Most of the genus-level "gene content" signal is species turnover inside the genus. Mostly this is
+  Pelagibacter ecotypes and Prochlorococcus clades carrying different flexible genes (mtsT, glsA, hipO, creatinase,
+  petM, dgkA). That is still a real signal Granite sees, but it is taxonomic at the species level, not within-species
+  adaptation. Two KOs keep a signal beyond the species composition with good coverage: **urease (ureAB)** and
+  **moaC** (molybdopterin synthesis). The other seven survivors have species coverage ≤ 0.47 or are ribosomal
+  proteins (likely mapping artefacts).
+
+### 2. Platform-group test for taxa (planned in the R77 addendum)
+`scripts/taxa_platform_test.py` (outputs `data/results/taxa_main_model/platform_test.csv`, `platform_summary.txt`).
+- Every taxon of R77 (1,237, domain to genus) is fitted and scored inside one platform group only, cruise held out.
+  - NovaSeq X: 7 cruises, 657 tiles.
+  - NovaSeq 6000: 6 cruises, 558 tiles.
+  - No platform term; the read-pair spline is removed in-sample within the group. Granite (32 PCs) vs temperature
+    spline, cv penalty.
+- Also: Granite R² on raw targets vs adjusted (full data); drop = raw − adjusted.
+
+Named taxa (R² Granite raw / adjusted / temperature adjusted; drop; within NovaSeq X Granite / temp; within NovaSeq
+6000 Granite / temp):
+
+| Taxon | raw | adjusted | temp adj | drop | X: Granite | X: temp | 6000: Granite | 6000: temp |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pelagophyceae (class) | 0.219 | 0.068 | −0.036 | 0.151 | 0.103 | −0.143 | −0.043 | −0.084 |
+| Pelagomonas (genus) | 0.373 | 0.214 | 0.050 | 0.159 | 0.288 | −0.003 | 0.107 | −0.133 |
+| Mamiellophyceae | 0.420 | 0.363 | 0.159 | 0.057 | 0.004 | 0.012 | −0.004 | −0.078 |
+| Micromonas | 0.493 | 0.466 | 0.300 | 0.027 | 0.201 | 0.134 | 0.369 | 0.276 |
+| Prochlorococcus_A | 0.793 | 0.774 | 0.675 | 0.019 | 0.453 | 0.375 | 0.698 | 0.784 |
+
+- 93 of 1,237 taxa drop by ≥ 0.1 after technical removal. Inside the groups, Granite − temperature: NovaSeq X median
+  +0.037 (≥ +0.05 for 43); NovaSeq 6000 median +0.031 (≥ +0.05 for 33); ≥ +0.05 in both groups for 21. Granite R²
+  > 0.1 in both groups for 41 of the 93.
+- Largest drops: Prochlorococcus_B 0.419 → 0.011 (within 6000: Granite 0.549, temp 0.433; within X: −0.020 /
+  −0.345); Pelagibacter 0.240 → −0.001 (6000: 0.127 / −0.181; X: −0.272 / −0.369); Labyrinthulales 0.216 → 0.007;
+  CACKLF01 0.519 → 0.326; Heterolobosea 0.266 → 0.099 (6000: 0.390 / 0.231); Pelagibacteraceae 0.376 → 0.213;
+  Halieaceae 0.375 → 0.218 (X: 0.274 / 0.054). Full list: `platform_summary.txt`.
+- All taxa: median Granite R² full (adjusted) 0.142, within X 0.029, within 6000 0.051. Granite − temperature: full
+  +0.021, within X +0.024, within 6000 −0.002. Fewer cruises and a narrower range give lower R² inside a group; the
+  Granite − temperature gap is the comparison that matters.
+- **Reading.** For **Pelagomonas**, the signal the in-sample removal took out is biological: inside each platform
+  group, Granite beats temperature by 0.29 (NovaSeq X) and 0.24 (NovaSeq 6000). For the class Pelagophyceae, it holds
+  inside NovaSeq X (+0.25) but not inside NovaSeq 6000, where both are below 0. The platform group is a set of whole
+  cruises, so removing it also removes real between-cruise differences for some taxa. For about a quarter of the
+  taxa that drop (21 of 93, ≥ +0.05 in both groups) the removed part is at least partly biological. The in-sample
+  removal is therefore conservative. The headline taxon results (R77) are a lower bound for taxa such as Pelagomonas,
+  Prochlorococcus_B (inside NovaSeq 6000) and Heterolobosea.
+
+### 3. Patchy (hurdle) KOs in the composition test
+`scripts/ko_composition_hurdle.py` (outputs `data/results/ko_composition/hurdle_composition.csv`,
+`hurdle_summary.txt`; build cached in `hurdle_build.pkl`; log `data/results/ko_composition_hurdle_run.log`).
+- Same gene content per genus as R80: 648 genera + other, training cruises only, unassigned reads as the residual.
+- The 5,808 hurdle KOs of R75 (212 also core), 1,111 tiles. Every hurdle tile maps to one main-model tile, for the
+  Granite-predicted composition.
+- **Presence:** within-cruise AUC (cruise-size weighted, as `hurdle_kos.scores`) of the composition-expected log share
+  (tile mean over kept samples). Oracle uses the observed composition, route the Granite-predicted one. Ranking only,
+  no calibration, no technical term.
+- **Abundance where present:** technical part removed in-sample on present tiles; per-KO linear calibration on
+  training tiles; pooled R².
+- **Ceiling:** from sample pairs within a tile where the KO is present in both; ≥ 10 pairs needed (NaN for 225 KOs).
+- **Domain:** read-based eukaryotic share (R67/R75).
+
+| Patchy KOs | n | Presence AUC: oracle | route | Granite alone | base (Granite + tech) | tech | Abundance R²: oracle | route | Granite | Ceiling | Genus coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| all | 5,808 | 0.748 | 0.608 | 0.626 | 0.648 | 0.553 | 0.430 | 0.083 | 0.090 | 0.742 | 0.614 |
+| eukaryotic | 2,756 | 0.752 | 0.622 | 0.635 | 0.642 | 0.534 | 0.541 | 0.262 | 0.251 | 0.788 | 0.474 |
+| mixed | 1,055 | 0.716 | 0.597 | 0.618 | 0.643 | 0.562 | 0.343 | 0.039 | 0.089 | 0.735 | 0.604 |
+| prokaryotic | 1,997 | 0.758 | 0.580 | 0.610 | 0.664 | 0.596 | 0.318 | −0.084 | −0.018 | 0.666 | 0.963 |
+
+- Abundance R² / ceiling, median (all patchy): oracle 0.626, route 0.129, direct 0.144.
+- Presence: Granite alone beats the oracle by ≥ 0.05 AUC for 167 KOs (prokaryotic 85, mixed 54, eukaryotic 28; median
+  coverage 0.89); the oracle beats Granite by ≥ 0.05 for 4,929. Abundance: Granite beats the oracle by ≥ 0.1 R² for
+  82 (prokaryotic 40, mixed 28, eukaryotic 14); the oracle beats Granite for 4,895.
+- With genus coverage ≥ 0.8:
+  - Presence candidates (97). Top: mcrA (AUC Granite 0.905 vs oracle 0.743), nrsD 0.890 / 0.800, SLC7A14 0.869 /
+    0.317, rifE, abrB, pcpB, barbiturase 0.840 / 0.613, Kv1 channels KCNA2/4/5 (~0.83–0.84 vs 0.43–0.44), togN,
+    manZ 0.821 / 0.617.
+  - Abundance candidates (50). Top: sdrC_D_E 0.430 / 0.266, PM20D1 0.423 / 0.182, tctE 0.413 / 0.148, ndx1, PIGA,
+    srlB, K07069, nagG 0.337 / −0.071, nos2, L2HGDH, acbC, rihC.
+  - Not interpreted yet: several look like rare-gene or annotation oddities (Kv channels, rifamycin PKS, mcrA in
+    surface water).
+- Focus genes (presence AUC oracle / route / Granite / base / tech; abundance R² oracle / Granite; coverage):
+
+| Gene | Prevalence | Oracle | Route | Granite | Base | Tech | Abund oracle | Abund Granite | Coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| nifH | 0.275 | 0.713 | 0.517 | 0.629 | 0.624 | 0.515 | 0.673 | −0.143 | 0.946 |
+| nifD | 0.151 | 0.843 | 0.579 | 0.696 | 0.696 | 0.588 | 0.488 | −0.095 | 0.917 |
+| nifK | 0.325 | 0.849 | 0.467 | 0.484 | 0.530 | 0.536 | 0.528 | −0.028 | 0.964 |
+| amoA | 0.164 | 0.856 | 0.693 | 0.665 | 0.672 | 0.613 | 0.706 | −0.066 | 0.987 |
+| amoB | 0.146 | 0.900 | 0.687 | 0.690 | 0.719 | 0.579 | 0.505 | −0.060 | 0.979 |
+| amoC | 0.170 | 0.845 | 0.694 | 0.653 | 0.666 | 0.602 | 0.659 | −0.012 | 0.945 |
+| nasA | 0.767 | 0.749 | 0.587 | 0.584 | 0.686 | 0.655 | 0.466 | 0.010 | 0.959 |
+| phnJ | 0.885 | 0.673 | 0.517 | 0.683 | 0.701 | 0.665 | 0.168 | 0.004 | 0.992 |
+
+**Core KOs regrouped by read-based domain** (to match the patchy KOs; median R² oracle / route / direct; R² /
+ceiling; genus coverage): all 3,933: 0.556 / 0.019 / 0.105; 0.802 / 0.029 / 0.151; 0.962. Eukaryotic 265: 0.601 /
+0.306 / 0.310; 0.894 / 0.454 / 0.467; 0.442. Mixed 489: 0.447 / 0.060 / 0.123; 0.720 / 0.085 / 0.183; 0.810.
+Prokaryotic 3,179: 0.563 / −0.005 / 0.088; 0.795 / −0.007 / 0.129; 0.967.
+
+**Combined table for the future figure:** `data/results/ko_composition/ko_composition_all.csv`, 9,741 KO rows:
+- Core: 3,933 KOs (265 eukaryotic, 489 mixed, 3,179 prokaryotic). Columns: abundance R² for oracle, route and direct;
+  ceiling; genus coverage; species oracle and species coverage.
+- Patchy: 5,808 KOs (2,756 eukaryotic, 1,055 mixed, 1,997 prokaryotic). Also has presence AUC for oracle, route,
+  Granite, base and tech, and prevalence.
+- Read-based domain for both sets.
+
+**Reading (core + patchy).**
+- **The same picture holds for patchy genes.** If the genus composition were known, it would predict where a patchy
+  gene is present (within-cruise AUC 0.748, against Granite 0.626) and how abundant it is where present (0.430 vs
+  0.090; 63% vs 14% of the ceiling). This holds for both prokaryotic and eukaryotic genes.
+  - Nitrogen fixation and ammonia oxidation are clear examples. Their presence follows the community (nif and amo
+    oracle AUC 0.71–0.90), as does their abundance (oracle R² 0.49–0.71), while Granite reaches 0.48–0.70 AUC and no
+    abundance skill.
+- **The route through Granite-predicted genera matches Granite-direct for presence** (0.608 vs 0.626), for eukaryotic
+  abundance (0.262 vs 0.251), and for eukaryotic core KOs (0.306 vs 0.310). For eukaryotic genes, "what Granite sees"
+  and "what Granite predicts about the community" coincide.
+- **For prokaryotic genes, the bottleneck is predicting the bacterial and archaeal community from space.** It is not
+  a lack of taxonomic signal in the genes. Core oracle 0.563 vs direct 0.088; patchy abundance oracle 0.318 vs direct
+  −0.018.
+- **Very few genes carry a signal beyond taxonomy.** Core: 27 at genus level, of which 2 survive species level with
+  good coverage (ureAB, moaC). Patchy: 82 for abundance and 167 for presence at genus level, not yet checked at species
+  level.

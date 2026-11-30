@@ -299,3 +299,12 @@ band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey
 - **Shows:** as ko_carrier.png, with carriers at genus level (107 genera; panel b: the 14 carrying the most KOs).
 - **Regenerate:** `OMP_NUM_THREADS=4 python scripts/ko_carrier.py --level 6 --parts build fit figure` (~15 min; needs
   the level-6 stash, R79).
+
+### ko_composition.png / .pdf (R80; anchor-figure candidate)
+- **Shows:** a, per KO: Granite-direct held-out R² against the taxonomy oracle (observed genus composition × gene
+  content per genus from training cruises); circled, the 27 KOs with a gene-content signal (direct ahead of oracle
+  and route by ≥ 0.1); labelled mtsT, glsA, ureAB, petM. b, Granite direct against the taxonomy route through
+  Granite-predicted genera. c, held-out R² / within-tile ceiling for oracle, route, direct, by KO domain
+  (reference-gene share). Colour: domain.
+- **Regenerate:** `OMP_NUM_THREADS=4 python scripts/ko_composition.py` (~15 min; needs the level-6 stash, R79), then
+  `python scripts/ko_composition.py --figure`.

@@ -7858,6 +7858,20 @@ depth and control filters) and the features (32 PCs vs full embedding).
 - Genus-level carriers for R78: the user is downloading the 38 coverage_50 zips to ~/Downloads (2026-11-30). They
   will be stashed at level 6 with `merge_ko_counts.py ... --stash-levels 6`.
 
+**R77 addendum 2 (2026-11-30): genera vs KOs, against the ceiling.** The user's suggested one-liner was "at genus
+level, taxa and KOs are similarly predictable". The numbers say otherwise:
+
+| Features | n | Median R² (Granite) | Median within-tile ceiling | Median R² / ceiling | Pooled explained |
+|---|---:|---:|---:|---:|---:|
+| Genera (in ≥ 90% of samples) | 429 | 0.273 | 0.856 | 0.37 | 35.35% |
+| Core KOs (in ≥ 90% of samples) | 3,933 | 0.105 | 0.741 | 0.15 | 16.86% |
+| Families / phyla | 315 / 75 | 0.111 / 0.099 | 0.791 / 0.705 | 0.18 / 0.16 | 21.87% / 27.27% |
+
+Abundant genera are about 2.5 times as predictable as core KOs, both in R² and as a share of the ceiling. KOs are
+about as predictable as families and phyla.
+Line for the paper: "Function is harder to see from space than genus-level taxonomy: core KOs reach a median 15% of
+their within-tile ceiling, against 37% for abundant genera; KOs are about as predictable as phyla and families."
+
 ## R78. Each KO against its main carrier: "rides along" vs adaptation (2026-11-30; draft anchor figure)
 
 **Question (user).** Plot each KO's predictability against its main carrier taxon's. On the diagonal the gene rides
@@ -8048,3 +8062,86 @@ AG-422-B15 0.020 / 0.704; MED-G13 0.069 / 0.625; MB11C04 −0.009 / 0.244; CACNX
 - Implication for the figure: a single-carrier axis works for eukaryotes and for single-carrier genes; for bacteria
   a better test is the KO predicted from its full carrier profile (next).
 - Not yet done: that full-profile test; species level (level 7 is stashed).
+
+## R80. Composition-weighted test: does each KO ride along with genus composition? (2026-11-30)
+
+**Design** (user spec; `scripts/ko_composition.py`, outputs `data/results/ko_composition/{ko_composition.csv,
+summary.txt}`, log `data/results/ko_composition_run.log`, figure `figures/output/ko_composition.png/pdf`):
+- **Gene content** per genus, estimated on the training cruises only, fold by fold: f_kg = Σ c_kg/T ÷ Σ G_g/T.
+  - c_kg = reads of KO k assigned to genus g (level-6 files, R79).
+  - G_g = all KO reads of genus g.
+  - T = all KO reads of the sample (level 2).
+- **Genera:** 648 genera present in ≥ 50% of libraries (from 358, every 4th library; 4,227 genera seen) are kept
+  individually. The other assigned genera are pooled into one "other genera" carrier.
+- **Reads without a genus** are the residual term and are not modelled. Coverage is reported per KO.
+- **Taxonomy route:** a KO's expected share among genus-assigned reads is Σ_g f_kg π_g. This is turned into a CLR over the
+  3,933 KOs, averaged per tile like the targets, with the technical part removed in-sample.
+  - **Oracle:** π observed in the held-out tile.
+  - **Granite route:** π predicted from the genus CLR (649 columns), fitted like the main model (32 PCs, cv penalty,
+    cruise held out). Genus composition held-out R² median 0.164 over the 649 columns.
+  - Both routes share one linear calibration per KO (intercept + slope), fitted on the training tiles with the observed
+    composition. Median slope 1.015 (IQR 0.858–1.181): the composition expectation is close to the right scale without
+    any fitting.
+- **Granite direct** = the main model (predictions_clr_all_granite_cv).
+- **Scoring:** held-out R² against the main model's adjusted KO CLR, pooled over 13 folds, 1,216 → 1,215 tiles,
+  1,416 samples. Also scored as R² / within-tile ceiling (`ko_ceiling.csv`, floor 0.1).
+- Runtime about 15 min locally.
+
+**Coverage.** Genus-assigned share of a KO's reads: median 0.962 (10–90%: 0.646–0.985). The unassigned residual's
+share of the KO CLR's tile variance: median 0.054. By domain (reference-gene share; > 0.9 eukaryotic, ≤ 0.1
+prokaryotic):
+
+| Domain | KOs | Coverage | Residual share | Oracle R² | Granite route R² | Granite direct R² | Rides along | Gene-content signal |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Prokaryotic | 2,143 | 0.969 | 0.040 | 0.551 | −0.005 | 0.087 | 1,003 | 13 |
+| Mixed | 1,305 | 0.955 | 0.063 | 0.564 | 0.007 | 0.091 | 598 | 9 |
+| Eukaryotic | 485 | 0.501 | 0.654 | 0.553 | 0.234 | 0.252 | 362 | 5 |
+| All | 3,933 | 0.962 | 0.054 | 0.556 | 0.019 | 0.105 | 1,963 | 27 |
+
+(The figure, which uses the 4-decimal table, counts 2,144 / 1,304 / 485 KOs per domain.) Eukaryotic KOs: 242 of 485
+have under half their reads assigned to a genus.
+
+**All KOs** (median R², IQR, R² / ceiling):
+
+| Route | Median R² | IQR | Median R² / ceiling |
+|---|---:|---|---:|
+| Oracle (observed genera) | 0.556 | 0.400–0.692 | 0.802 |
+| Granite route (predicted genera) | 0.019 | −0.095–0.166 | 0.029 |
+| Granite direct | 0.105 | 0.013–0.224 | 0.151 |
+
+- The oracle exceeds the ceiling for 488 KOs. That is possible because it reads the held-out tile's own composition,
+  so it shares that tile's sampling; the ceiling is not a hard limit for the oracle.
+- Direct − route: median +0.075; ≥ +0.1 for 1,583 KOs; ≤ −0.1 for 35. r(route, direct) 0.799.
+- Direct − oracle: median −0.414; direct ahead by ≥ 0.1 for 29; oracle ahead by ≥ 0.1 for 3,698. r(oracle, direct) 0.471.
+- By direct skill: direct < 0.1 (1,911 KOs): route −0.076, oracle 0.452. Direct 0.1–0.3 (1,454): route 0.103, oracle
+  0.609. Direct ≥ 0.3 (568): route 0.331, oracle 0.704.
+- Rides along (oracle ≥ half the ceiling and direct within 0.1 of the route): 1,963.
+- Gene-content signal (direct ahead of both route and oracle by ≥ 0.1): 27 KOs. Oracle / route / direct R²:
+  - Pelagibacter-led: mtsT 0.344 / −0.178 / 0.505; ams (amylosucrase) 0.356 / −0.173 / 0.470; glsA 0.125 / 0.081 /
+    0.467; acoR 0.034 / −0.027 / 0.290; ureAB 0.083 / −0.082 / 0.282; hipO 0.106 / −0.158 / 0.276;
+    dihydroflavonol-4-reductase 0.088 / −0.028 / 0.273; creatinase 0.208; RP-L11 0.208; moaC 0.132; RP-L14 0.039.
+  - Actinomarina-led: K07069 0.417; mntB 0.375; PMM 0.239.
+  - Prochlorococcus_A-led: dgkA 0.245 / −0.250 / 0.401; thiY 0.343; petM 0.294; PUDP 0.095.
+  - Others: fiu (AG-339-G14) 0.364; poxB 0.345; ATPeF0C 0.407; polC 0.140; mod 0.106; kynB 0.080.
+  - Eukaryote-led, low coverage (0.10–0.24; residual share 0.87–2.29): QTRT2, NOP2, alpha-1,3-glucan synthase.
+
+**Reading.**
+- **Taxonomy could explain most of each gene.** With the genus composition known exactly, a fixed gene content per
+  genus (learned on other cruises) explains a median 0.556 of a KO's variance, 80% of its ceiling, for prokaryotic,
+  mixed and eukaryotic KOs alike. Most KOs ride along with the community as a whole, not with one main carrier
+  (R79).
+- **What limits Granite is predicting the community, not a gene-specific signal.** Granite-direct beats the taxonomy
+  route through predicted genera for prokaryotic KOs (0.087 vs −0.005). It is far below the oracle (0.105 vs 0.556),
+  and only 27 KOs beat the oracle by ≥ 0.1. Predicting the KO directly beats predicting its 649 carriers and summing:
+  errors in the parts do not cancel, while the direct fit only needs the combination. That makes direct > route a
+  statistical advantage, not evidence of gene content.
+- **Eukaryotic KOs: the route through predicted genera works** (0.234 vs direct 0.252), despite half their reads
+  lacking a genus. Their predictability is that of the eukaryotic genera that carry them (with R75, R79).
+- **Gene-content candidates are few and coherent.** The 27 KOs that Granite predicts better than the exact taxonomy
+  are mostly Pelagibacter nutrient-acquisition genes: the ECF transporter mtsT, urease, glutaminase, amylosucrase,
+  hippurate hydrolase, creatinase. Also Prochlorococcus petM, thiY and dgkA, and the manganese transporter mntB. These
+  are flexible-genome genes whose share within the carrier tracks the environment. This fits R79 (Pelagibacter KOs
+  above their carrier) and the urea / pho genes of R73.
+- Caveats: the gene content is a pooled average per genus, so any species or strain turnover inside a genus counts as
+  "gene content". Species level (level 7, stashed) would tighten this. The two ribosomal proteins (RP-L11, RP-L14) in
+  the set are probably mapping / coverage artefacts, not adaptation.

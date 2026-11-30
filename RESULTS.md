@@ -7608,6 +7608,13 @@ platform group, which is constant within a cruise; numpy warned about it.)
 **Hurdle rerun (R71) returned.** `fit_shard0–23.csv` and `base_shard0–23.csv` (5,808 KOs each, complete) came back to
 the repo root and were moved to `data/results/hurdle/`. Summary and figure: next session.
 
+**Decision (user, 2026-11-24).** The main figures and the hurdle analysis stay on Granite (+ read-pair depth +
+platform). Choosing "best" input combinations would blur two separate questions, "what is seen from space" and "how
+well can we predict genes". R73/R74 (what adds to Granite; what the PCs encode: PC1 ocean colour/productivity, PC2
+blue bands + temperature, PC3 SST/latitude, PC5–7 red/NIR brightness; PC5–32 + SST + mixed layer helps eukaryotic KOs
+and C but not prokaryotic KOs) are kept as a candidate standalone paper section, to be decided later. The hurdle rerun
+(R75) therefore uses Granite, not the R73 winner.
+
 ## R75. Patchy KOs rerun with read-pair depth (hurdle fits back from Morrill): numbers and figure (2026-11-24)
 
 The Morrill array (`cluster/hurdle_read_pairs.sbatch`, 24 shards) returned complete: `fit_shard*.csv` and
@@ -7732,3 +7739,94 @@ coverage filter on mapped reads.
   `TASKS=N`. Array task i then maps list lines i, i+N, i+2N, … one after another; the per-run steps are unchanged.
   Planned submission: 61 tasks (≤ 5 runs each, ~25 h per task at the pilot rate, under the 48 h limit; resumable),
   48 GB per task.
+
+## R77. Taxa as targets rerun under the main-model setup (R22 redone; 2026-11-30)
+
+**Why.** R22 (taxa modestly predictable; genus median R² ~0.27–0.29; Granite's clearest wins Pelagophyceae and
+Mamiellophyceae; Prochlorococcus_A 0.77) used the old setup: all 1,432 taxon samples, no technical removal, per-target
+GCV penalty, full embedding. Rerun with the setup of the paper's main model (R59/R71).
+
+**Setup** (`scripts/taxa_main_model.py`, outputs `data/results/taxa_main_model/{scores.csv, taxon_r2.csv,
+summary.txt}`, targets restricted to the KO samples in `targets/`):
+- Same samples and tiles as the KO main model: 1,416 samples in 1,215 tiles (ko_samples.csv: depth ≤ 10 m, ≥ 1e5 KO
+  reads, no controls); samples sharing a Granite tile averaged.
+- Targets: the coverage_50 taxon CLRs of R21 (taxa in ≥ 90% of samples), domain to genus.
+- Technical part removed in-sample per taxon: platform group + 8-knot spline of log10 read pairs (R71).
+- Ridge, penalty per taxon by leave-cruise-out inside the training cruises ("cv"); 13 cruises held out.
+- Models: Granite (32 PCs), temperature spline, PCs + temperature, OLCI + SST + mixed layer.
+- Ceiling per taxon: 1 − within-tile variance / non-technical variance, from replicate samples in a tile (as
+  `module_predictability.py`). Fraction = R² / max(ceiling, 0.1).
+- Runtime: about 1.5 min for all ranks, run locally.
+
+**Pooled explained (% of non-technical variance) and median taxon R²** (R22 medians: temperature / Granite / PCs + temperature)
+
+| Rank | Taxa | Granite | Temperature | PCs + temp | OLCI + SST + MLD | Median R² Granite / temp / PCs + temp / sat | R22 medians | Median ceiling | Median R² / ceiling (Granite) |
+|---|---:|---:|---:|---:|---:|---|---|---:|---:|
+| Domain | 4 | 29.01 | 16.32 | 28.53 | 29.58 | 0.256 / −0.016 / 0.259 / 0.223 | – | 0.892 | 0.289 |
+| Phylum | 75 | 27.27 | 27.21 | 27.07 | 28.57 | 0.099 / 0.072 / 0.078 / 0.129 | 0.12 / 0.09 / 0.14 | 0.705 | 0.163 |
+| Class | 161 | 23.50 | 22.58 | 23.75 | 23.00 | 0.042 / 0.017 / 0.030 / 0.028 | 0.05 / 0.05 / 0.07 | 0.682 | 0.078 |
+| Order | 253 | 21.48 | 19.26 | 21.53 | 20.39 | 0.068 / 0.025 / 0.052 / 0.057 | 0.05 / 0.06 / 0.09 | 0.726 | 0.120 |
+| Family | 315 | 21.87 | 18.54 | 22.12 | 20.44 | 0.111 / 0.079 / 0.105 / 0.104 | 0.12 / 0.10 / 0.13 | 0.791 | 0.180 |
+| Genus | 429 | 35.35 | 31.52 | 35.63 | 33.23 | 0.273 / 0.245 / 0.273 / 0.250 | 0.27 / 0.28 / 0.29 | 0.856 | 0.370 |
+
+Median technical share of a taxon's variance: 0.052 (domain), 0.076, 0.070, 0.066, 0.060, 0.053 (genus). For
+comparison, KOs (R71): all KOs Granite 16.86%, ceiling median 0.741.
+
+Taxa where Granite beats temperature by ≥ 0.1 R² / temperature beats Granite by ≥ 0.1 / Granite R² ≥ 0.5: phylum 16 / 3
+/ 5; class 26 / 6 / 12; order 49 / 8 / 17; family 74 / 20 / 24; genus 98 / 24 / 101.
+
+**Taxa named in R22** (R² Granite / temperature / PCs + temp / OLCI + SST + MLD; ceiling; [R22 Granite vs temperature])
+
+| Taxon | Rank | Granite | Temp | PCs + temp | Sat + MLD | Ceiling | R22 |
+|---|---|---:|---:|---:|---:|---:|---|
+| Bacteria | domain | 0.348 | 0.034 | 0.346 | 0.278 | 0.882 | 0.35 vs 0.05 |
+| Archaea | domain | 0.165 | −0.091 | 0.171 | 0.169 | 0.903 | 0.18 vs −0.05 |
+| Eukaryota | domain | 0.549 | 0.561 | 0.536 | 0.561 | 0.931 | 0.48 vs 0.55 |
+| Viruses | domain | 0.008 | −0.065 | 0.001 | 0.051 | 0.820 | neither |
+| Mamiellophyceae | class | 0.363 | 0.159 | 0.327 | 0.304 | 0.928 | 0.43 vs 0.14 |
+| Pelagophyceae | class | 0.068 | −0.036 | 0.050 | 0.059 | 0.955 | 0.36 vs 0.03 |
+| Pelagomonas | genus | 0.214 | 0.050 | 0.181 | 0.193 | 0.943 | 0.48 vs 0.18 |
+| Micromonas | genus | 0.466 | 0.300 | 0.469 | 0.223 | 0.916 | – |
+| Prochlorococcus_A | genus | 0.774 | 0.675 | 0.773 | 0.595 | 0.953 | 0.77 vs 0.69 |
+| MED727 | genus | 0.710 | 0.702 | 0.733 | 0.660 | 0.898 | 0.71 vs 0.68 |
+| TMED170 | genus | 0.490 | 0.553 | 0.497 | 0.536 | 0.790 | 0.48 vs 0.54 |
+| Pelagibacter (higher-ceiling of the two genera of that name) | genus | 0.516 | 0.584 | 0.512 | 0.609 | 0.941 | 0.21 vs 0.12 (name match uncertain) |
+| Nitrosopumilus | genus | 0.299 | 0.343 | 0.304 | −0.293 | 0.341 | 0.34 vs 0.17 |
+
+Largest Granite − temperature gaps, class: Bacillariophyta (diatoms) 0.033 vs −0.412; Bacilli 0.279 vs −0.033;
+Prymnesiophyceae 0.042 vs −0.253; Pyramimonadales 0.037 vs −0.223; Mamiellophyceae 0.363 vs 0.159. Genus:
+Fragilariopsis 0.010 vs −0.467; AG-339-G14 0.570 vs 0.136; MGIIa-I 0.194 vs −0.222; MGIIb-O1 0.181 vs −0.231;
+Lentimonas 0.388 vs −0.023. Largest temperature − Granite gaps, class: Flavobacteria 0.245 vs 0.401; Actinobacteria_X
+0.425 vs 0.548; SAR324 0.293 vs 0.409; Cytophagia 0.444 vs 0.559. Genus: GCA-2707915 −0.074 vs 0.396. Best Granite
+classes: Acidimicrobiia 0.721, Cyanobacteriia 0.719, Heimdallarchaeia 0.669; best genera: CACIJG01 0.808, TMED96 0.787,
+CACNYO01 0.783, Prochlorococcus_A 0.774 (all with ceilings 0.91–0.98).
+
+**Why Pelagophyceae fell (0.36 → 0.07).** Granite R² by setup (cv / GCV penalty; adjusted = technical removed):
+
+| Taxon | Technical share | adjusted, cv | adjusted, GCV | raw, cv | raw, GCV |
+|---|---:|---:|---:|---:|---:|
+| Pelagophyceae | 0.089 | 0.068 | 0.121 | 0.219 | 0.264 |
+| Pelagomonas | 0.114 | 0.214 | 0.259 | 0.373 | 0.417 |
+| Mamiellophyceae | 0.061 | 0.363 | 0.371 | 0.420 | 0.425 |
+| Micromonas | 0.049 | 0.466 | 0.484 | 0.493 | 0.499 |
+| Prochlorococcus_A | 0.022 | 0.774 | 0.776 | 0.793 | 0.795 |
+
+Removing the technical part costs Pelagophyceae 0.15 R², although that part is only 9% of its variance. So the part
+Granite predicted is the part aligned with platform/read pairs. The platform group is a set of whole cruises, so
+cruise-level differences in Pelagophyceae fall into the technical term whether they are technical or real. The per-taxon
+cv penalty costs another ~0.05 vs GCV. The remaining ~0.1 against R22 comes from the sample set (1,416 vs 1,432 samples;
+depth and control filters) and the features (32 PCs vs full embedding).
+
+**Reading.**
+- R22's overall picture holds: taxa are modestly predictable, best at genus (median Granite R² 0.273, 37% of the
+  within-tile ceiling) and weakest at class/order. Granite and temperature tie at most ranks; Granite leads more often
+  than it trails (genus: 98 vs 24 taxa by ≥ 0.1).
+- Domain level: Granite predicts the bacterial (0.348) and archaeal (0.165) shares and temperature does not (0.034,
+  −0.091); eukaryotes tie (0.549 vs 0.561). As R22.
+- Prochlorococcus_A stays at 0.77 (temperature 0.68). Mamiellophyceae / Micromonas remain Granite wins (0.36 vs 0.16;
+  0.47 vs 0.30). Pelagophyceae / Pelagomonas no longer count as a clear win: the advantage shrinks to 0.10 / 0.16 at low
+  R², because most of their predicted signal was cruise-level and aligned with platform.
+- Granite's largest new margins are over taxa that temperature predicts worse than the mean (diatoms, Fragilariopsis,
+  Prymnesiophyceae, MGII Poseidoniales; temperature R² −0.2 to −0.5): there Granite mainly avoids a wrong extrapolation
+  rather than predicting well (R² near 0–0.2).
+- Not yet done: a taxon figure; cruise-level vs within-cruise split per taxon.

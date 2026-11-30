@@ -19,7 +19,10 @@ spline; Granite 32 PCs; ridge penalty per column by leave-cruise-out; 13 cruises
 Parts: build (sample tables), fit, figure
 Outputs: data/results/ko_carrier/{carrier_samples.csv, within_samples.csv, ko_carrier.csv, carrier_r2.csv,
 summary.txt}; figures/output/ko_carrier.png/pdf
-Usage: OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/ko_carrier.py --parts build fit figure
+Usage: OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/ko_carrier.py --parts build fit figure [--level 6]
+--level n (R79): carriers at level n (6 = genus; data/results/ko_carrier/level<n>/, figures/output/ko_carrier_<rank>.png).
+KO totals and the KO-CLR base always come from the level-2 file, so KO CLR = carrier + within + rest stays exact; the
+carrier and within terms use the level-n file.
 """
 
 import argparse
@@ -31,7 +34,10 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
-OUT = REPO / "data" / "results" / "ko_carrier"
+OUT = REPO / "data" / "results" / "ko_carrier"  # level 2; other levels in OUT / f"level{n}"
+LEVEL = 2
+LEVELFILE = {2: "level_2_phylum_division", 3: "level_3_class", 4: "level_4_order", 5: "level_5_family", 6: "level_6_genus",
+             7: "level_7_species"}  # fmt: skip
 STASH = REPO / "data" / "targets" / "taxa" / "ko_by_taxon"
 FIG = REPO / "figures" / "output"
 SYN = {"Proteobacteria": "Pseudomonadota", "Cyanobacteria": "Cyanobacteriota", "Bacteroidetes/Chlorobi group": "Bacteroidota",
@@ -59,6 +65,19 @@ def phylum(t: pd.Series) -> pd.Series:
     return (dom + ";" + ph).where(~un, "unassigned")
 
 
+def taxkey(t: pd.Series, level: int) -> pd.Series:
+    """Carrier key at a level. Level 2: domain;phylum with GTDB/NCBI synonyms merged. Deeper: domain;<name at that
+    level> (paths of the same name merged across GTDB/NCBI/PR2); placeholders (_X, _XX, Uncultured, Environmental,
+    unclassified, empty) are unassigned."""
+    if level == 2:
+        return phylum(t)
+    dom = t.str.split(";").str[0]
+    name = t.str.split(";").str[level - 1].fillna("").str.strip()
+    low = name.str.lower()
+    un = (name == "") | name.str.contains(r"_X+$") | low.str.startswith(("uncultured", "unclassified", "environmental", "misc."))
+    return (dom + ";" + name).where(~un, "unassigned")
+
+
 def libraries():
     from biogoship.tables import MANIFEST_DIR, REPO_ROOT
     from build_ko_targets import CONTROL, library_samples
@@ -77,33 +96,39 @@ def build():
     info = libraries()
     kos = pd.read_csv(REPO / "data" / "targets" / "ko_clr.csv", nrows=0).columns.drop("sample_key")
     kset = set(kos)
-    ph_tot, ko_ph = {}, {}  # sample -> Series(phylum), sample -> Series((ko, phylum))
+    ph_tot, ko_ph, ko_t2 = {}, {}, {}  # sample -> Series(taxon), Series((ko, taxon)), Series(ko) KO totals at level 2
     missing = 0
     for i, (lib, r) in enumerate(info.iterrows()):
-        f = STASH / lib / "level_2_phylum_division_ko_counts.tsv.gz"
-        if not f.exists():
+        f2 = STASH / lib / "level_2_phylum_division_ko_counts.tsv.gz"
+        f = STASH / lib / f"{LEVELFILE[LEVEL]}_ko_counts.tsv.gz"
+        if not (f.exists() and f2.exists()):
             missing += 1
             continue
         t = pd.read_csv(f, sep="\t", usecols=["taxon", "ko", "count"])
         t["ko"] = t["ko"].str.replace("ko:", "", regex=False)
-        t["ph"] = phylum(t["taxon"])
+        t["ph"] = taxkey(t["taxon"], LEVEL)
         s = r["sample_key"]
+        t2 = t if LEVEL == 2 else pd.read_csv(f2, sep="\t", usecols=["ko", "count"]).assign(ko=lambda x: x["ko"].str.replace("ko:", "", regex=False))
+        c2 = t2[t2["ko"].isin(kset)].groupby("ko")["count"].sum()
+        ko_t2[s] = ko_t2[s].add(c2, fill_value=0) if s in ko_t2 else c2
         a = t.groupby("ph")["count"].sum()
         ph_tot[s] = ph_tot[s].add(a, fill_value=0) if s in ph_tot else a
         b = t[t["ko"].isin(kset)].groupby(["ko", "ph"])["count"].sum()
         ko_ph[s] = ko_ph[s].add(b, fill_value=0) if s in ko_ph else b
         if i % 200 == 0:
             print(f"  {i:,} / {len(info):,} libraries", flush=True)
-    say(f"libraries {len(info):,} ({missing} without a level-2 file); samples {len(ph_tot):,}")
+    say(f"level {LEVEL}: libraries {len(info):,} ({missing} without the level file); samples {len(ph_tot):,}")
     P = pd.DataFrame(ph_tot).T.fillna(0)
     pooled = pd.concat(ko_ph.values()).groupby(level=[0, 1]).sum()
     assigned = pooled.drop("unassigned", level=1, errors="ignore")
     main = assigned.groupby(level=0).idxmax().map(lambda x: x[1])
-    ko_tot = pooled.groupby(level=0).sum()
+    ko_tot = pd.concat(ko_t2.values()).groupby(level=0).sum()  # all KO reads (level 2), so dominance is a share of the KO
     car = pd.DataFrame({"carrier": main, "dominance": assigned.groupby(level=0).max() / ko_tot,
                         "unassigned_share": 1 - assigned.groupby(level=0).sum() / ko_tot}).reindex(kos)  # fmt: skip
     say(f"KOs {len(kos):,}; with a carrier {car['carrier'].notna().sum():,}; carriers {car['carrier'].nunique()}")
     say(car["carrier"].value_counts().head(15).to_string())
+    say(f"share of KO reads at this level (vs level 2): median {(pooled.groupby(level=0).sum() / ko_tot).median():.3f}; "
+        f"unassigned at this level: median {car['unassigned_share'].median():.3f}")  # fmt: skip
     say(f"dominance median {car['dominance'].median():.3f}; >= 0.5 for {(car['dominance'] >= 0.5).sum():,}")
     # carrier CLR over phyla present in >= 90% of samples (carriers always kept)
     prev = (P > 0).mean()
@@ -111,13 +136,13 @@ def build():
     L = np.log(P[cols] + 0.5)
     base = L[[c for c in cols if prev[c] >= 0.9]].mean(axis=1)
     clr = L.sub(base, axis=0)
-    say(f"phyla in the CLR base (>= 90% of samples): {(prev[cols] >= 0.9).sum()}; carrier columns {car['carrier'].nunique()}")
+    say(f"taxa in the CLR base (>= 90% of samples): {(prev[cols] >= 0.9).sum()}; carrier columns {car['carrier'].nunique()}")
     within, rest, kbase = {}, {}, {}
     cvec = car["carrier"].reindex(kos)
     for s, b in ko_ph.items():
         b = b.reset_index()
         b.columns = ["ko", "ph", "count"]
-        tot_k = b.groupby("ko")["count"].sum().reindex(kos).fillna(0).to_numpy()
+        tot_k = ko_t2[s].reindex(kos).fillna(0).to_numpy()
         in_c = b[b["ph"] == b["ko"].map(cvec)].set_index("ko")["count"].reindex(kos).fillna(0).to_numpy()
         lp = np.log(P.loc[s, cvec.to_numpy()].to_numpy() + 0.5)
         within[s] = np.log(in_c + 0.5) - lp
@@ -137,7 +162,7 @@ def build():
     OUT.mkdir(parents=True, exist_ok=True)
     clr[sorted(car["carrier"].dropna().unique())].round(5).rename_axis("sample_key").to_csv(OUT / "carrier_samples.csv")
     W.round(5).rename_axis("sample_key").to_csv(OUT / "within_samples.csv")
-    P.round(2).rename_axis("sample_key").to_csv(OUT / "phylum_reads.csv")
+    P[cols].round(2).rename_axis("sample_key").to_csv(OUT / "taxon_reads.csv")
     car.round(5).rename_axis("ko").to_csv(OUT / "ko_carrier_assign.csv")
 
 
@@ -204,7 +229,7 @@ def figure():
     t = pd.read_csv(OUT / "ko_carrier.csv", index_col="ko").dropna(subset=["r2_ko", "r2_carrier"])
     COL = {"Bacteria": "#33a02c", "Archaea": "#eb6834", "Eukaryota": "#6a3d9a", "Viruses": "#7f7f7f"}
     dom = t["carrier"].str.split(";").str[0]
-    short = lambda c: c.split(";")[1].replace("_X", "")  # noqa: E731
+    short = lambda c: c.split(";")[-1].replace("_X", "")  # noqa: E731
     rng = np.random.default_rng(0)
     fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.7), gridspec_kw={"width_ratios": [1, 1.05, 1]})
     a = ax[0]
@@ -215,7 +240,7 @@ def figure():
     x = t["r2_carrier"] + rng.uniform(-0.012, 0.012, len(t))
     a.scatter(x, t["r2_ko"], s=3, c=dom.map(COL), alpha=0.35, lw=0, zorder=2, rasterized=True)
     n = t["carrier"].value_counts()
-    big = n[n >= 30].index
+    big = n[n >= 30].index[:14]
     xc = t.groupby("carrier")["r2_carrier"].first()
     for c in big:
         g = t[t["carrier"] == c]["r2_ko"]
@@ -223,7 +248,7 @@ def figure():
         a.plot(xc[c], g.median(), "o", ms=3.5, mfc="white", mec="black", mew=0.9, zorder=4)
     a.set_xlim(lo, hi)
     a.set_ylim(lo, hi)
-    a.set_xlabel("Main carrier phylum, held-out R²")
+    a.set_xlabel(f"Main carrier {'phylum' if LEVEL == 2 else LEVELFILE[LEVEL].split('_')[2]}, held-out R²")
     a.set_ylabel("KO, held-out R²")
     above, near, below = (t["gap"] > 0.1).sum(), (t["gap"].abs() <= 0.1).sum(), (t["gap"] < -0.1).sum()
     a.text(lo + 0.03, hi - 0.03, f"above: {above:,}", fontsize=6.5, va="top", color="#333333")
@@ -239,7 +264,7 @@ def figure():
         patch.set_facecolor(COL[c.split(";")[0]])
         patch.set_alpha(0.45)
         patch.set_linewidth(0.6)
-    b.scatter([xc[c] for c in order], pos, marker="D", s=22, color="black", zorder=5, label="carrier phylum")
+    b.scatter([xc[c] for c in order], pos, marker="D", s=22, color="black", zorder=5, label="carrier taxon")
     b.set_yticks(pos, [f"{short(c)} ({n[c]})" for c in order], fontsize=7)
     b.axvline(0, color="#999999", lw=0.6)
     b.set_xlabel("Held-out R²")
@@ -260,18 +285,23 @@ def figure():
     for k, v in COL.items():
         if k != "Viruses":
             c_.scatter([], [], s=12, color=v, label=k)
-    c_.legend(frameon=False, fontsize=6.5, loc="lower right", handletextpad=0.1, title="carrier domain", title_fontsize=6.5)
+    c_.legend(frameon=False, fontsize=6.5, loc="upper right", handletextpad=0.1, title="carrier domain", title_fontsize=6.5)
     for i, axx in enumerate(ax):
         axx.text(-0.2 if i else -0.17, 1.02, "abc"[i], transform=axx.transAxes, fontsize=10, fontweight="bold", va="bottom")
     fig.tight_layout(w_pad=1.2)
     for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"ko_carrier.{ext}", dpi=300)
+        fig.savefig(FIG / f"ko_carrier{'' if LEVEL == 2 else '_' + LEVELFILE[LEVEL].split('_')[2]}.{ext}", dpi=300)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--parts", nargs="+", default=["build", "fit"], choices=["build", "fit", "figure"])
+    ap.add_argument("--level", type=int, default=2, choices=sorted(LEVELFILE), help="carrier level (2 phylum ... 6 genus)")
     a = ap.parse_args()
+    LEVEL = a.level
+    if LEVEL != 2:
+        OUT = OUT / f"level{LEVEL}"
+    OUT.mkdir(parents=True, exist_ok=True)
     if "build" in a.parts:
         build()
     if "fit" in a.parts:

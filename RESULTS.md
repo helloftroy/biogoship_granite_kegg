@@ -7947,3 +7947,104 @@ base), 0.172 (phylum CLR).
   phylum is too coarse for the bacterial half of the question. Levels 3–7 were in the R50 Drive zips (42 GB, 38 files)
   but were not kept; re-stashing level 6 (genus) with `merge_ko_counts.py --stash-levels 6` would allow a genus-carrier
   version.
+
+## R79. All taxonomic levels stashed; KO vs main carrier at genus level (2026-11-30)
+
+**Data.**
+- The user downloaded the cov50 Drive zips again: 39 files `coverage_50-20261130T163424Z-1-001…039.zip`, 42 GB.
+  Content: 3,098 libraries, each with KO / OG / Pfam counts per taxon at levels 1–7.
+  - KO counts, raw / zipped size: level 1 1.74 / 0.41 GB; level 2 5.00 / 0.85; level 3 7.96 / 1.04; level 4 13.73 / 1.46;
+    level 5 18.45 / 1.71; level 6 26.33 / 2.19; level 7 48.38 / 3.26.
+  - OG and Pfam together: about 30 GB zipped, 437 GB raw.
+- Kept, user decision "keep all levels in some capacity": the KO counts at all 7 levels, gzipped, in
+  `data/targets/taxa/ko_by_taxon/<library>/level_<n>_<rank>_ko_counts.tsv.gz`. All 3,098 libraries at every level;
+  folder 10 GB, gitignored.
+  - Command: `merge_ko_counts.py ~/Downloads/coverage_50-*.zip --stash data/targets/taxa/ko_by_taxon --stash-levels 1 2 3 4 5 6 7
+    --level 2 --jobs 4 --out data/results/taxa_levels/ko_counts_cov50_level2_from_2026-11-30_zips.tsv`; log in
+    `stash_2026-11-30.log`.
+  - 14,105 files written. 7,581 already present were kept: levels 1–2 and 1,385 level-4 files from R21. 25 of those
+    level-4 files, chosen at random, are identical to the zip copies.
+- Check: the level-2 table rebuilt from the new zips matches `ko_counts_cov50_all.tsv` for all 3,081 libraries and
+  18,836 KOs (max |diff| 0.00033 counts; totals equal to 6e-13). The zips hold 17 more libraries, the zero-count ones
+  of R50.
+- OG / Pfam (all levels) were not kept locally; the originals stay on Google Drive. The 39 zips were deleted from
+  ~/Downloads after the checks.
+
+**Script.** `scripts/ko_carrier.py --level n` (level 2 = R78, unchanged; rerun, identical to 0.0).
+- Carrier at level n is keyed by domain + the name at that level, so the same genus under GTDB/NCBI/PR2 paths is
+  merged. GTDB-split genera stay separate (Prochlorococcus_A, Pelagibacter vs Pelagibacter_A).
+- Placeholders (`_X`, `_XX`, "Uncultured", "Environmental", "Misc.", "unclassified", empty) are unassigned.
+- KO totals and the KO-CLR base still come from the level-2 file, so KO CLR = carrier + within + rest stays exact
+  (same 28 HLY2202 samples off as in R78). The rest term now also holds reads the level-n file lacks.
+- Outputs `data/results/ko_carrier/level6/`, figure `figures/output/ko_carrier_genus.png/pdf`. About 15 min locally.
+
+**Genus level (level 6).**
+- Coverage: the level-6 file holds 95.7% of a KO's level-2 reads (median over KOs); 4.6% of the KO's reads are
+  unassigned at genus.
+- Carriers: 3,933 KOs carried by 107 genera. Prochlorococcus_A 885, Pelagibacter 755, Micromonas 275, MGIIa-L1 218,
+  Actinomarina 211, MED-G52 143, AAA536-G10 121, SAR86A 108, Parasynechococcus 81, HIMB59 70, AG-339-G14 68, UBA4421
+  55, MED-G14 51, Pelagomonas 51, TMED112 50.
+- **Dominance is low.** The main genus carries a median 22.3% of a KO's reads; ≥ 0.5 for only 496 KOs (level 2:
+  median 0.648, ≥ 0.5 for 2,924).
+- Carrier R² (Granite, KO-CLR base): median 0.456 over the 107 genera (genus CLR 0.442). Other medians: within R²
+  0.114, rest R² 0.217.
+
+Carrier genera with ≥ 30 KOs (median KO R² / carrier R² / within R² / gap / dominance): Prochlorococcus_A 0.192 / 0.787
+/ 0.206 / −0.596 / 0.360; Pelagibacter 0.088 / 0.107 / 0.086 / −0.020 / 0.280; Micromonas 0.317 / 0.328 / 0.204 /
+−0.011 / 0.220; MGIIa-L1 0.129 / 0.035 / −0.008 / +0.094 / 0.183; Actinomarina 0.109 / 0.678 / 0.048 / −0.570 / 0.282;
+MED-G52 0.039 / 0.217 / 0.023 / −0.178; AAA536-G10 −0.010 / 0.390 / 0.042 / −0.400; SAR86A 0.100 / 0.626 / 0.043 /
+−0.526; Parasynechococcus 0.083 / 0.374 / 0.036 / −0.290; HIMB59 0.086 / 0.536 / 0.133 / −0.450; AG-339-G14 0.163 /
+0.605 / 0.108 / −0.442; UBA4421 0.008 / 0.173; Pelagomonas 0.180 / 0.198 / 0.167 / −0.018; MED-G14 0.077 / 0.702;
+TMED112 0.013 / 0.726; UBA8309 0.015 / 0.711; Luminiphilus −0.007 / 0.433; CACIJG01 0.039 / 0.838 / 0.529 / −0.799;
+AG-422-B15 0.020 / 0.704; MED-G13 0.069 / 0.625; MB11C04 −0.009 / 0.244; CACNXK01 0.068 / 0.764; AG-337-I02 0.049 /
+0.456. (Full table: `level6/summary.txt`; Granite and temperature R² per genus in `level6/carrier_r2.csv`.)
+
+**KO vs genus carrier** (3,933 KOs):
+- r(R² KO, R² carrier) 0.167 (Spearman 0.148); level 2 0.355.
+- Gap median −0.310. Above (> +0.1) 297; within ±0.1 911; below (< −0.1) 2,725.
+
+| Group | n | Median R² KO | carrier | within | dominance |
+|---|---:|---:|---:|---:|---:|
+| above | 297 | 0.245 | 0.107 | 0.046 | 0.215 |
+| within ±0.1 | 911 | 0.133 | 0.107 | 0.097 | 0.229 |
+| below | 2,725 | 0.071 | 0.678 | 0.129 | 0.222 |
+
+- By carrier domain (median KO / carrier / within / rest / gap / dominance): Bacteria (3,300) 0.085 / 0.605 / 0.102 /
+  0.281 / −0.409 / 0.234. Archaea (269) 0.123 / 0.035 / −0.005 / −0.027 / +0.069 / 0.178. Eukaryota (364) 0.295 /
+  0.328 / 0.196 / −0.035 / −0.016 / 0.187.
+- By dominance (n; median KO / carrier / gap / within / rest; r(KO, carrier)): < 0.2 (1,669) 0.080 / 0.390 / −0.297 /
+  0.101 / 0.179; r −0.056. 0.2–0.35 (1,347) 0.119 / 0.328 / −0.258 / 0.115 / 0.196; 0.077. 0.35–0.5 (421) 0.095 /
+  0.374 / −0.265 / 0.108 / 0.241; 0.226. 0.5–0.7 (264) 0.129 / 0.787 / −0.432 / 0.142 / 0.417; 0.310. ≥ 0.7 (232)
+  0.340 / 0.787 / −0.394 / 0.137 / 0.485; 0.260.
+- Above the diagonal, by carrier: Pelagibacter 140, MGIIa-L1 104, Micromonas 14, Pelagomonas 11. Top: GPAT3/4
+  (Fragilariopsis, dominance 0.017) 0.397; Pelagibacter-carried aguB 0.511, K07395 0.507, mtsT 0.505 (within 0.683),
+  citramalyl-CoA lyase 0.498, bioY 0.478, ams 0.470, glsA 0.467.
+- Phylum vs genus classification (rows level 2, columns genus):
+
+| Level 2 \ genus | below | within ±0.1 | above | total |
+|---|---:|---:|---:|---:|
+| below | 1,785 | 298 | 93 | 2,176 |
+| within ±0.1 | 774 | 572 | 101 | 1,447 |
+| above | 169 | 38 | 103 | 310 |
+| total | 2,728 | 908 | 297 | 3,933 |
+
+  Of the 273 Pseudomonadota KOs above the diagonal at level 2, 95 stay above at genus. Median gap of the 2,448
+  Pseudomonadota KOs: −0.083 (phylum) → −0.368 (genus).
+
+**Reading.**
+- **Eukaryotic KOs ride along with their genus.** Micromonas KOs 0.317 vs carrier 0.328; Pelagomonas 0.180 vs 0.198;
+  eukaryote median gap −0.016. Their share within the carrier is partly predictable (0.20), consistent with the
+  genus being the unit Granite follows.
+- **For bacteria, "main carrier" stops being a good description at genus level.** Most bacterial KOs are spread
+  over many genera (median 22% in the top one). The KO's abundance is a sum over many lineages, so the predictability
+  of any one genus does not carry over: many SAR86, SAR11-clade and Rhodobacterales genera are well predicted
+  (0.6–0.84) while the KOs they lead are not (0.0–0.2). Only for single-carrier KOs (dominance ≥ 0.7; 232) is KO R²
+  higher (0.340), and even there r(KO, carrier) is only 0.26.
+- **Pelagibacter** is itself barely predictable (0.107), but 140 of its 755 KOs are clearly above it (up to 0.51).
+  These KOs vary with something other than Pelagibacter abundance: other carriers (rest term) or shifts in gene
+  content within the genus. **MGIIa-L1** (carrier 0.035) is similar for Archaea.
+- Phylum-level "above" (R78) is mostly not adaptation within Pseudomonadota: 169 of the 310 fall below their genus.
+  The genus-level "above" set (297) is the better candidate list.
+- Implication for the figure: a single-carrier axis works for eukaryotes and for single-carrier genes; for bacteria
+  a better test is the KO predicted from its full carrier profile (next).
+- Not yet done: that full-profile test; species level (level 7 is stashed).

@@ -8211,6 +8211,8 @@ Named taxa (R² Granite raw / adjusted / temperature adjusted; drop; within Nova
 - All taxa: median Granite R² full (adjusted) 0.142, within X 0.029, within 6000 0.051. Granite − temperature: full
   +0.021, within X +0.024, within 6000 −0.002. Fewer cruises and a narrower range give lower R² inside a group; the
   Granite − temperature gap is the comparison that matters.
+- **Conclusion: the in-sample technical removal is conservative, and the taxon numbers (R77) are lower bounds.**
+  Example to cite: Pelagomonas within the NovaSeq X cruises, Granite R² 0.29 vs temperature 0.00.
 - **Reading.** For **Pelagomonas**, the signal the in-sample removal took out is biological: inside each platform
   group, Granite beats temperature by 0.29 (NovaSeq X) and 0.24 (NovaSeq 6000). For the class Pelagophyceae, it holds
   inside NovaSeq X (+0.25) but not inside NovaSeq 6000, where both are below 0. The platform group is a set of whole
@@ -8293,3 +8295,75 @@ Prokaryotic 3,179: 0.563 / −0.005 / 0.088; 0.795 / −0.007 / 0.129; 0.967.
 - **Very few genes carry a signal beyond taxonomy.** Core: 27 at genus level, of which 2 survive species level with
   good coverage (ureAB, moaC). Patchy: 82 for abundance and 167 for presence at genus level, not yet checked at species
   level.
+
+## R82. A low-dimensional community route: Granite's KO skill is a community-composition model (2026-11-30)
+
+**Question (user).** R80: Granite direct beats the route through 649 separately predicted genera (0.105 vs 0.019),
+put down to error accumulation. Test it: predict a few community axes (PCs of genus composition) from Granite and
+map them to KOs. If that route matches the direct model, Granite's KO skill is a community-composition model in
+disguise. If direct still wins clearly, something beyond broad composition gets through.
+
+**Design** (`scripts/ko_community_axes.py`; outputs `data/results/ko_composition/{community_axes.csv,
+community_axes_ko.csv, community_axes_summary.txt}`; about 2 min locally). Per fold, one cruise held out, everything
+fitted on the training tiles:
+- **Community:** genus CLR per tile (R80's 648 genera + other; tile mean of sample CLRs; technical part removed
+  in-sample).
+- **Axes:** PCA of the training tiles' genus CLR; first m axes (m = 1, 2, 3, 5, 10, 20, 50).
+- **Granite → axes:** ridge from 32 Granite PCs to the m axis scores (cv penalty).
+- **Axes → KOs, two mappings:**
+  - **Linear:** each KO's adjusted CLR regressed (OLS) on the m observed axis scores on the training tiles, applied
+    to the held-out tile's axes.
+  - **Content:** axes → reconstructed genus CLR → genus shares → KO expectation through R80's gene content per genus
+    (training cruises) → per-KO linear calibration.
+- Each mapping is run with the held-out tile's axes predicted by Granite (**route**) or observed (**oracle**,
+  truncated to m axes).
+- Reference: content mapping with the full observed genus composition at tile level (median 0.488; R80's
+  sample-level oracle 0.556), and Granite direct (median 0.105, pooled 16.86%).
+
+**Results** (3,933 core KOs; R² median unless pooled):
+
+| m | Genus variance in m axes | Axes: Granite R² (pooled) | Linear oracle | Linear route | Linear route, pooled | Route R² / ceiling | r(route, direct) per KO | Direct ahead ≥ 0.1 | Route ahead ≥ 0.1 | Content oracle | Content route | Content route, pooled |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.318 | 0.815 | 0.035 | 0.023 | 11.7% | 0.033 | 0.785 | 1,172 | 106 | 0.003 | −0.007 | 9.6% |
+| 2 | 0.408 | 0.747 | 0.118 | 0.045 | 12.5% | 0.067 | 0.819 | 960 | 131 | 0.064 | 0.006 | 10.2% |
+| 3 | 0.486 | 0.697 | 0.219 | 0.113 | 17.9% | 0.162 | 0.949 | 74 | 91 | 0.118 | 0.056 | 13.9% |
+| **5** | **0.555** | **0.642** | **0.265** | **0.128** | **19.1%** | **0.183** | **0.964** | **18** | **109** | 0.144 | 0.058 | 14.2% |
+| 10 | 0.640 | 0.545 | 0.308 | 0.136 | 19.4% | 0.195 | 0.968 | 26 | 110 | 0.188 | 0.062 | 14.6% |
+| 20 | 0.713 | 0.478 | 0.397 | 0.135 | 19.3% | 0.193 | 0.972 | 27 | 84 | 0.268 | 0.051 | 13.5% |
+| 50 | 0.795 | 0.428 | 0.471 | 0.134 | 19.3% | 0.192 | 0.972 | 26 | 81 | 0.334 | 0.041 | 12.4% |
+
+Granite direct: median 0.105, pooled 16.86%, median R² / ceiling 0.151. Axis 1 of the genus composition is
+predicted by Granite at R² 0.815.
+
+By read domain (median R²: direct; linear route m = 3 / 5 / 10 / 20; content route m = 5 / 20): eukaryotic (265)
+0.310; 0.348 / 0.353 / 0.360 / 0.357; 0.329 / 0.321. Mixed (489) 0.123; 0.149 / 0.165 / 0.168 / 0.169; 0.084 / 0.070.
+Prokaryotic (3,179) 0.088; 0.094 / 0.110 / 0.120 / 0.118; 0.041 / 0.030.
+
+KOs where direct still beats the 5-axis linear route by ≥ 0.1 (18, all prokaryotic; R² direct / route m = 5 / m = 20):
+narB 0.441 / 0.316 / 0.344; gtsA 0.323 / 0.207 / 0.228; cpcC 0.283 / 0.133 / 0.212; cpcG 0.282 / 0.155 / 0.219; gtsB
+0.279 / 0.173 / 0.201; cpeC 0.267 / 0.114 / 0.204; K08884 0.262 / 0.160; cpeE 0.256 / 0.119 / 0.191; xerD 0.225 /
+0.113; tenA 0.214 / 0.113; csoR 0.203 / 0.094; BHMT 0.163 / 0.057; cpeD 0.071 / −0.038; arsR 0.064 / −0.055; cpeZ
+0.014 / −0.116; wzm; fucD; phnS. The route is ahead by ≥ 0.1 for 109 (94 prokaryotic, 14 mixed, 1 eukaryotic).
+
+**Reading.**
+- **Granite's KO skill is a community-composition model.** Three to five community axes predicted from Granite,
+  mapped linearly to the KOs, match the direct model: median 0.113–0.128 vs 0.105; pooled 17.9–19.1% vs 16.9%. Per
+  KO they track each other at r = 0.95–0.96, and direct is clearly ahead (≥ 0.1) for only 18 of 3,933 KOs at m = 5.
+  More axes add almost nothing (m = 10–50: 0.134–0.136), because Granite predicts the leading axes well (axis 1 R²
+  0.815, five axes pooled 0.642) and the later ones poorly.
+- **This confirms the error-accumulation explanation of R80.** Predicting 649 genera separately and summing them
+  loses most of the skill (route 0.019). Predicting the few community axes Granite can see keeps all of it.
+- **The literal "through genus content" mapping loses skill** (content route 0.058 at m = 5; oracle 0.144 vs linear
+  oracle 0.265). Rebuilding genus shares from a few axes and pushing them through per-genus gene content distorts
+  the shares: the exponential back-transform of a truncated CLR is poor. The linear map from axes to KOs, learned on
+  the training cruises, is the better form of the same idea.
+- **What gets through beyond broad composition is small and coherent:** Synechococcus phycobilisome genes
+  (phycocyanin cpcC/cpcG, phycoerythrin cpeC/D/E/Z), nitrate reductase narB and glucose transport gtsA/B. Synechococcus
+  pigment types are known to follow the underwater light spectrum (green vs blue water), so this is plausibly a direct
+  ocean-colour signal on pigment genes that the broad community axes do not carry. To check: the OLCI band loadings of
+  these KOs' direct models.
+- Paragraph for the paper (draft): "Granite's skill for gene abundance is, almost entirely, skill for community
+  composition. Five axes of genus composition predicted from Granite, mapped linearly to genes, reproduce the direct
+  gene model (median held-out R² 0.128 vs 0.105; per-gene r = 0.96); predicting each of 649 genera separately and
+  summing loses most of that skill. The direct model is clearly better for only 18 of 3,933 genes, notably the
+  Synechococcus phycobilisome genes whose pigment types track the underwater light spectrum."

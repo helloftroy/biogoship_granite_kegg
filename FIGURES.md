@@ -286,3 +286,11 @@ band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey
   `python scripts/hurdle_kos.py --parts summary` and
   `python scripts/hurdle_base.py --parts summary figure` (figure needs main_model/ko_ceiling.csv and
   targets/clr_all.csv.gz).
+
+### ko_carrier.png / .pdf (draft anchor-figure candidate, R78)
+- **Shows:** each core KO (3,933) against its main carrier phylum (level-2 per-taxon KO counts). a, held-out Granite R2
+  of the KO vs that of its carrier's abundance (both on the KO-CLR base; diagonal ± 0.1 shaded; IQR bar and median per
+  carrier with ≥ 30 KOs). b, KO R2 by carrier (box) with the carrier's own R2 (diamond). c, KO R2 − carrier R2 against
+  the R2 of the KO's share within its carrier (binned medians). Colour: carrier domain.
+- **Regenerate:** `OMP_NUM_THREADS=4 python scripts/ko_carrier.py --parts build fit figure` (needs
+  data/targets/taxa/ko_by_taxon level-2 files, sequencing_effort, main_model/ko_temperature.csv; ~5 min locally).

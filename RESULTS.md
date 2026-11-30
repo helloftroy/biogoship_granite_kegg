@@ -7830,3 +7830,93 @@ depth and control filters) and the features (32 PCs vs full embedding).
   Prymnesiophyceae, MGII Poseidoniales; temperature R² −0.2 to −0.5): there Granite mainly avoids a wrong extrapolation
   rather than predicting well (R² near 0–0.2).
 - Not yet done: a taxon figure; cruise-level vs within-cruise split per taxon.
+
+## R78. Each KO against its main carrier: "rides along" vs adaptation (2026-11-30; draft anchor figure)
+
+**Question (user).** Plot each KO's predictability against its main carrier taxon's. On the diagonal the gene rides
+along with its carrier; above it, function is more predictable than taxonomy (redundancy / adaptation); below it,
+the taxon is predictable but the gene's share within it is not.
+
+**Data and definitions** (`scripts/ko_carrier.py`, outputs `data/results/ko_carrier/`, figure
+`figures/output/ko_carrier.png/pdf`):
+- The cov50 level-2 per-taxon KO counts (R50, `ko_by_taxon/<lib>/level_2_phylum_division_ko_counts.tsv.gz`): 2,018
+  libraries of the 1,990 target samples, none missing, summed per sample with the library → sample mapping and filters
+  of the KO targets.
+- Level 2 mixes GTDB and NCBI names. Synonyms are merged into the GTDB name (Proteobacteria → Pseudomonadota,
+  Cyanobacteria → Cyanobacteriota, Bacteroidetes/Chlorobi group → Bacteroidota, Actinobacteria → Actinomycetota,
+  Thaumarchaeota → Thermoproteota, etc.; list in the script). "Bacteria;Bacteria", "Eukaryota;Eukaryota" and
+  "unclassified" are unassigned and never a carrier. After merging, Pseudomonadota alone holds ~56% of KO reads (sampled
+  libraries).
+- Main carrier of a KO = the phylum with most of its reads, pooled over samples. Dominance = that phylum's share.
+  3,933 KOs, 22 carriers: Pseudomonadota 2,448, Cyanobacteriota 509, Thermoplasmatota 265, Chlorophyta 248,
+  Bacteroidota 150, Stramenopiles 99, Actinomycetota 95, Verrucomicrobiota 39, Haptophyta 30, others < 20. Median
+  dominance 0.648; ≥ 0.5 for 2,924 KOs.
+- Exact split of the KO CLR, per sample (half-count pseudocounts):
+  KO CLR = **carrier** [log(phylum reads) − KO-CLR base] + **within** [log(KO reads in carrier) − log(phylum reads)] +
+  **rest** [log(KO reads) − log(KO reads in carrier)].
+  It reproduces `ko_clr.csv` for 1,962 of 1,990 samples (|diff| ≤ 0.01). The 28 others are two-library HLY2202
+  samples, where `ko_clr.csv` averages library proportions instead of summing counts.
+- Each part is fitted like the main model: technical part removed in-sample (platform + read-pair spline), Granite
+  32 PCs, ridge penalty per column by leave-cruise-out, 13 cruises held out, 1,215 tiles. KO R² = main model
+  (`ko_temperature.csv`, embedding / ridge). The carrier is also fitted as a phylum CLR (49 phyla in ≥ 90% of samples
+  as the base), for reference.
+- Runtime: about 5 min locally.
+
+**Carrier R²** (Granite / temperature; KO-CLR base; phylum-CLR base in brackets):
+
+| Carrier | KOs | Granite | Temp | [phylum CLR, Granite / temp] | Median KO R² | Median within R² | Median KO − carrier |
+|---|---:|---:|---:|---|---:|---:|---:|
+| Pseudomonadota | 2,448 | 0.157 | – | [0.114 / −0.201] | 0.074 | 0.025 | −0.083 |
+| Cyanobacteriota | 509 | 0.687 | – | [0.711 / 0.735] | 0.202 | 0.119 | −0.485 |
+| Thermoplasmatota | 265 | 0.325 | – | [0.291 / 0.225] | 0.127 | −0.003 | −0.198 |
+| Chlorophyta | 248 | 0.364 | – | [0.340 / 0.195] | 0.324 | −0.014 | −0.040 |
+| Bacteroidota | 150 | 0.246 | – | [0.120 / −0.142] | 0.066 | −0.003 | −0.180 |
+| Stramenopiles | 99 | 0.329 | – | [0.254 / 0.060] | 0.208 | −0.015 | −0.121 |
+| Actinomycetota | 95 | 0.493 | – | [0.429 / 0.331] | 0.203 | 0.089 | −0.290 |
+| Verrucomicrobiota | 39 | −0.075 | – | [−0.114 / −0.315] | −0.014 | −0.006 | +0.062 |
+| Haptophyta | 30 | 0.175 | – | [0.160 / −0.016] | 0.165 | 0.015 | −0.010 |
+
+(Temperature on the KO-CLR base is in `carrier_r2.csv`, column `r2_temp_kobase`.) Median carrier R²: 0.180 (KO-CLR
+base), 0.172 (phylum CLR).
+
+**KO vs carrier** (3,933 KOs):
+- r(R² KO, R² carrier) 0.355 (Spearman 0.341). For KOs with dominance ≥ 0.9 (547): r = 0.688.
+- KO − carrier R²: median −0.118. Above the diagonal (> +0.1): 310. Within ±0.1: 1,448. Below (< −0.1): 2,175.
+
+| Group | n | Median R² KO | carrier | within | dominance |
+|---|---:|---:|---:|---:|---:|
+| above | 310 | 0.318 | 0.157 | 0.145 | 0.564 |
+| within ±0.1 | 1,448 | 0.166 | 0.157 | 0.028 | 0.641 |
+| below | 2,175 | 0.026 | 0.157 | 0.001 | 0.671 |
+
+- R² of the within-carrier share: median 0.017. r with KO R² 0.35; r with the gap 0.104. Rest term median 0.052.
+- By carrier domain (median KO / carrier / within / rest / gap): Bacteria (3,270) 0.085 / 0.157 / 0.033 / 0.063 /
+  −0.118. Archaea (265) 0.127 / 0.325 / −0.003 / 0.174 / −0.198. Eukaryota (393) 0.281 / 0.364 / −0.014 / −0.020 /
+  −0.053.
+- By dominance (n; median KO / carrier / gap / within / rest): < 0.5 (1,009) 0.108 / 0.246 / −0.128 / 0.002 / 0.063;
+  0.5–0.7 (1,192) 0.132 / 0.157 / −0.092 / 0.012 / 0.074; 0.7–0.9 (1,185) 0.082 / 0.157 / −0.136 / 0.027 / 0.052;
+  ≥ 0.9 (547) 0.116 / 0.157 / −0.109 / 0.041 / 0.006.
+- Cyanobacterial KOs with dominance ≥ 0.9 (114): median KO R² 0.437. Top: hoxH 0.704, ndhD 0.683, ndhJ 0.680, mntB
+  0.677, acyl-ACP reductase K14330 0.676, kaiB 0.663 (carrier 0.687).
+- Above the diagonal: 273 of the 310 are Pseudomonadota-carried. Examples: aguB 0.511 (within 0.485), pheA2 0.509,
+  K07395 0.507 (within 0.402), mtsT 0.505 (within 0.548, dominance 0.944), rnj 0.505, citramalyl-CoA lyase 0.498
+  (within 0.468). Also 5 virus-carried eukaryote-like genes (POLD1, TOP2, RRM2, RPB2, MAN2B1; carrier R² −0.217,
+  dominance 0.23–0.35, i.e. mostly carried by others, mainly eukaryotes).
+
+**Reading.**
+- The diagonal is real where the carrier is unambiguous. With dominance ≥ 0.9, KO and carrier R² correlate at 0.69.
+  The cleanest "rides along" case is Cyanobacteria: single-carrier cyanobacterial genes (photosynthetic NDH, hoxH,
+  kaiB) reach 0.66–0.70 against the carrier's 0.69.
+- Eukaryotic KOs sit on the diagonal: median gap −0.04 to −0.12 for Chlorophyta, Stramenopiles, Haptophyta, and
+  within-carrier R² ≈ 0. Their predictability is that of their carrier, which fits R75 (eukaryotic genes follow
+  the eukaryote : prokaryote balance).
+- Most KOs fall below: the carrier phylum is predictable, but the gene's share within it is not (within R² ≈ 0 for
+  the "below" group). The below group is not explained by shared carriage (dominance 0.671, as high as the others).
+- About 310 KOs (8%) are above, almost all Pseudomonadota-carried. Their within-carrier share is predictable (median
+  0.145, up to 0.55). **At phylum level, this cannot be called adaptation.** Pseudomonadota spans SAR11,
+  Rhodobacterales, SAR86, Alteromonadales and more. A predictable "share within Pseudomonadota" is equally consistent
+  with turnover among those lineages as with gene-level adaptation. The test needs genus-level carriers.
+- Limits: 2,448 of 3,933 KOs share one carrier (Pseudomonadota, R² 0.157), so panel a is 22 vertical stripes. The
+  phylum is too coarse for the bacterial half of the question. Levels 3–7 were in the R50 Drive zips (42 GB, 38 files)
+  but were not kept; re-stashing level 6 (genus) with `merge_ko_counts.py --stash-levels 6` would allow a genus-carrier
+  version.

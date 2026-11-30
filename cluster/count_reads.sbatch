@@ -29,6 +29,35 @@
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR:-$(pwd)}/cluster/env.sh"
 RUNLIST="${RUNLIST:?Set RUNLIST to the list from: bash cluster/map_reads.sbatch --list}"
+
+# --status: how many runs of the list are mapped and counted (login node is fine).
+if [ "${1:-}" = "--status" ]; then
+  awk -F'\t' -v root="${REPO_ROOT}" '{
+    m = root "/data/external/" $1 "/mapping/" $3 "/done"; n[$1]++
+    if (system("test -f " m) == 0) mapped[$1]++
+    ok = 1
+    split("0 50", ts, " ")
+    for (i in ts) for (k = 1; k <= 2; k++) {
+      f = root "/data/external/" $1 "/ko_pipeline/cov" ts[i] "/" $3 "/" (k == 1 ? "annotations" : "taxa") ".ok"
+      if (system("test -f " f) != 0) ok = 0
+    }
+    if (ok) counted[$1]++
+  } END { for (s in n) printf "%-12s runs %4d  mapped %4d  counted %4d\n", s, n[s], mapped[s] + 0, counted[s] + 0 }' "${RUNLIST}"
+  exit 0
+fi
+
+# TASKS=N (array 0..N-1): task i counts list lines i, i+N, i+2N, ... one after another, so N stays under the per-user
+# submit limit (QOSMaxSubmitJobPerUserLimit counts every array element). Unset: one run per task, line = task id.
+#   sbatch --account=191001-364393 --array=0-60 --export=ALL,RUNLIST=...,TASKS=61 cluster/count_reads.sbatch
+if [ -n "${TASKS:-}" ] && [ -z "${COUNT_CHILD:-}" ]; then
+  nlines="$(wc -l < "${RUNLIST}" | tr -d ' ')"
+  rc=0
+  for ((j = SLURM_ARRAY_TASK_ID; j < nlines; j += TASKS)); do
+    echo "=== $(date '+%F %T') task ${SLURM_ARRAY_TASK_ID}: list line $((j + 1)) of ${nlines}"
+    COUNT_CHILD=1 SLURM_ARRAY_TASK_ID="${j}" bash "${REPO_ROOT}/cluster/count_reads.sbatch" || { rc=1; echo "line $((j + 1)) failed" >&2; }
+  done
+  exit "${rc}"
+fi
 MAP_ENV="${MAP_ENV:-${SCRATCH_USER_DIR}/conda_envs/bgs-mapping}"
 PIPE="${BGS_PIPELINE:-${SCRATCH_USER_DIR}/biogoship-metagenomics/mapping_pipeline}"
 REF="${REPO_ROOT}/data/reference/biogoship_2026"

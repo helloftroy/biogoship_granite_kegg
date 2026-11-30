@@ -294,3 +294,8 @@ band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey
   the R2 of the KO's share within its carrier (binned medians). Colour: carrier domain.
 - **Regenerate:** `OMP_NUM_THREADS=4 python scripts/ko_carrier.py --parts build fit figure` (needs
   data/targets/taxa/ko_by_taxon level-2 files, sequencing_effort, main_model/ko_temperature.csv; ~5 min locally).
+
+### ko_carrier_genus.png / .pdf (R79)
+- **Shows:** as ko_carrier.png, with carriers at genus level (107 genera; panel b: the 14 carrying the most KOs).
+- **Regenerate:** `OMP_NUM_THREADS=4 python scripts/ko_carrier.py --level 6 --parts build fit figure` (~15 min; needs
+  the level-6 stash, R79).

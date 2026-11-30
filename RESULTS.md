@@ -8083,7 +8083,7 @@ summary.txt}`, log `data/results/ko_composition_run.log`, figure `figures/output
     composition. Median slope 1.015 (IQR 0.858–1.181): the composition expectation is close to the right scale without
     any fitting.
 - **Granite direct** = the main model (predictions_clr_all_granite_cv).
-- **Scoring:** held-out R² against the main model's adjusted KO CLR, pooled over 13 folds, 1,216 → 1,215 tiles,
+- **Scoring:** held-out R² against the main model's adjusted KO CLR, pooled over 13 folds, 1,215 tiles,
   1,416 samples. Also scored as R² / within-tile ceiling (`ko_ceiling.csv`, floor 0.1).
 - Runtime about 15 min locally.
 

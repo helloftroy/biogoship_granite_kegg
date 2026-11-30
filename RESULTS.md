@@ -8499,3 +8499,145 @@ ceiling: 0.095 / 0.271 / 0.323.
   species level, R81), but it follows the broad community axes (route 0.27) and Granite (direct 0.32). Its abundance
   tracks the community state and environment, not which genera are present: a candidate for genuine
   nutrient-driven gene-content change.
+
+## R85. NMF community states as the low-dimensional route (2026-11-30)
+
+**Why.** R82's PCA axes carry Granite's KO skill, but PCA axes are contrasts and hard to name. Non-negative matrix
+factorisation (NMF) describes each tile as a mixture of k community states, and each state can be read off its
+genera. The test: do NMF states carry the skill as well as the PCA axes, and for which k?
+
+**Setup** (scripts/ko_community_nmf.py, scripts/nmf_states.py):
+- **Input:** R82's genus CLR per tile (648 genera + other; technical part removed in-sample), turned back into
+  genus shares with a softmax, so the technical removal is identical to PCA.
+- **Two variants:**
+  - `kl`: KL-divergence NMF on the shares (topic-model style; abundant genera dominate).
+  - `hel`: Frobenius NMF on the square-root shares (Hellinger; rarer genera count more).
+- **Per fold** (one cruise held out, everything fitted on the training tiles):
+  - NMF is fitted with init nndsvda; the held-out tiles are projected onto the fitted states.
+  - The weights are normalised to fractions, so each tile is a mixture summing to 1.
+  - Granite (32 PCs, ridge with the cv penalty) predicts the fractions.
+  - The adjusted KO CLR is regressed (OLS) on the observed fractions of the training tiles.
+  - That map is applied to the held-out tile's observed fractions (oracle) or Granite-predicted fractions (route).
+- **PCA comparison:** R82's PCA linear route is rerun in the same loop for every k.
+- **Values of k:** 2–10, 12, 15 and 20.
+- **Stability:** each fold's states are matched to the all-tile fit (Hungarian on cosine of the genus profiles); the
+  mean matched cosine is reported.
+- **Scoring:** as in R80/R82, on 3,933 core KOs and 1,215 tiles. Granite direct gives median R² 0.105, 0.151 of the
+  ceiling, pooled 16.86%.
+
+**Route skill vs k.** Each cell is route median R² (share of ceiling).
+
+| k | NMF hel | NMF kl | PCA |
+|---:|---|---|---|
+| 2 | 0.021 (0.032) | 0.032 (0.049) | 0.045 (0.067) |
+| 3 | 0.021 (0.032) | 0.013 (0.021) | 0.113 (0.162) |
+| 4 | 0.050 (0.074) | 0.033 (0.050) | 0.124 (0.177) |
+| 5 | **0.133 (0.190)** | 0.103 (0.148) | 0.128 (0.183) |
+| 6 | 0.134 (0.190) | 0.113 (0.162) | 0.129 (0.186) |
+| 7 | 0.130 (0.187) | 0.121 (0.175) | 0.129 (0.186) |
+| 8 | 0.128 (0.185) | 0.115 (0.169) | 0.135 (0.194) |
+| 9 | 0.125 (0.179) | 0.109 (0.157) | 0.135 (0.194) |
+| 10 | 0.117 (0.171) | 0.098 (0.141) | 0.136 (0.195) |
+| 12 | 0.119 (0.172) | 0.107 (0.152) | 0.134 (0.193) |
+| 15 | 0.121 (0.174) | 0.103 (0.148) | 0.133 (0.190) |
+| 20 | 0.103 (0.149) | 0.096 (0.137) | 0.135 (0.193) |
+
+**Detail for Hellinger NMF** (pooled R², oracle median, components' Granite R² min/median/max, stability, KOs where
+direct leads by ≥ 0.1):
+
+| k | route pooled | oracle median (frac) | route − direct (median) | r route vs direct | state R² from Granite | stability | direct ahead |
+|---:|---|---|---|---|---|---|---:|
+| 2 | 0.110 | 0.032 (0.047) | −0.039 | 0.790 | 0.76 / 0.76 / 0.76 | 0.997 | 1,145 |
+| 3 | 0.109 | 0.094 (0.136) | −0.047 | 0.783 | 0.02 / 0.35 / 0.84 | 0.966 | 1,264 |
+| 4 | 0.133 | 0.170 (0.244) | −0.026 | 0.859 | 0.45 / 0.45 / 0.88 | 0.967 | 861 |
+| 5 | 0.189 | 0.293 (0.408) | +0.024 | 0.965 | 0.37 / 0.64 / 0.88 | 0.995 | 29 |
+| 6 | 0.189 | 0.290 (0.407) | +0.021 | 0.966 | −0.37 / 0.61 / 0.88 | 0.969 | 34 |
+| 7 | 0.190 | 0.302 (0.427) | +0.019 | 0.970 | −0.08 / 0.43 / 0.86 | 0.987 | 35 |
+| 8 | 0.188 | 0.308 (0.435) | +0.016 | 0.968 | 0.03 / 0.46 / 0.86 | 0.909 | 39 |
+| 9 | 0.182 | 0.319 (0.449) | +0.009 | 0.967 | −0.28 / 0.43 / 0.70 | 0.899 | 34 |
+| 10 | 0.179 | 0.320 (0.453) | +0.006 | 0.967 | −0.12 / 0.41 / 0.78 | 0.935 | 59 |
+| 12 | 0.175 | 0.332 (0.469) | +0.006 | 0.971 | −0.44 / 0.26 / 0.70 | 0.938 | 50 |
+| 15 | 0.176 | 0.346 (0.491) | +0.007 | 0.973 | −0.67 / 0.27 / 0.68 | 0.904 | 37 |
+| 20 | 0.165 | 0.369 (0.520) | −0.007 | 0.968 | −0.53 / 0.26 / 0.69 | 0.912 | 55 |
+
+- **KL NMF at k = 5:**
+  - route pooled 0.173; oracle 0.240 (0.343 of the ceiling); route − direct +0.005; r 0.953
+  - state R² 0.23 / 0.37 / 0.90; stability 0.985; direct ahead for 62 KOs
+- **PCA (rerun in the same loop):**
+  - k = 5: route pooled 0.191; route − direct +0.019; direct ahead for 18 KOs
+  - k = 8–20: route median 0.133–0.136
+
+**Route share of the ceiling by read domain:**
+
+| Route | Eukaryotic | Mixed | Prokaryotic |
+|---|---|---|---|
+| hel k = 5 | 0.519 | 0.224 | 0.167 |
+| PCA k = 5 | 0.523 | 0.228 | 0.157 |
+| kl k = 5 | 0.499 | 0.169 | 0.127 |
+
+**Hellinger k = 5 by domain** (median R²: direct / route / oracle):
+
+| Domain | n | Direct | Route | Oracle |
+|---|---:|---|---|---|
+| Eukaryotic | 265 | 0.310 | 0.350 | 0.408 |
+| Mixed | 489 | 0.123 | 0.155 | 0.264 |
+| Prokaryotic | 3,179 | 0.088 | 0.118 | 0.285 |
+
+**Hellinger k = 5 vs PCA k = 5, per KO:** r 0.989; median difference +0.0034; NMF higher for 57.4% of KOs.
+
+**The five Hellinger states** (all-tile fit). The rho columns are Spearman correlations of the tile weight with
+in-situ temperature, |latitude|, nitrate+nitrite, phosphate and the tile's eukaryotic genus share. Granite R² is the
+held-out R² of the state fraction.
+
+| State | Mean weight | Granite R² | Euk share of state | rho T | rho \|lat\| | rho NO₃ | rho PO₄ | rho euk | Top genera (share) | Most specific genera |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| c1 | 0.258 | 0.396 | 0.047 | +0.45 | −0.56 | −0.44 | −0.11 | −0.35 | Prochlorococcus_A 0.166, Pelagibacter 0.026, CACNXK01, AG-422-B15, SAR86A, Actinomarina | Prochlorococcus_A ×4.3 |
+| c2 | 0.171 | 0.373 | 0.090 | −0.38 | +0.34 | +0.14 | +0.29 | +0.62 | Pelagibacter 0.032, Parasynechococcus 0.025, MED-G52, Prochlorococcus_B, Synechococcus_C | MedAcidi-G3, Prochlorococcus_B, Nitrosopelagicus, Pelagomonas, Qipengyuania |
+| c3 | 0.238 | 0.637 | 0.027 | −0.17 | +0.22 | −0.42 | −0.29 | −0.44 | Pelagibacter 0.062, AG-339-G14 0.033, HIMB59 0.031, AAA536-G10 0.029, SAR86A | LGRT01, UBA7446, MED-G85, SP4073 (SAR11-type and other oligotroph clades) |
+| c4 | 0.252 | 0.636 | 0.021 | +0.84 | −0.77 | −0.19 | −0.47 | −0.35 | Pelagibacter 0.050, Actinomarina 0.033, UBA8309, Parasynechococcus, Pelagibacter_A | MGIIa-L3, HIMB100, MGIIb-N1, Trichodesmium, Kariarchaeum |
+| c5 | 0.081 | 0.881 | 0.151 | −0.64 | +0.64 | +0.30 | +0.26 | +0.52 | Pelagibacter 0.042, HTCC2207 0.036, SCGC-AAA076-P13, Micromonas 0.028, Planktomarina 0.025, Pseudothioglobus | Patiriisocius, Halioglobus, Ascidiaceihabitans, Octadecabacter, Hel1-33-131 (flavobacteria / Roseobacter) |
+
+The five states, working names:
+- **c1:** Prochlorococcus_A-dominated, warm, low-nitrate.
+- **c2:** Synechococcus / Prochlorococcus_B / Pelagomonas, cooler and more eukaryotic (mesotrophic / transition).
+- **c3:** SAR11 and oligotroph clades, low nitrate and phosphate (gyre).
+- **c4:** the warmest state, low phosphate, with Trichodesmium and MGII archaea (tropical surface).
+- **c5:** cold, productive and eukaryote-rich, with Micromonas, Roseobacter (Planktomarina, Octadecabacter) and
+  flavobacteria (high-latitude / bloom).
+
+c5 is the most predictable from space (R² 0.88), like PCA axis 1 (0.81).
+
+**The 29 KOs where direct leads the hel k = 5 route by ≥ 0.1:**
+- the phosphate regulon: phoR (K07636), phoB (K07657), ompR (K07659), phoU (K02039)
+- glycolate dehydrogenase: glcD (K00104), glcE (K11472)
+- gtsA (K17315) and cpcG (K02290)
+- hutZ, hemG, potB, chrA, arsR, nirB, cheA/cheY, nitrilase and others, most with low R² on both routes
+
+Full list: nmf_route_ko.csv.
+
+**Reading.**
+- **Five Hellinger NMF states carry Granite's KO skill as well as, or slightly better than, five PCA axes.**
+  - Route median 0.133 vs 0.128; direct 0.105.
+  - NMF reaches PCA's plateau (k = 8–20, 0.133–0.136) with five named states.
+  - Per-KO agreement with PCA-5 is r 0.989.
+- **k = 5 is the choice:**
+  - Route skill jumps from k = 4 to 5 and is flat to k = 7, then declines as states become less predictable.
+  - At k ≥ 6 at least one state has negative Granite R².
+  - The k = 5 fit is the most stable above k = 2 (0.995).
+  - All five states are predictable (R² 0.37–0.88).
+- **Hellinger beats KL.** KL at k = 5 is dominated by Prochlorococcus_A (share 0.63 in c1) and Pelagibacter, and
+  routes worse (0.103).
+- **The states have a clear oceanographic reading:** a temperature axis (c4 tropical surface vs c5 cold/productive),
+  plus Prochlorococcus-, SAR11-gyre- and Synechococcus/eukaryote-transition states. The cold, eukaryote-rich state is
+  the one Granite sees best.
+- **The phosphate regulon (phoR/phoB/ompR/phoU) is the most coherent group where Granite direct beats the community
+  states.** It is a candidate, like urease (R84), for a gene-content signal beyond broad composition (P stress). Not
+  tested further.
+
+Outputs (data/results/ko_composition/nmf/):
+- nmf_route.csv
+- nmf_route_ko.csv
+- nmf_components_{kl,hel}_k*.csv
+- nmf_weights_{kl,hel}_k*.csv: all-tile fractions, fold-projected observed and Granite-predicted per tile
+- nmf_states_{hel_k5,hel_k6,kl_k5}.{csv,txt}
+- nmf_summary.txt

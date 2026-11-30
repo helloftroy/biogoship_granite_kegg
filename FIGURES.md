@@ -316,3 +316,20 @@ band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey
   shown separately in black.
 - **Regenerate:** needs R80/R81/R82 outputs (`ko_composition.py`, `ko_composition_hurdle.py`, `ko_community_axes.py`),
   then `OMP_NUM_THREADS=4 python scripts/ko_composition_figure.py --parts prep figure` (~3 min).
+
+### community_states.png / .pdf (R86; supersedes ko_composition_all as the anchor-figure candidate)
+- **Shows:**
+  - **a:** abundance (held-out R² / within-tile ceiling), core and patchy KOs by read-based domain. Markers: taxonomy
+    oracle (open circle), route through the five Hellinger NMF community states (light square), Granite direct
+    (filled diamond); median and IQR. Urease is shown in black.
+  - **b:** route skill (median R² / ceiling, 3,933 core KOs) against k for NMF states and PCA axes; Granite direct
+    as a dashed line.
+  - **c:** the five states, warm to cold: name, Granite R² of the state fraction, strongest Spearman ρ with an
+    environmental variable, and the top five genera by excess share (share in the state minus the mean of the other
+    states). Bars are scaled within each state.
+  - **d:** A16N-2023 (a held-out cruise): observed (fold-projected) vs Granite-predicted fraction of the tropical and
+    cold/productive states against latitude, as 2° bin means, with tiles as dots.
+- **Supplement:** community_states_presence.png / .pdf, the patchy presence row (within-cruise AUC) with the NMF-5
+  route.
+- **Regenerate:** needs R80/R81/R85 outputs (`ko_community_nmf.py`, `nmf_states.py --variant hel --k 5`), then
+  `OMP_NUM_THREADS=4 python scripts/nmf_figure.py --parts prep figure` (prep ~5 min).

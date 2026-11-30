@@ -8641,3 +8641,75 @@ Outputs (data/results/ko_composition/nmf/):
 - nmf_weights_{kl,hel}_k*.csv: all-tile fractions, fold-projected observed and Granite-predicted per tile
 - nmf_states_{hel_k5,hel_k6,kl_k5}.{csv,txt}
 - nmf_summary.txt
+
+## R86. Community-state figure with the NMF-5 route (2026-11-30)
+
+**What changed from R84.** The route in panel a is now the five Hellinger NMF states from R85 (Granite → state
+fractions → linear map), replacing the five PCA axes. Presence moves to a supplementary panel. For the patchy KOs the
+NMF-5 route had not been run before; it is computed in the same way as R84's prep (scripts/nmf_figure.py), with NMF
+fitted per fold on the training tiles. Output: data/results/ko_composition/nmf/hurdle_nmf_route.csv.
+
+Figure: figures/output/community_states.png/pdf. Supplement: community_states_presence.png/pdf.
+
+**Numbers behind panel a** (abundance R² / ceiling, median with IQR) and the supplement (within-cruise presence AUC):
+
+| Set | Domain | n | Oracle | NMF-5 route | Direct | AUC oracle | AUC route | AUC direct |
+|---|---|---:|---|---|---|---|---|---|
+| core | eukaryotic | 265 | 0.894 (0.812–0.961) | 0.519 (0.436–0.574) | 0.467 (0.373–0.528) | – | – | – |
+| core | mixed | 489 | 0.720 (0.478–0.880) | 0.225 (0.103–0.377) | 0.183 (0.048–0.338) | – | – | – |
+| core | prokaryotic | 3,179 | 0.795 (0.603–0.927) | 0.167 (0.045–0.298) | 0.129 (0.005–0.270) | – | – | – |
+| patchy | eukaryotic | 2,756 | 0.721 (0.558–0.831) | 0.419 (0.266–0.526) | 0.348 (0.159–0.483) | 0.752 | 0.643 (0.612–0.675) | 0.635 |
+| patchy | mixed | 1,055 | 0.508 (0.274–0.698) | 0.216 (0.049–0.390) | 0.138 (−0.017–0.342) | 0.716 | 0.629 (0.582–0.667) | 0.618 |
+| patchy | prokaryotic | 1,997 | 0.519 (0.266–0.725) | −0.000 (−0.085–0.110) | −0.031 (−0.081–0.069) | 0.758 | 0.614 (0.557–0.672) | 0.610 |
+
+**Patchy KOs, NMF-5 route, all domains:** median presence AUC 0.634; median abundance R² 0.148 (the PCA-5 route in
+R84 gave 0.631 and 0.158).
+
+**Urease (ceiling 0.874):**
+
+| | Oracle | NMF-5 route | Direct |
+|---|---|---|---|
+| R² | 0.083 | 0.194 | 0.282 |
+| R² / ceiling | 0.095 | 0.222 | 0.323 |
+
+The PCA-5 route gave urease R² 0.236.
+
+**Panel c: key genera per state** (excess share in the state, %):
+
+| State | Key genera |
+|---|---|
+| Tropical surface (c4) | UBA8309 1.95, Actinomarina 1.87, UBA1014 1.76, HIMB100 1.67, MGIIb-N1 1.64 |
+| Prochlorococcus (c1) | Prochlorococcus_A 15.92, CACNXK01 1.45, MGIIb-O5 1.45, JCVI-SCAAA005 1.20, AAA300-D14 1.17 |
+| Oligotrophic gyre (c3) | AG-339-G14 3.02, Pelagibacter 2.47, AAA536-G10 2.35, HIMB59 2.35, UBA7441 1.55 |
+| Transition (c2) | Prochlorococcus_B 1.94, Parasynechococcus 1.69, Pelagomonas 1.38, Synechococcus_C 1.30, MED-G52 1.20 |
+| Cold productive (c5) | HTCC2207 3.53, SCGC-AAA076-P13 3.14, Micromonas 2.78, Planktomarina 2.44, Pseudothioglobus 2.23 |
+
+"other" is excluded from the key genera.
+
+**Panel c: Granite R² and strongest correlation per state** (from R85):
+
+| State | Granite R² | Strongest Spearman ρ |
+|---|---:|---|
+| Tropical surface | 0.64 | +0.84 with temperature |
+| Prochlorococcus | 0.40 | −0.56 with \|latitude\| |
+| Oligotrophic gyre | 0.64 | −0.44 with eukaryote share (nitrate −0.42) |
+| Transition | 0.37 | +0.62 with eukaryote share |
+| Cold productive | 0.88 | +0.64 with \|latitude\| (temperature −0.64) |
+
+The working name of c3 changed from "SAR11 gyre" (R85) to "Oligotrophic gyre".
+
+**Panel d: A16N-2023, a held-out cruise with 174 tiles.** Correlation of observed vs Granite-predicted state
+fraction per tile:
+
+| State | r |
+|---|---:|
+| Tropical surface | 0.794 |
+| Cold productive | 0.839 |
+
+**Reading.**
+- **The switch from the tropical to the cold state north of ~38°N is tracked from space.** The cold state rises from
+  ~0 to 0.5–0.6 at 50–62°N.
+- **The largest miss is 10–25°N,** where Granite under-predicts the tropical state (observed ~0.4–0.45, predicted
+  ~0.15–0.3).
+- **Swapping PCA-5 for NMF-5 changes panel a by at most 0.02 of the ceiling;** for urease the route falls from 0.27 to
+  0.22 of the ceiling.

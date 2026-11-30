@@ -8446,3 +8446,56 @@ Phycobilisome KOs (R² direct / route; gain from SST; from 490/560): cpcC 0.283 
 mapped on Morrill, and if prediction transfers at genus level at all: fit NMF on genus composition across all datasets
 together. It is likely as predictable as the PCs (R82), and it gives interpretable community states instead of signed
 axes.
+
+## R84. Combined composition figure: presence and abundance, core and patchy, by domain (2026-11-30)
+
+**Design (user).** One row for presence (patchy KOs), one for abundance (core and patchy), grouped by read-based
+domain. Within each group three markers in a fixed order, oracle → route → direct, with median and IQR bar.
+Abundance is shown as a share of the within-tile ceiling. Urease is labelled in the abundance panel.
+- **Route = the 5-axis community route of R82** (Granite → 5 genus-composition axes → linear map to the gene). The
+  649-genus route of R80 is not used: R82 showed it understates the route through error accumulation.
+- **Presence has no within-tile ceiling**, so row a shows within-cruise AUC with chance at 0.5.
+- **The 5-axis route for the patchy KOs was not computed before** (`scripts/ko_composition_figure.py --parts prep` →
+  `data/results/ko_composition/hurdle_axes_route.csv`). Per main-model fold:
+  - 5 axes from PCA of the training tiles' genus CLR; Granite → axes by ridge (cv).
+  - The 1,111 hurdle tiles map 1:1 to main-model tiles (R81).
+  - Presence: OLS of 0/1 presence on the observed axes (training tiles), scored with the held-out tiles' predicted
+    axes; within-cruise AUC.
+  - Abundance where present: technical part removed in-sample; OLS on observed axes, applied to predicted axes;
+    pooled R².
+- **Direct:** core abundance = main model; patchy presence = hurdle Granite alone (no technical term, like the oracle
+  and route); patchy abundance = hurdle Granite abundance R².
+- Figure `figures/output/ko_composition_all.png/pdf`; numbers in `data/results/ko_composition/figure_numbers.csv`.
+
+**Patchy 5-axis route vs oracle and direct** (median; presence AUC oracle / route / Granite; abundance R² oracle /
+route / Granite): all (5,808) 0.748 / 0.631 / 0.626; 0.430 / 0.158 / 0.090. Eukaryotic (2,756) 0.752 / 0.639 / 0.635;
+0.541 / 0.323 / 0.251. Mixed (1,055) 0.716 / 0.625 / 0.618; 0.343 / 0.152 / 0.089. Prokaryotic (1,997) 0.758 / 0.617
+/ 0.610; 0.318 / 0.002 / −0.018.
+
+**Numbers behind the figure** (median, IQR):
+
+| Set | Domain | n | Presence AUC: oracle | route | direct | Abundance R² / ceiling: oracle | route | direct |
+|---|---|---:|---|---|---|---|---|---|
+| patchy | eukaryotic | 2,756 | 0.752 (0.717–0.783) | 0.639 (0.607–0.670) | 0.635 (0.603–0.666) | 0.721 (0.558–0.831) | 0.433 (0.284–0.537) | 0.348 (0.159–0.483) |
+| patchy | mixed | 1,055 | 0.716 (0.658–0.763) | 0.625 (0.585–0.665) | 0.618 (0.575–0.657) | 0.508 (0.274–0.698) | 0.225 (0.059–0.401) | 0.138 (−0.017–0.342) |
+| patchy | prokaryotic | 1,997 | 0.758 (0.696–0.814) | 0.617 (0.563–0.672) | 0.610 (0.559–0.664) | 0.519 (0.266–0.725) | 0.005 (−0.075–0.115) | −0.031 (−0.081–0.069) |
+| core | eukaryotic | 265 | – | – | – | 0.894 (0.812–0.961) | 0.523 (0.444–0.579) | 0.467 (0.373–0.528) |
+| core | mixed | 489 | – | – | – | 0.720 (0.478–0.880) | 0.228 (0.114–0.388) | 0.183 (0.048–0.338) |
+| core | prokaryotic | 3,179 | – | – | – | 0.795 (0.603–0.927) | 0.157 (0.043–0.288) | 0.129 (0.005–0.270) |
+
+Urease (ureAB, core, prokaryotic; ceiling 0.874): R² oracle 0.083, route 0.236, direct 0.282. As a share of the
+ceiling: 0.095 / 0.271 / 0.323.
+
+**Reading.**
+- **The route matches or beats direct everywhere:** presence within 0.01 AUC in every domain; abundance at or above
+  direct (patchy eukaryotic 0.43 vs 0.35 of the ceiling; core eukaryotic 0.52 vs 0.47). Granite's skill for both
+  presence and abundance of genes is carried by a few community axes. This extends R82 to the patchy genes and to
+  presence.
+- **The gap from oracle to route is where the limit lies.** If the genus composition were known, it would reach
+  0.72–0.89 of the ceiling for eukaryotic genes and 0.52–0.80 for prokaryotic genes. Through Granite's view of the
+  community, eukaryotic genes keep about half of that and prokaryotic genes very little (core 0.16, patchy 0.01).
+  Seeing the prokaryotic community from space is the bottleneck.
+- **Urease is the inverse case.** Its genus gene content explains little (oracle 0.10 of the ceiling, and also not at
+  species level, R81), but it follows the broad community axes (route 0.27) and Granite (direct 0.32). Its abundance
+  tracks the community state and environment, not which genera are present: a candidate for genuine
+  nutrient-driven gene-content change.

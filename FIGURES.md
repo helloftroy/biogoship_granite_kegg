@@ -308,3 +308,11 @@ band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey
   (reference-gene share). Colour: domain.
 - **Regenerate:** `OMP_NUM_THREADS=4 python scripts/ko_composition.py` (~15 min; needs the level-6 stash, R79), then
   `python scripts/ko_composition.py --figure`.
+
+### ko_composition_all.png / .pdf (R84; combined anchor-figure candidate)
+- **Shows:** a, patchy KOs, presence: within-cruise AUC (chance 0.5) for taxonomy oracle (open circle), 5-axis
+  community route from Granite (light square), Granite direct (filled diamond), median and IQR, by read-based domain.
+  b, abundance (held-out R² / within-tile ceiling), core and patchy KOs per domain, same markers; urease (ureAB, core)
+  shown separately in black.
+- **Regenerate:** needs R80/R81/R82 outputs (`ko_composition.py`, `ko_composition_hurdle.py`, `ko_community_axes.py`),
+  then `OMP_NUM_THREADS=4 python scripts/ko_composition_figure.py --parts prep figure` (~3 min).

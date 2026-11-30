@@ -8367,3 +8367,82 @@ narB 0.441 / 0.316 / 0.344; gtsA 0.323 / 0.207 / 0.228; cpcC 0.283 / 0.133 / 0.2
   gene model (median held-out R² 0.128 vs 0.105; per-gene r = 0.96); predicting each of 649 genera separately and
   summing loses most of that skill. The direct model is clearly better for only 18 of 3,933 genes, notably the
   Synechococcus phycobilisome genes whose pigment types track the underwater light spectrum."
+
+## R83. Pigment genes and the underwater light spectrum: the band check (2026-11-30)
+
+**Question (user).** R82: phycoerythrin and phycocyanin genes are the main signal that gets past broad community
+composition. This came out of the data rather than being assumed. If the blue/green ratio bands drive these KOs, that
+is a mechanistic paragraph. narB and gtsA/B can be mentioned without much interpretation.
+
+**Design** (`scripts/pigment_band_check.py`; outputs `data/results/pigment_band_check/{feature_gain.csv,
+pe_pc_ratio.csv, pe_pc_ratio_heldout.csv, summary.txt}`). Main-model tiles, technical removal and folds (1,215 tiles,
+13 cruises held out).
+- **Satellite features per tile:** the 16 OLCI band means (Granite-normalised) and SST. Band ratios from reflectance:
+  log(443/560), log(490/560), log(510/560), and the OC4-style chlorophyll index log10(max(443, 490, 510) / 560).
+- **Test 1, one feature added to the 5-axis community route (R82):** per KO, OLS on [observed axes, feature] on the
+  training tiles, applied to [Granite-predicted axes, observed feature]. Gain = held-out R² − route alone.
+- **Test 2, phycoerythrin : phycocyanin ratio** (pigment type):
+  - Per sample: log((cpeC + cpeD + cpeE + cpeS + 1) / (cpcA + cpcB + cpcC + cpcG + 1)) from KO read counts.
+  - cpeB is left out because Prochlorococcus carries it.
+  - Samples with ≥ 20 reads on each side (1,534); tile mean, 1,013 of 1,215 tiles.
+  - Technical part removed in-sample.
+
+**Test 1** (median gain in held-out R² over the 5-axis route; route alone 0.128, direct 0.105):
+
+| Feature | 18 direct-ahead KOs | Phycobilisome KOs | All KOs | All KOs, 95th percentile |
+|---|---:|---:|---:|---:|
+| SST | +0.0049 | +0.0409 | −0.0012 | +0.0285 |
+| log 443/560 | +0.0013 | −0.0002 | −0.0023 | +0.0023 |
+| log 490/560 | +0.0006 | −0.0015 | −0.0018 | +0.0024 |
+| log 510/560 | +0.0006 | +0.0009 | −0.0007 | +0.0023 |
+| Chlorophyll index | +0.0015 | −0.0007 | −0.0022 | +0.0017 |
+| Single bands Oa01–Oa21 | −0.007 to +0.0003 | −0.011 to +0.0045 | −0.003 to −0.0003 | ≤ +0.0045 |
+
+Phycobilisome KOs (R² direct / route; gain from SST; from 490/560): cpcC 0.283 / 0.133, +0.072, +0.000; cpcG
+0.282 / 0.155, +0.023, −0.003; cpeB 0.621 / 0.580, +0.011, −0.002; cpeC 0.267 / 0.114, +0.051, −0.002; cpeD 0.071 /
+−0.038, +0.053, +0.005; cpeE 0.256 / 0.119, +0.069, +0.001; cpeS 0.647 / 0.615, +0.009, −0.001; cpeZ 0.015 / −0.116,
++0.135, −0.002; apcE 0.206 / 0.109, +0.031, −0.001; pebB 0.419 / 0.436, −0.020, −0.002.
+
+**Test 2, phycoerythrin : phycocyanin gene ratio.**
+- Within-cruise r with each feature:
+  - Positive: Oa01 (400 nm) +0.344, Oa02 (412) +0.334, Oa03 (443) +0.263, log 443/560 +0.254, chlorophyll index
+    +0.241, SST +0.241, log 490/560 +0.172, log 510/560 +0.122, Oa04 +0.078.
+  - Negative: green and red bands, Oa05 −0.057 to Oa06 (560) −0.097.
+- Per-cruise r with log 490/560: positive in 11 of 13 cruises (I08S-2024 +0.68, I05-2023 +0.50, GOMECC4 +0.47,
+  AMT28 +0.34, A13.5-2024 +0.33, A16N-2023 +0.25, P18 +0.21, P02-2022 +0.15, C13.5/A13.5 +0.12, I07N +0.08,
+  I09N-2025 +0.07). Negative in I09N −0.11 and HLY2202-2022 −0.96 (Arctic).
+- Held-out R² of the ratio (13 cruises):
+
+| Predictor | Held-out R² |
+|---|---:|
+| log 490/560 alone (spline) | 0.156 |
+| Chlorophyll index alone (spline) | 0.196 |
+| SST alone (spline) | 0.020 |
+| 5-axis community route | 0.129 |
+| 5-axis route + log 490/560 (linear) | 0.132 |
+| Granite direct (32 PCs) | 0.231 |
+
+**Reading.**
+- **Pigment type follows the colour of the water.** The phycoerythrin : phycocyanin gene ratio is higher where the
+  water reflects more violet and blue relative to green, within cruises (r up to 0.34) and in 11 of 13 cruises. A
+  single blue/green band ratio predicts it on unseen cruises (R² 0.16–0.20); SST does not (0.02). This is the known
+  link between Synechococcus pigment types and the underwater light spectrum: phycoerythrin-rich, blue-light-adapted
+  types in clear blue water, phycocyanin-rich types in greener water. Here it was found from the satellite data and
+  the gene counts, not assumed. Granite does best on the ratio (0.23), above the 5-axis community route (0.13).
+- **For the individual pigment-gene abundances, the excess over the community axes is not a blue/green signal.**
+  Adding a blue/green ratio to the route gains ≈ 0. Adding SST gains +0.02 to +0.135 (cpeZ, cpcC, cpeE). So the
+  abundance of Synechococcus pigment genes beyond broad composition mostly tracks temperature (where Synechococcus
+  thrives). The pigment *type* (ratio) tracks the light spectrum.
+- Paragraph for the paper (draft): "The genes that Granite predicts beyond broad community composition are mostly
+  Synechococcus phycobilisome genes. Their ratio, phycoerythrin to phycocyanin, which marks pigment types adapted to
+  blue or green light, follows the satellite blue/green reflectance within cruises (r up to 0.34; positive in 11 of 13
+  cruises) and is predicted on held-out cruises by a single band ratio (R² 0.16–0.20) but not by temperature (0.02),
+  consistent with chromatic adaptation to the underwater light field. Their absolute abundance beyond composition
+  tracks temperature instead." narB and gtsA/B: mention without interpretation.
+- Caveat: blue/green reflectance also tracks chlorophyll and CDOM, so "blue water" here means clear oligotrophic
+  water. The ratio test cannot separate light quality from trophic state.
+
+**Note for later (user, 2026-11-30): NMF community states.** Once the external sets (Tara Pacific, JGI, EMO BON) are
+mapped on Morrill, and if prediction transfers at genus level at all: fit NMF on genus composition across all datasets
+together. It is likely as predictable as the PCs (R82), and it gives interpretable community states instead of signed
+axes.

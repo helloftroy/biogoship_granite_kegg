@@ -7831,6 +7831,33 @@ depth and control filters) and the features (32 PCs vs full embedding).
   rather than predicting well (R² near 0–0.2).
 - Not yet done: a taxon figure; cruise-level vs within-cruise split per taxon.
 
+**R77 addendum (2026-11-30): full embedding vs 32 PCs, and the platform test (planned).**
+- R77 put the remaining ~0.1 gap to R22 for Pelagophyceae down to "the sample set and the features (32 PCs vs full
+  embedding)" together, without testing either. Tested now: same setup (technical removed, cv penalty, 1,215 tiles),
+  Granite as 32 PCs vs the full 512-dimension embedding (standardised, ridge).
+
+| Rank | Taxa | Median R² PCs | Median R² full | Median full − PCs | Full better by > 0.05 | PCs better by > 0.05 |
+|---|---:|---:|---:|---:|---:|---:|
+| Domain | 4 | 0.256 | 0.290 | 0.001 | 1 | 1 |
+| Phylum | 75 | 0.099 | 0.093 | 0.004 | 6 | 7 |
+| Class | 161 | 0.042 | 0.022 | 0.004 | 13 | 18 |
+| Order | 253 | 0.068 | 0.071 | 0.002 | 20 | 27 |
+| Family | 315 | 0.111 | 0.125 | 0.001 | 24 | 37 |
+| Genus | 429 | 0.273 | 0.284 | 0.010 | 54 | 50 |
+
+  Named taxa (PCs / full): Pelagophyceae 0.068 / 0.020; Pelagomonas 0.214 / 0.271; Mamiellophyceae 0.363 / 0.384;
+  Micromonas 0.466 / 0.423; Prochlorococcus_A 0.774 / 0.777.
+  The 32 PCs lose nothing against the full embedding, so the move to PCs did not lower taxon R². Pelagophyceae's drop
+  from R22 is the technical removal (~0.15, R77), the penalty (~0.05) and the R22 → main-model sample and tile set
+  (the rest; not split further).
+- Planned (user, after the genus-level redo): test directly whether the in-sample removal takes out biology. Fit and
+  score inside one platform group only, cruise held out, among the 7 NovaSeq X cruises and then among the 6 NovaSeq
+  6000 cruises, Granite vs temperature, without the platform term. If Granite still beats temperature for
+  Pelagophyceae within a platform group, the signal is biological and the removal was taking it out; if not, it was
+  mostly platform. Apply the same test to every taxon that drops sharply after removal.
+- Genus-level carriers for R78: the user is downloading the 38 coverage_50 zips to ~/Downloads (2026-11-30). They
+  will be stashed at level 6 with `merge_ko_counts.py ... --stash-levels 6`.
+
 ## R78. Each KO against its main carrier: "rides along" vs adaptation (2026-11-30; draft anchor figure)
 
 **Question (user).** Plot each KO's predictability against its main carrier taxon's. On the diagonal the gene rides

@@ -9542,3 +9542,84 @@ This gives sampling programmes a sample count.
     20–30 samples covering the seasons to be predicted.
   - Where every station is different (EMO BON), samples per station carry the information and the satellite adds
     little.
+
+## R95. The joint eight states per dataset: coverage, proportions, Granite skill without local samples (2026-12-01)
+
+Scripts: `scripts/joint_states_summary.py` (numbers), `scripts/joint_states_figure.py` (figure). Outputs:
+`data/results/joint_nmf/{dataset_summary.csv, state_skill.csv, map_points.csv, r95_summary.txt}`,
+`figures/output/joint_states.png/pdf`. The k = 8 refit matches R93's weights (max difference < 1e-3).
+
+**Coverage.** Rows are square-root genus shares (Hellinger), so each row has ||x||² = 1, and the residual
+||x − WH||² is the share of the row's composition the states do not reproduce.
+- **Captured** = 1 − mean residual.
+- **R² vs set mean** = 1 − Σ residual / Σ ||x − set mean||²: the share of the dataset's own between-sample
+  variation reproduced. This is the stricter number.
+- "BGS-5" = the Bio-GO-SHIP-only five states in the same genus space.
+
+| Dataset | Rows | Captured, joint 8 | Captured, BGS-5 | Median residual, joint 8 | R² vs set mean, joint 8 | R² vs set mean, BGS-5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Bio-GO-SHIP | 1,215 | 0.924 | 0.908 | 0.055 | 0.669 | 0.600 |
+| Tara Pacific | 79 | 0.934 | 0.912 | 0.057 | 0.424 | 0.238 |
+| EMO BON | 63 | 0.715 | 0.525 | 0.274 | 0.310 | -0.149 |
+| JGI Monterey Bay | 38 | 0.913 | 0.482 | 0.085 | 0.088 | -4.458 |
+| JGI other sites (North Sea 4, S Atlantic 4, Marineland 1) | 9 | 0.768 | 0.603 | 0.214 | 0.079 | -0.571 |
+
+**Mean state fraction per dataset** (fractions per row sum to 1):
+
+| Dataset | Tropical surface (c4) | Prochlorococcus (c5) | Oligotrophic gyre (c1) | ? (c3) | Cold productive (c2) | Coastal Syn/Ostreococcus (c7) | European coastal (c6) | Upwelling Roseobacter (c8) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Bio-GO-SHIP | 0.293 | 0.190 | 0.203 | 0.091 | 0.067 | 0.091 | 0.050 | 0.014 |
+| Tara Pacific | 0.368 | 0.179 | 0.226 | 0.091 | 0.036 | 0.058 | 0.035 | 0.007 |
+| EMO BON | 0.070 | 0.010 | 0.114 | 0.034 | 0.102 | 0.071 | 0.335 | 0.264 |
+| JGI Monterey Bay | 0.015 | 0.001 | 0.050 | 0.013 | 0.062 | 0.086 | 0.001 | 0.772 |
+| JGI other sites | 0.022 | 0.001 | 0.011 | 0.008 | 0.341 | 0.045 | 0.106 | 0.466 |
+
+**Granite → eight fractions, no local samples.**
+- Bio-GO-SHIP: held-out cruise (leave-cruise-out, ridge "cv").
+- External sets: trained on all Bio-GO-SHIP tiles (as R90).
+- R² is against the set's own mean; "centred" means after removing each state's set-wide offset.
+
+| Dataset | State | Mean obs | Mean pred | SD obs | SD pred | R² | R² centred | r |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Bio-GO-SHIP | Tropical surface | 0.293 | 0.289 | 0.233 | 0.211 | 0.803 | 0.804 | 0.896 |
+| Bio-GO-SHIP | Prochlorococcus | 0.190 | 0.196 | 0.111 | 0.078 | 0.363 | 0.366 | 0.612 |
+| Bio-GO-SHIP | Oligotrophic gyre | 0.203 | 0.212 | 0.200 | 0.167 | 0.683 | 0.685 | 0.828 |
+| Bio-GO-SHIP | ? | 0.091 | 0.062 | 0.173 | 0.099 | -0.180 | -0.152 | 0.155 |
+| Bio-GO-SHIP | Cold productive | 0.067 | 0.075 | 0.171 | 0.154 | 0.817 | 0.819 | 0.905 |
+| Bio-GO-SHIP | Coastal Syn/Ostreococcus | 0.091 | 0.100 | 0.113 | 0.086 | 0.253 | 0.259 | 0.552 |
+| Bio-GO-SHIP | European coastal | 0.050 | 0.049 | 0.058 | 0.012 | -0.014 | -0.014 | 0.074 |
+| Bio-GO-SHIP | Upwelling Roseobacter | 0.014 | 0.015 | 0.038 | 0.015 | 0.009 | 0.010 | 0.213 |
+| Bio-GO-SHIP | pooled (r = median) | | | | | 0.530 | 0.536 | 0.582 |
+| Tara Pacific | Tropical surface | 0.368 | 0.351 | 0.149 | 0.194 | 0.347 | 0.361 | 0.790 |
+| Tara Pacific | Prochlorococcus | 0.179 | 0.219 | 0.068 | 0.052 | 0.166 | 0.499 | 0.709 |
+| Tara Pacific | Oligotrophic gyre | 0.226 | 0.260 | 0.159 | 0.200 | 0.425 | 0.469 | 0.816 |
+| Tara Pacific | ? | 0.091 | 0.045 | 0.088 | 0.060 | -0.273 | -0.001 | 0.342 |
+| Tara Pacific | Cold productive | 0.036 | 0.019 | 0.037 | 0.022 | -0.376 | -0.157 | 0.164 |
+| Tara Pacific | Coastal Syn/Ostreococcus | 0.058 | 0.052 | 0.078 | 0.055 | 0.498 | 0.503 | 0.709 |
+| Tara Pacific | European coastal | 0.035 | 0.048 | 0.087 | 0.008 | 0.035 | 0.058 | 0.370 |
+| Tara Pacific | Upwelling Roseobacter | 0.007 | 0.008 | 0.021 | 0.007 | 0.023 | 0.027 | 0.198 |
+| Tara Pacific | pooled | | | | | 0.264 | 0.338 | 0.539 |
+| EMO BON | pooled | | | | | -1.150 | -0.107 | 0.334 |
+| Monterey Bay | pooled | | | | | -19.817 | -0.346 | 0.014 |
+
+Per-state rows for EMO BON and Monterey are in `state_skill.csv`. In those sets the new states (European coastal 0.335,
+upwelling 0.772 observed) are predicted near their Bio-GO-SHIP level (0.071, 0.044), so raw R² is strongly negative.
+
+**Reading.**
+- **Tara is described as completely as Bio-GO-SHIP** (captured 0.934 vs 0.924). It needs no new state.
+- **EMO BON is the one dataset still poorly described:** 29% of its composition is not captured, against 7–9%
+  elsewhere.
+- **Monterey is captured at 91%**, almost entirely through the upwelling Roseobacter state (mean fraction 0.77). But
+  the states reproduce little of its date-to-date variation (R² vs set mean 0.09): Monterey is one state, with
+  variation within it.
+- **Tara vs Bio-GO-SHIP state skill is like for like here** (eight states, raw R²): Tara 0.26 vs 0.53. The gap has
+  three parts:
+  - A level offset. Removing it brings Tara to 0.34; e.g. Prochlorococcus is predicted 0.219 vs observed 0.179, R²
+    0.17 → 0.50 centred.
+  - Tara's narrower range. Its SD of tropical surface is 0.149, against 0.233 in Bio-GO-SHIP, so the same error
+    costs more R². Granite predicts more spread than Tara has (SD pred 0.194): r is 0.79 but R² 0.35.
+  - Tara's "?" and cold productive fractions, which Granite does not track (r 0.34 and 0.16).
+- **For the main states, Tara's r matches Bio-GO-SHIP's:** tropical surface 0.79 vs 0.90, oligotrophic gyre 0.82 vs
+  0.83, Prochlorococcus 0.71 vs 0.61, coastal Syn 0.71 vs 0.55.
+- **Bio-GO-SHIP itself cannot learn the three new states** from its own data (held-out r 0.07–0.21 for European
+  coastal and upwelling; both are near-absent in its tiles).

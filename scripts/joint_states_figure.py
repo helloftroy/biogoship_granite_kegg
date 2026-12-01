@@ -34,7 +34,9 @@ STATES = [("c4", "Tropical surface", "#D55E00"), ("c5", "Prochlorococcus", "#E69
           ("c6", "European coastal", "#AA9A1E"), ("c8", "Upwelling Roseobacter", "#8C510A")]  # fmt: skip
 DATASETS = [("Bio-GO-SHIP", "Bio-GO-SHIP"), ("Tara Pacific", "Tara Pacific"), ("EMO BON", "EMO BON"),
             ("Monterey Bay", "JGI Monterey Bay"), ("JGI other sites", "JGI other sites")]  # fmt: skip
-MARK = {"Tara Pacific": ("^", 22), "EMO BON": ("s", 18), "Monterey Bay": ("*", 70), "JGI other sites": ("D", 18)}
+# map markers per dataset: shape, size, colour (dataset identity; shapes keep them apart from the state colours in a)
+MARK = {"Tara Pacific": ("^", 9, "#6A3D9A"), "EMO BON": ("s", 8, "#E31A1C"), "Monterey Bay": ("*", 45, "#1A1A1A"),
+        "JGI other sites": ("D", 9, "#1F78B4")}  # fmt: skip
 
 
 def main():
@@ -78,12 +80,11 @@ def main():
     for ring in land_rings():
         b.fill(ring[:, 0], ring[:, 1], color=LAND_FILL, lw=0)
     g = pts[pts["dataset"] == "Bio-GO-SHIP"]
-    b.scatter(g["lon"], g["lat"], s=2, color="#9a9994", lw=0, label="Bio-GO-SHIP (training)", zorder=2)
-    for key, (mk, s) in MARK.items():
+    b.scatter(g["lon"], g["lat"], s=1.5, color="#a9a8a3", lw=0, label="Bio-GO-SHIP (training)", zorder=2)
+    for key, (mk, s, col) in MARK.items():
         g = pts[pts["dataset"] == key].drop_duplicates(["lat", "lon"])
         lab = dict(DATASETS)[key]
-        b.scatter(g["lon"], g["lat"], s=s, marker=mk, facecolor="white" if key == "JGI other sites" else INK, edgecolor=INK,
-                  lw=0.7, label=lab, zorder=3)  # fmt: skip
+        b.scatter(g["lon"], g["lat"], s=s, marker=mk, facecolor=col, edgecolor="white", lw=0.3, alpha=0.9, label=lab, zorder=3)
     b.set_xlim(-180, 180)
     b.set_ylim(-75, 85)
     b.set_aspect("equal")

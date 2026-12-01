@@ -9623,3 +9623,92 @@ upwelling 0.772 observed) are predicted near their Bio-GO-SHIP level (0.071, 0.0
   0.83, Prochlorococcus 0.71 vs 0.61, coastal Syn 0.71 vs 0.55.
 - **Bio-GO-SHIP itself cannot learn the three new states** from its own data (held-out r 0.07–0.21 for European
   coastal and upwelling; both are near-absent in its tiles).
+
+## R96. Processing check: our pipeline vs the Bio-GO-SHIP team's counts for the same 16 libraries (2026-12-01)
+
+Script: `scripts/processing_check.py`. Outputs: `data/results/processing_check/{libraries.csv, ko_offset.csv, states.csv,
+summary.txt}`. Input: the R92 set (8 small libraries, ≤ 18 M pairs, mapped whole; 8 large, ≥ 30 M pairs, cut to our
+20 M-pair subsample), run on Morrill (CLUSTER.md X6). Team files: stash `data/targets/taxa/ko_by_taxon/<library>`
+(cov50); team cov0 exists for one library only.
+
+**Per library** (ratio = our cov50 KO counts / team's; identical = share of KOs present in both with exactly equal
+counts; CLR over the 3,933 target KOs; genus = joint R93 space; Hellinger² ours vs team, and team vs the nearest other
+Bio-GO-SHIP tile; states = joint k = 8 fractions, sum |difference| and max |difference|):
+
+| Library | Cruise | Stratum | ENA pairs | Pairs we mapped | Ratio cov50 | Identical | CLR r | CLR diff SD | Genus Hel² | Nearest-tile Hel² | State Σ|Δ| | State max |Δ| |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| I9N2016_040R07M | I09N-2016 | small | 12,596,062 | 12,596,062 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0000 | 0.3526 | 0.0000 | 0.0000 |
+| SRR12480350 (I7N2018_032GS) | I07N-2018 | small | 6,601,451 | 6,601,451 | 1.3752 | 0.3827 | 0.9758 | 0.4295 | 0.0065 | 0.0213 | 0.0757 | 0.0353 |
+| P182016_024 | P18-2016 | small | 7,771,626 | 7,771,626 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0000 | 0.0167 | 0.0000 | 0.0000 |
+| P182016_088 | P18-2016 | small | 10,009,685 | 10,009,685 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0000 | 0.0707 | 0.0000 | 0.0000 |
+| P182016_091 | P18-2016 | small | 11,088,204 | 11,088,204 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0000 | 0.0370 | 0.0000 | 0.0000 |
+| SRR12480117 | P18-2016 | small | 14,090,944 | 14,090,944 | 1.0026 | 0.2215 | 0.9964 | 0.1966 | 0.0001 | 0.0800 | 0.0050 | 0.0025 |
+| SRR12480118 | P18-2016 | small | 15,952,238 | 15,952,238 | 1.0014 | 0.2063 | 0.9972 | 0.1680 | 0.0000 | 0.2826 | 0.0045 | 0.0022 |
+| SRR12480113 | P18-2016 | small | 11,165,615 | 11,165,615 | 1.0037 | 0.2353 | 0.9962 | 0.1932 | 0.0001 | 0.0134 | 0.0036 | 0.0018 |
+| SRR12480093 | I09N-2016 | large | 30,174,569 | 20,000,000 | 0.7722 | 0.1392 | 0.9795 | 0.4340 | 0.0039 | 0.0361 | 0.0571 | 0.0163 |
+| SRR12480237 | I09N-2016 | large | 40,222,241 | 20,000,000 | 0.5483 | 0.0907 | 0.9782 | 0.4183 | 0.0039 | 0.0251 | 0.0466 | 0.0165 |
+| SRR12480236 | I09N-2016 | large | 40,521,066 | 20,000,000 | 0.5573 | 0.0783 | 0.9780 | 0.4444 | 0.0034 | 0.0215 | 0.0532 | 0.0166 |
+| C132020_195 | C13.5/A13.5-2020 | large | 30,085,813 | 20,000,000 | 0.6106 | 0.1238 | 0.9948 | 0.2102 | 0.0006 | 0.0125 | 0.0260 | 0.0127 |
+| AMT2018_047 | AMT28-2018 | large | 35,499,493 | 20,000,000 | 0.5100 | 0.0820 | 0.9971 | 0.1374 | 0.0011 | 0.0361 | 0.0266 | 0.0133 |
+| SRR12480362 | I07N-2018 | large | 30,591,896 | 20,000,000 | 0.7336 | 0.0807 | 0.9815 | 0.3220 | 0.0049 | 0.0133 | 0.0825 | 0.0238 |
+| C132020_121 | C13.5/A13.5-2020 | large | 32,046,452 | 20,000,000 | 0.5638 | 0.1132 | 0.9961 | 0.1713 | 0.0011 | 0.0374 | 0.0311 | 0.0116 |
+| AMT2018_007 | AMT28-2018 | large | 40,270,067 | 20,000,000 | 0.4498 | 0.0348 | 0.9935 | 0.2079 | 0.0014 | 0.1754 | 0.0301 | 0.0085 |
+
+**Medians by stratum:**
+
+| Stratum | Ratio cov50 | Identical | CLR r | CLR diff SD | Genus Hel² | Nearest-tile Hel² | State Σ|Δ| | State max |Δ| |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| small | 1.0007 | 0.6914 | 0.9986 | 0.0840 | 0.0000 | 0.0538 | 0.0018 | 0.0009 |
+| large | 0.5605 | 0.0864 | 0.9875 | 0.2661 | 0.0024 | 0.0306 | 0.0389 | 0.0148 |
+
+The one library with team cov0 counts (I9N2016_040R07M) is identical at cov0 too (5,157,037 counts both).
+
+**State fraction difference, ours − team, mean (SD):**
+
+| Stratum | c1 gyre | c2 cold | c3 ? | c4 tropical | c5 Prochlorococcus | c6 European coastal | c7 coastal Syn | c8 upwelling |
+|---|---|---|---|---|---|---|---|---|
+| large | +0.0047 (0.0049) | +0.0021 (0.0035) | −0.0014 (0.0040) | −0.0004 (0.0087) | +0.0097 (0.0098) | −0.0108 (0.0070) | −0.0002 (0.0031) | −0.0037 (0.0020) |
+| small | +0.0000 (0.0000) | +0.0010 (0.0012) | −0.0015 (0.0044) | −0.0020 (0.0058) | +0.0044 (0.0125) | −0.0018 (0.0031) | +0.0000 (0.0000) | −0.0001 (0.0005) |
+
+**Per-KO offset vectors** (mean CLR difference ours − team), SD across KOs and correlations:
+
+| Offset | SD |
+|---|---:|
+| processing, all 16 | 0.122 |
+| processing, small | 0.069 |
+| processing, large | 0.199 |
+| EMO BON (R91 direct / oracle) | 0.583 / 0.613 |
+| JGI (direct / oracle) | 1.094 / 1.037 |
+| Tara Pacific (direct / oracle) | 0.322 / 0.331 |
+| Bio-GO-SHIP platform (6000 − X) | 0.386 |
+| Bio-GO-SHIP depth (high − low) | 0.404 |
+
+| r with | EMO BON direct | JGI direct | Tara direct | Tara oracle | BGS platform | BGS depth | Tara HiSeq4000−NovaSeq6000 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| processing, all | −0.285 | −0.051 | 0.006 | 0.091 | 0.003 | −0.451 | 0.154 |
+| processing, small | −0.169 | −0.062 | 0.032 | 0.085 | −0.088 | −0.228 | 0.128 |
+| processing, large | −0.291 | −0.041 | −0.004 | 0.083 | 0.034 | −0.474 | 0.145 |
+
+**Reading.**
+- **Our pipeline reproduces the team's counts.**
+  - Four of the eight small libraries (all named by library, not SRR) are identical, count for count.
+  - Three SRR-named small libraries differ in about 0.2–0.4% of total counts (ratio 1.001–1.004; genus Hel² ≤ 0.0001).
+  - One small library, SRR12480350 (I7N2018_032GS), has 38% more counts in ours (2.13 M vs 1.55 M). The team's
+    library is probably not the whole SRR run. Even so, its states differ by at most 0.035.
+- **The 20 M-pair cut is the only processing effect that matters,** and it is a depth effect:
+  - Large libraries keep 45–77% of the team's counts.
+  - The KO offset correlates −0.47 with Bio-GO-SHIP's own depth effect (fewer reads → the opposite of the high-depth
+    direction).
+  - State fractions move by at most 0.024 (median max 0.015): Prochlorococcus +0.010 and European coastal −0.011 on
+    average.
+  - Composition changes by a tenth or less of the distance to the nearest other Bio-GO-SHIP tile (median Hel² 0.0024
+    vs 0.031).
+- **Processing does not explain the external offsets.**
+  - The processing KO offset is small (SD 0.12, against 0.32–1.09 for the external sets).
+  - It is unrelated to them (r −0.29 to +0.09) and unrelated to the NovaSeq 6000 vs X platform effect (r 0.003).
+- **For the states:** processing can shift a fraction by about 0.01. The external state offsets of R95 are larger,
+  e.g. Tara Prochlorococcus +0.040, "?" −0.046. So the remaining set-wide offsets come from upstream of our pipeline:
+  - sampling and filtration
+  - extraction and library preparation
+  - instrument (NovaSeq X cannot be tested with public data)
+  - real regional differences

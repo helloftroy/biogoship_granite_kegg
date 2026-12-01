@@ -9215,3 +9215,38 @@ novelty_genera.csv, offsets.csv, novelty_summary.txt. The local tars were delete
   subsample, same trimming / mapping / counting) and compare with the Bio-GO-SHIP team's counts for the same
   libraries. That measures the processing + depth offset directly, with biology held fixed. Including a few NovaSeq
   6000 and NovaSeq X libraries also tests platform.
+
+## R92. Processing check: Bio-GO-SHIP libraries through our pipeline (2026-11-30; set up, not run)
+
+**Why.** R91 found a per-KO offset shared by all three external sets, resembling Bio-GO-SHIP's own depth and platform
+effects. Instrument cannot be separated from site in those sets. Re-running Bio-GO-SHIP libraries through our Morrill
+pipeline holds the biology fixed: any difference from the Bio-GO-SHIP team's counts for the same library is
+processing (and, for large libraries, the 20 M-pair cut).
+
+**Availability.**
+- Public in SRA (PRJNA656268, ENA filereport 2026-11-30, 2,407 runs): only the NovaSeq 6000 / older cruises (AE1319,
+  AMT28, BVAL46, C13.5/A13.5-2020, I07N-2018, I09N-2016, NH1418, P18-2016).
+- The NovaSeq X cruises (A13.5-2024, A16N-2023, GOMECC4, I05-2023, I08S-2024, I09N-2025, P02-2022, and HLY2202-2022)
+  have no accession in the FAIRe sheet. A platform contrast needs raw files from the Bio-GO-SHIP team.
+
+**Selection** (scripts/build_bgs_check_set.py → data/external/biogoship_check/{samples.csv, reads/runs.csv,
+selection.csv}).
+- Candidates: libraries in the KO targets, one library per sample, paired, on the 5 public cruises AMT28,
+  C13.5/A13.5-2020, I07N, I09N-2016 and P18. That gives 887 candidates: 712 with ≤ 18 M pairs and 19 with ≥ 30 M.
+- 8 per stratum, nearest to evenly spaced C values:
+
+| Stratum | Libraries (cruise, M pairs, C) |
+|---|---|
+| Small (≤ 18 M pairs: whole library mapped) | I9N2016_040R07M (I09N, 12.6, −4.99); I7N2018_032GS (I07N, 6.6, −4.21); P182016_024 (P18, 7.8, −3.44); P182016_088 (P18, 10.0, −2.64); P182016_091 (P18, 11.1, −1.88); P182016_101 (P18, 14.1, −0.91); P182016_100 (P18, 16.0, −0.72); P182016_105 (P18, 11.2, +0.48) |
+| Large (≥ 30 M pairs: cut to 20 M) | I9N2016_142 (I09N, 30.2, −4.73); I9N2016_088 (I09N, 40.2, −4.65); I9N2016_089 (I09N, 40.5, −4.68); C132020_195 (C13.5, 30.1, −4.19); AMT2018_047 (AMT28, 35.5, −4.15); I7N2018_022GS (I07N, 30.6, −3.98); C132020_121 (C13.5, 32.0, −3.86); AMT2018_007 (AMT28, 40.3, −3.71) |
+
+- Size: 49 GB full, about 37 GB at the 20 M-pair subsample.
+- The large stratum is all prokaryote-dominated (the only ≥ 30 M candidates).
+
+**Comparison planned:** per library, our cov50 (and cov0) KO counts against the Bio-GO-SHIP team's
+ko_counts_cov50_all.tsv row:
+- per-KO CLR difference
+- its mean over libraries, as an offset vector, against R91's external offsets and the Bio-GO-SHIP depth / platform
+  effects
+- small vs large stratum (processing vs processing + depth cut)
+- KOs detected, total KO counts

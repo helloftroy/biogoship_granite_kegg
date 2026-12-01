@@ -10063,3 +10063,66 @@ Rows shown (pooled held-out R²):
 **Figure 1b**: data/results/main_model/category_predictability.csv unchanged (25 categories with ≥ 15 KOs; R71 numbers),
 long category names shortened for the figure (e.g. "Biosynthesis of other secondary metabolites" → "Other secondary
 metabolites").
+
+## R101. Figure 1 shortened further and widened; Figure 3 = pigments, nutrient fields, pho regulon; prose legends (2026-12-01)
+
+**Figure 1** (figures/fig1_function.py): each block now shows ceil(0.3 n) KOs: 12 of 37, 10 of 33, 3 of 10 (25 rows; R100
+showed 41). Same selection rule as R100. The figure is 8.2 in wide (was 7.2), and panel b's axis is 1.85 in wide (was
+1.08), with ticks every 0.1.
+
+| Block | Group | KO | Gene | Granite | Temp. | Time & place | Raw sat. | Granite + temp. |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| Granite clearly better | Transport | K02800 | mtlA | 0.437 | 0.282 | 0.294 | 0.458 | 0.343 |
+| Granite clearly better | Transport | K10553 | frcC | 0.388 | 0.062 | 0.105 | 0.280 | 0.380 |
+| Granite clearly better | Amino acids | K12251 | aguB | 0.511 | 0.231 | -0.062 | 0.460 | 0.511 |
+| Granite clearly better | Amino acids | K04518 | pheA2 | 0.509 | 0.310 | 0.137 | 0.473 | 0.498 |
+| Granite clearly better | Amino acids | K01425 | glsA | 0.467 | 0.157 | -0.157 | 0.463 | 0.454 |
+| Granite clearly better | Nucleotides | K01952 | PFAS | 0.416 | 0.253 | 0.153 | 0.377 | 0.407 |
+| Granite clearly better | Carbohydrate, lipid & cofactors | K00941 | thiD | 0.450 | 0.213 | 0.140 | 0.418 | 0.452 |
+| Granite clearly better | Carbohydrate, lipid & cofactors | K03517 | nadA | 0.369 | 0.193 | 0.088 | 0.342 | 0.357 |
+| Granite clearly better | DNA, RNA & protein synthesis | K01889 | FARSA | 0.445 | 0.281 | 0.081 | 0.380 | 0.443 |
+| Granite clearly better | Other / uncharacterised | K07448 | mrr | 0.473 | 0.246 | 0.242 | 0.350 | 0.459 |
+| Granite clearly better | Other / uncharacterised | K07304 | msrA | 0.371 | 0.203 | 0.171 | 0.342 | 0.368 |
+| Granite clearly better | Other / uncharacterised | K01415 | ECE | 0.355 | 0.198 | 0.086 | 0.352 | 0.353 |
+| Both high, about equal | Energy & photosynthesis | K00436 | hoxH | 0.704 | 0.735 | 0.302 | 0.605 | 0.716 |
+| Both high, about equal | Energy & photosynthesis | K05575 | ndhD | 0.683 | 0.732 | 0.316 | 0.558 | 0.718 |
+| Both high, about equal | Energy & photosynthesis | K05382 | cpeS | 0.646 | 0.667 | 0.314 | 0.552 | 0.650 |
+| Both high, about equal | Transport | K11602 | mntB | 0.677 | 0.705 | 0.447 | 0.612 | 0.686 |
+| Both high, about equal | Amino acids | K13799 | panC-cmk | 0.610 | 0.653 | 0.338 | 0.466 | 0.642 |
+| Both high, about equal | Carbohydrate, lipid & cofactors | K12073 | E3.1.2.28 | 0.665 | 0.679 | 0.235 | 0.575 | 0.652 |
+| Both high, about equal | DNA, RNA & protein synthesis | K21561 | ntcA | 0.643 | 0.651 | 0.319 | 0.490 | 0.639 |
+| Both high, about equal | Other / uncharacterised | K08481 | kaiB | 0.663 | 0.680 | 0.268 | 0.526 | 0.668 |
+| Both high, about equal | Other / uncharacterised | K03810 | mviM | 0.667 | 0.664 | 0.396 | 0.526 | 0.663 |
+| Both high, about equal | Other / uncharacterised | K14518 | pipX | 0.646 | 0.657 | 0.319 | 0.551 | 0.646 |
+| Temperature clearly better | Energy & photosynthesis | K00175 | korB | 0.377 | 0.503 | 0.243 | 0.430 | 0.493 |
+| Temperature clearly better | Amino acids | K14048 | ureAB | 0.282 | 0.390 | 0.126 | 0.254 | 0.429 |
+| Temperature clearly better | Other / uncharacterised | K08226 | pucC | 0.306 | 0.414 | 0.037 | 0.404 | 0.471 |
+
+**Figure 2 check (user question: panel a route ≈ 0.5 for eukaryotic core KOs, panel b ≈ 0.19 at k = 5).** Not an
+error. Panel b is the median over all 3,933 core KOs, and 3,179 of them are prokaryotic. NMF-5 route, median R² /
+ceiling (nmf_route.csv, hel k = 5; recomputed from nmf_route_ko.csv with the same values):
+
+| Core KOs | n | Route median |
+|---|---:|---:|
+| Eukaryotic | 265 | 0.5185 |
+| Mixed | 489 | 0.2245 |
+| Prokaryotic | 3,179 | 0.1671 |
+| All | 3,933 | 0.1899 |
+
+Granite direct, all core KOs: 0.1512. The legend now says this.
+
+**Figure 3** (scripts/case_study_figure.py): the biosynthesis panels (old a, b) are dropped. The figure is now
+a = Synechococcus pigments (old c), b = nutrient fields (old d), c = pho regulon (old e), 7.2 × 3.3 in. The
+biosynthesis numbers are still computed and written to data/results/case_studies/numbers.txt (unchanged from R89).
+Numbers in the legend, from numbers.txt:
+- Pigments: r 0.480 (ranks within cruise), 1,013 tiles, positive in 12 of 13 cruises. HLY2202-2022 (5 tiles) is −1.00.
+- Nutrient fields:
+  - nitrate: ureA +0.369, ureB +0.402, ureC +0.404, ureD +0.455, ureE +0.416, ureF +0.397, ureG +0.259, urtD +0.334,
+    urtC +0.327
+  - phosphate: phoR +0.292, phoB +0.196, phoU +0.344, pstS +0.251, pstC +0.275, pstA +0.240, pstB +0.217
+  - range 0.196–0.455; cruises improved 8–12 of 13.
+- Pho regulon ρ: phoR −0.252, phoB −0.325, phoU −0.342, ompR −0.251; pstS −0.216, pstC −0.261, pstA −0.293, pstB −0.275;
+  ureAB −0.246; phnC +0.023, phnD −0.092, phnE −0.093. Prokaryotic null: median +0.024, 5th percentile −0.159.
+- Panel c layout: gene rows now sit in a band above the histogram, each label right of its points.
+
+**Legends:** Figures 1–3 in PAPER_FIGURES.md are rewritten as running prose.

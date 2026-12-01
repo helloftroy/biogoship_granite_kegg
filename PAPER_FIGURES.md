@@ -1,14 +1,14 @@
 # Paper figures: order and legends
 
-Order agreed 2026-11-30, revised 2026-12-01 (Figure 1 = gene by gene + function categories; the eukaryote : prokaryote
+Order agreed 2026-11-30, revised 2026-12-01 (legends for Figures 1–3 rewritten as prose, R101) (Figure 1 = gene by gene + function categories; the eukaryote : prokaryote
 figure moved to the supplement). Files are in `figures/output/`, named by figure number. How to regenerate each one is
 in FIGURES.md, and the numbers are in RESULTS.md (entry given per figure).
 
 | Figure | File | Script | RESULTS.md |
 |---|---|---|---|
-| 1 | `fig1_function.png/pdf` | `figures/fig1_function.py` | R63, R71, R100 |
+| 1 | `fig1_function.png/pdf` | `figures/fig1_function.py` | R63, R71, R100, R101 |
 | 2 | `fig2_community_states.png/pdf` | `scripts/nmf_figure.py` | R85, R86 |
-| 3 | `fig3_case_studies.png/pdf` | `scripts/case_study_figure.py` | R83, R87, R89 |
+| 3 | `fig3_case_studies.png/pdf` | `scripts/case_study_figure.py` | R83, R87, R89, R101 |
 | 4 (in progress) | `fig4_external_datasets.png/pdf` | `scripts/joint_states_figure.py` | R93–R99 |
 | 5 (closing; or supplement) | `fig5_variance_budget.png/pdf` | `scripts/variance_budget_nmf.py` | R71, R88 |
 | S1a | `figS1a_gene_by_gene_full.png/pdf` | `figures/make_ko_heatmap.py --main --columns inputs --all-rows --name figS1a_gene_by_gene_full` | R63, R71, R100 |
@@ -31,82 +31,14 @@ Shared methods, stated once in Methods:
 
 ---
 
-**Figure 1. What the satellite predicts, by gene and by kind of function.**
-**a**, Pooled held-out R² per KO (rows) from four inputs (columns):
-- 32 Granite principal components (ridge)
-- in-situ temperature (cubic spline)
-- time and place (latitude, |latitude|, longitude, day of year; linear)
-- raw satellite values (16 OLCI band means + SST, rank-normalised splines)
-
-Right-hand numbers: R² of Granite PCs + temperature. Blocks:
-- *Granite clearly better*: Granite R² > 0.3, at least 0.15 above temperature, and ahead in ≥ 10 of 13 cruises
-  (19 shown of 37).
-- *Both high, about equal*: both R² ≥ 0.6, differing by < 0.05 (17 shown of 33).
-- *Temperature clearly better*: temperature R² > 0.3, at least 0.1 above Granite, and ahead in ≥ 9 of 13 cruises
-  (5 shown of 10).
-
-Each block shows half of its KOs (rounded up), shared among KEGG BRITE function groups in proportion to the number of
-the block's KOs in each group. Within a group the KOs with the highest R² are shown (Granite R² in the first block,
-the mean of Granite and temperature in the second, temperature in the third), skipping further subunits of a gene
-family already shown and unnamed KOs while others remain. All KOs are in Supplementary Figure S1a. Colour: R² from
-≤ 0 (pale) to 1 (dark).
-**b**, KEGG BRITE level-B categories with ≥ 15 KOs. Skill as a share of what is predictable: for each KO, the held-out
-R² (Granite PCs) divided by its ceiling, the share of its non-technical variance that is not within-tile variability
-(median ceiling 0.74; the 22 KOs with ceilings below 0.1 are set to 0.1). Median (filled) and interquartile range over
-KOs for Granite PCs, and median for in-situ temperature (open); numbers are KO counts. The two categories at the top
-consist mostly of eukaryotic genes (89–95% of their KOs are mostly eukaryotic by reads), whose abundance follows the
-eukaryote : prokaryote balance (Supplementary Figure S2); the next three are about half eukaryotic. KEGG modules are in
-Supplementary Figure S1b.
+**Figure 1. What the satellite predicts, gene by gene and by kind of function.**
+(**a**) Held-out R² of KEGG orthologue (KO) abundance predicted from four inputs: the first 32 principal components of the Granite embedding (ridge regression), in-situ temperature (cubic spline), time and place (latitude, absolute latitude, longitude and day of year; linear), and raw satellite values (16 OLCI band means and sea-surface temperature, rank-normalised splines). Each of the 13 cruises is held out in turn (1,215 satellite tiles), and R² is pooled over all held-out predictions; technical variance (sequencing platform and depth) is removed from every KO beforehand. The right-hand column gives R² for Granite PCs and temperature combined. KOs fall into three blocks: those Granite predicts clearly better (Granite R² > 0.3, at least 0.15 above temperature and ahead in at least 10 of 13 held-out cruises; 37 KOs), those both predict well and about equally (both R² ≥ 0.6, differing by less than 0.05; 33 KOs), and those temperature predicts clearly better (temperature R² > 0.3, at least 0.1 above Granite and ahead in at least 9 cruises; 10 KOs). About 30% of each block is shown (12, 10 and 3 KOs), divided among KEGG BRITE function groups in proportion to the block's membership and chosen by R² within each group, with one member per gene family preferred; every KO is shown in Supplementary Figure S1a. (**b**) Skill by KEGG BRITE level-B category (categories with at least 15 KOs; KO counts in parentheses), expressed as held-out R² divided by the KO's ceiling, the share of its non-technical variance that is not sample-to-sample variability within a tile (median ceiling 0.74; ceilings below 0.1 are set to 0.1). Filled circles and bars give the median and interquartile range over KOs for Granite PCs, and open circles the median for in-situ temperature. The two top categories consist mostly of eukaryotic genes (89–95% of their KOs are mainly eukaryotic by reads), whose abundance follows the eukaryote : prokaryote balance (Supplementary Figure S2). KEGG modules are shown in Supplementary Figure S1b.
 
 **Figure 2. Granite's skill for genes is carried by five community states.**
-Community states come from non-negative matrix factorisation (NMF) of genus composition: 648 genera present in ≥ 50%
-of libraries, plus "other". The input is square-root genus shares (Hellinger), with technical variance removed. Each
-tile is a mixture of k states whose fractions sum to 1. NMF is fitted on the training cruises only, and each held-out
-tile is projected onto the fitted states.
-**a**, Abundance of core KOs (3,933, main model) and of patchy KOs where present (5,808 KOs present in 20–90% of
-tiles), grouped by read domain (eukaryotic > 0.9 of a KO's reads mapped to eukaryotic reference genes, prokaryotic
-≤ 0.1, otherwise mixed). Held-out R² as a share of the KO's ceiling; median and interquartile range. Three markers:
-- Oracle (open circles): observed genus composition × gene content per genus, estimated on the training cruises.
-- Route (light squares): state fractions predicted from Granite PCs (ridge), mapped linearly to the KO.
-- Direct (filled diamonds): Granite PCs fitted to the KO directly.
+Community states were obtained by non-negative matrix factorisation (NMF) of genus composition (648 genera present in at least 50% of libraries, plus "other"; square-root shares with technical variance removed), so that each tile is a mixture of states whose fractions sum to one. NMF is fitted on the training cruises only and each held-out tile is projected onto the fitted states. (**a**) Held-out R² as a share of each KO's ceiling (median and interquartile range) for core KOs (the 3,933 KOs of the main model) and for patchy KOs where present (5,808 KOs present in 20–90% of tiles), grouped by read domain (eukaryotic when more than 90% of a KO's reads map to eukaryotic reference genes, prokaryotic when at most 10% do, mixed otherwise; KO counts below the axis). Open circles show an oracle that uses the observed genus composition multiplied by each genus's gene content, estimated on the training cruises; light squares show the route through the states, in which Granite PCs predict the five state fractions and these are mapped linearly to the KO; filled diamonds show Granite PCs fitted to the KO directly. Urease (ureAB, a core prokaryotic KO; black) is poorly explained by genus content (oracle 0.10 of its ceiling) yet follows the states (0.22) and Granite (0.32). (**b**) Route skill, the median R² as a share of the ceiling over all 3,933 core KOs, against the number of states k, for NMF states (black) and for principal-component axes of the same genus composition (grey); the dashed line marks Granite fitted directly. With five states the route reaches 0.190 of the ceiling, against 0.151 for Granite direct, and more states add little or lose skill. This median is lower than the eukaryotic values in a because 3,179 of the 3,933 core KOs are prokaryotic (route 0.17 of the ceiling, against 0.52 for eukaryotic and 0.22 for mixed KOs). (**c**) The five states, ordered from warm to cold. For each state the panel gives its name, the held-out Granite R² of its fraction (0.37–0.88), its strongest Spearman correlation across tiles with in-situ temperature, absolute latitude, nitrate + nitrite, phosphate or the eukaryotic share of genus reads, and its five most characteristic genera by excess share (the genus's share in the state minus its mean share in the other four, in %; bars scaled within each state). (**d**) Observed (solid) and Granite-predicted (dashed) fractions of the tropical-surface and cold-productive states along A13.5-2024, a meridional section held out from training; dots are tiles and lines are 2° latitude bin means. Per-tile r is 0.94 and 0.97. This section was chosen as the best-tracked long meridional line; on the other long meridional sections (A16N-2023, AMT28, P18) r for these two states is 0.79–0.98, and it is lower on short or zonal sections.
 
-Urease (ureAB, core) is shown in black. Its genus content explains little (oracle 0.10 of the ceiling), but it
-follows the states (0.22) and Granite (0.32).
-**b**, Route skill (median R² / ceiling over core KOs) against the number of community states k, for NMF states
-(black) and principal-component axes of the same genus composition (grey); dashed line, Granite direct. Five NMF states
-reach 0.190 of the ceiling, against 0.151 for Granite direct; more states add little or lose skill.
-**c**, The five states, ordered warm to cold. For each:
-- its name (the fourth is not yet named)
-- held-out Granite R² of its fraction (0.37–0.88)
-- its strongest Spearman correlation across tiles with in-situ temperature, |latitude|, nitrate + nitrite, phosphate or
-  the eukaryotic share of genus reads
-- its five key genera by excess share: share in the state minus the mean share in the other four, in %; bars scaled
-  within each state
-
-**d**, A13.5-2024, a held-out meridional section: observed and Granite-predicted fractions of the tropical-surface and
-cold-productive states against latitude. Dots are tiles; lines are 2° bin means. Per-tile r is 0.94 and 0.97. This
-section was chosen as the best-tracked long meridional line: r for these two states is 0.79–0.98 on the other long
-meridional sections (A16N-2023, AMT28, P18) and lower on short or zonal ones.
-
-**Figure 3. Case studies: what the satellite sees in gene content.**
-**a, b**, Biosynthesis genes follow community state, not temperature. The 11 amino-acid and nucleotide biosynthesis
-KOs that Granite predicts clearly better than in-situ temperature (11 of the 37 such KOs; hypergeometric p = 0.008):
-trxB, glsA, lysA, purK, ilvD, metY, argH, PFAS, pheA2, aguA and aguB. Their score per tile is the mean z-score of their
-technically adjusted CLR abundance, plotted against **a**, the oligotrophic-gyre community-state fraction (Figure 2;
-Granite R² 0.64), and **b**, in-situ temperature. Points are tiles; lines are decile means. Spearman ρ 0.68 vs 0.25
-(within cruise 0.58 vs 0.16).
-**c**, Synechococcus pigment type follows ocean colour. Phycoerythrin : phycocyanin gene ratio against blue : green
-reflectance (443/560 nm), both ranked within cruise; 1,013 tiles with ≥ 20 reads on each side. Decile means with
-interquartile range. r = 0.48; positive in 12 of 13 cruises. The chlorophyll band-ratio index correlates as strongly,
-so this shows bluer, more oligotrophic water rather than light colour alone.
-**d**, Nutrient genes gain from a modelled nutrient field. Urease and urea-transport genes, and phosphate-regulon and
-transport genes: held-out R² from Granite PCs (open) and with one PISCES field for the sampling day added (filled;
-nitrate or phosphate, cubic spline). Gains are 0.20–0.46, and the error drops in 8–12 of 13 held-out cruises.
-**e**, The phosphate regulon responds to phosphate beyond community composition. Within-cruise rank correlation
-between in-situ phosphate (445 tiles, 10 cruises) and the part of each KO not explained by species composition
-(observed species shares × gene content per species). Grey: all 3,179 core prokaryotic KOs (5th percentile −0.16).
-Pho-regulon (phoR, phoB, phoU, ompR; −0.25 to −0.34) and pst genes (−0.22 to −0.29) fall with phosphate; urease
-(ureAB) does too (−0.25); phosphonate genes (phnC, phnD, phnE) do not.
+**Figure 3. Case studies: pigment and nutrient genes the satellite sees.**
+(**a**) Synechococcus pigment type follows ocean colour. The ratio of phycoerythrin to phycocyanin gene reads is plotted against blue : green reflectance (443/560 nm), both ranked within each cruise, for 1,013 tiles with at least 20 reads on each side; the line gives decile means and the band the interquartile range. The within-cruise rank correlation is 0.48 and is positive in 12 of 13 cruises. A chlorophyll band-ratio index correlates as strongly, so the signal reflects bluer, more oligotrophic water rather than light colour alone. (**b**) Nutrient genes gain from a modelled nutrient field. For urease and urea-transport genes, and for phosphate-regulon and phosphate-transport genes, open circles give the held-out R² from Granite PCs and filled circles the R² after adding one PISCES field for the sampling day (nitrate or phosphate, cubic spline). Gains are 0.20–0.46, and the prediction error falls in 8–12 of 13 held-out cruises. (**c**) The phosphate regulon responds to phosphate beyond community composition. For each KO, the part of its abundance not explained by species composition (observed species shares multiplied by gene content per species) is correlated with in-situ phosphate within each cruise (445 tiles, 10 cruises). The grey histogram shows all 3,179 core prokaryotic KOs (median +0.02, 5th percentile −0.16). Pho-regulon genes (phoR, phoB, phoU, ompR; −0.25 to −0.34), pst transport genes (−0.22 to −0.29) and urease (ureAB, −0.25) fall with increasing phosphate, whereas the phosphonate genes phnC, phnD and phnE do not (+0.02, −0.09, −0.09).
 
 **Figure 4. How well the community states transfer to other datasets.** (Panels a, b drafted; c, d to come.)
 **a**, Share of each dataset captured by the eight joint community states, and the mean state composition per dataset

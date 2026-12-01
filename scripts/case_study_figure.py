@@ -71,12 +71,11 @@ def main():
     dom = pd.read_csv(RES / "ko_composition" / "nmf" / "nmf_route_ko.csv", index_col="ko")["domain"]
     cat["domain"] = dom.reindex(cat.index)
     names = pd.read_csv(RES / "ko_domain" / "ko_domain_reads.csv", index_col="ko")["name"]
-    fig = plt.figure(figsize=(7.2, 6.4))
-    gs = fig.add_gridspec(2, 1, hspace=0.42, left=0.08, right=0.97, top=0.96, bottom=0.08, height_ratios=[1, 1.15])
-    g0 = gs[0].subgridspec(1, 3, wspace=0.42)
-    g1 = gs[1].subgridspec(1, 2, wspace=0.36)
-    ax = {"a": fig.add_subplot(g0[0]), "b": fig.add_subplot(g0[1]), "c": fig.add_subplot(g0[2]),
-          "d": fig.add_subplot(g1[0]), "e": fig.add_subplot(g1[1])}  # fmt: skip
+    # Paper Figure 3 (R101): three panels, a pigments, b nutrient fields, c pho regulon. The biosynthesis comparison
+    # (old panels a, b) is still computed and logged to numbers.txt but no longer drawn.
+    fig = plt.figure(figsize=(7.2, 3.3))
+    gs = fig.add_gridspec(1, 3, wspace=0.62, left=0.085, right=0.98, top=0.92, bottom=0.2, width_ratios=[1, 0.95, 1])
+    ax = {"a": fig.add_subplot(gs[0]), "b": fig.add_subplot(gs[1]), "c": fig.add_subplot(gs[2])}
     AA = "#7B3294"
 
     # a, b. biosynthesis score against the gyre state and against temperature
@@ -113,26 +112,15 @@ def main():
         rx, ry = t.groupby("c")["x"].rank(pct=True), t.groupby("c")["y"].rank(pct=True)
         return np.corrcoef(rx, ry)[0, 1]
 
-    for axx, x, xl, col in ((ax["a"], gyre, "Oligotrophic-gyre state fraction", "#CC79A7"),
-                            (ax["b"], temp, "In-situ temperature (°C)", "#c0457e")):  # fmt: skip
-        ok = np.isfinite(x)
-        axx.scatter(x[ok], score[ok], s=2.5, lw=0, color=col, alpha=0.35, rasterized=True)
-        q = pd.qcut(pd.Series(x[ok]), 10, duplicates="drop")
-        bm = pd.DataFrame({"x": x[ok], "y": score[ok]}).groupby(q.to_numpy()).mean()
-        axx.plot(bm["x"], bm["y"], color="black", lw=1.2, marker="o", ms=2.5)
+    for x, xl in ((gyre, "Oligotrophic-gyre state fraction"), (temp, "In-situ temperature (°C)")):
         r, n = rankr(x, score)
         rw = within(x, score)
-        axx.text(0.03, 0.97, f"ρ = {r:.2f}\nwithin cruise {rw:.2f}", transform=axx.transAxes, fontsize=6.5, va="top")
-        axx.set_xlabel(xl)
         say(f"score vs {xl}: Spearman {r:.3f} (n {n}), within-cruise rank r {rw:.3f}")
-    ax["a"].set_ylabel("Biosynthesis gene score\n(mean z, 11 KOs)")
-    ax["b"].set_yticklabels([])
-    ax["b"].set_ylim(ax["a"].get_ylim())
     gt = pd.Series(gyre).corr(pd.Series(temp), method="spearman")
     say(f"gyre fraction vs temperature: Spearman {gt:.3f}")
 
     # c. nutrient genes with a modelled field
-    c = ax["d"]
+    c = ax["b"]
     af = pd.read_csv(RES / "main_model" / "added_fields.csv")
     af = af[af["tiles"] == af["tiles"].max()]
     sel = [("nitrate", ["K01430", "K01429", "K01428", "K03190", "K03187", "K03188", "K03189", "K11962", "K11961"], "#1b7837"),
@@ -152,31 +140,32 @@ def main():
     c.set_yticks([t for t, _ in ticks], [n for _, n in ticks], fontsize=6.3, style="italic")
     c.set_ylim(yy - 0.6, -0.9)
     c.set_xlim(0, 0.75)
-    c.set_xlabel("R² (open: Granite PCs; filled: + modelled nutrient field)")
+    c.set_xlabel("Held-out R²\n(open: Granite PCs; filled: + nutrient field)")
 
     # d. pho regulon beyond composition
-    d_ = ax["e"]
+    d_ = ax["c"]
     pc = pd.read_csv(RES / "pho_case" / "all_kos.csv", index_col="ko")
     nul = pc[pc["domain"] == "prokaryotic"]["rho_species_insitu"]
     d_.hist(nul, bins=50, color="#d9d9d9", lw=0)
     groups = [("pho regulon", ["K07636", "K07657", "K02039", "K07659"], "#b35806"),
               ("pst transport", ["K02040", "K02037", "K02038", "K02036"], "#f1a340"),
-              ("urease (ureAB)", ["K14048"], "#1b7837"), ("phosphonate (phnCDE)", ["K02041", "K02044", "K02042"], "#777777")]  # fmt: skip
-    top = d_.get_ylim()[1]
+              ("urease (ureAB)", ["K14048"], "#1b7837"), ("phnCDE", ["K02041", "K02044", "K02042"], "#777777")]  # fmt: skip
+    top = d_.get_ylim()[1] * 1.75  # gene rows sit in a band above the histogram
+    d_.set_ylim(0, top)
     for gi, (gname, kos, col) in enumerate(groups):
         v = pc.loc[kos, "rho_species_insitu"]
-        yv = top * (0.92 - 0.1 * gi)
+        yv = top * (0.94 - 0.075 * gi)
         d_.scatter(v, [yv] * len(v), s=16, color=col, zorder=3, lw=0)
-        d_.text(0.42, yv, gname, color=col, fontsize=6.3, va="center", ha="right")
+        d_.text(v.max() + 0.035, yv, gname, color=col, fontsize=6.3, va="center", ha="left")
         say(f"d: {gname}: " + ", ".join(f"{short(names.get(k))} {pc.loc[k, 'rho_species_insitu']:+.3f}" for k in kos))
     d_.axvline(0, color="#999999", lw=0.5)
     d_.set_xlim(-0.45, 0.45)
-    d_.set_xlabel("ρ within cruise: residual after species composition\nvs in-situ phosphate")
+    d_.set_xlabel("Within-cruise ρ with in-situ phosphate\n(KO residual after species composition)")
     d_.set_ylabel("Prokaryotic KOs")
     say(f"d: null (prokaryotic KOs) median {nul.median():+.3f}, 5th pct {nul.quantile(0.05):+.3f}")
 
     # e. Synechococcus pigments
-    e = ax["c"]
+    e = ax["a"]
     pt = pd.read_csv(RES / "pigment_band_check" / "pe_pc_tiles.csv")
     x = pt.groupby("cruise")["log_443_560"].rank(pct=True)
     y = pt.groupby("cruise")["pe_pc"].rank(pct=True)
@@ -200,7 +189,7 @@ def main():
     say(f"e: PE:PC vs log(443/560), within-cruise rank r {r:.3f}; per cruise: " + ", ".join(f"{k} {v:+.2f}" for k, v in per.items()))
 
     for k, axx in ax.items():
-        axx.text(-0.3 if k in "abc" else -0.2, 1.04, k, transform=axx.transAxes, fontsize=10, fontweight="bold", va="bottom")
+        axx.text({"a": -0.36, "b": -0.42, "c": -0.3}[k], 1.03, k, transform=axx.transAxes, fontsize=10, fontweight="bold", va="bottom")
     for suf in ("png", "pdf"):
         fig.savefig(FIG / f"fig3_case_studies.{suf}", dpi=300)
     (OUT / "numbers.txt").write_text("\n".join(LOG) + "\n")

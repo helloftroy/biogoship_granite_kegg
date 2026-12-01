@@ -4,7 +4,7 @@
 a  Shortened gene-by-gene heatmap (main model, R59/R71). Three blocks, as in the full version (Supplementary
    Figure S1a, figures/make_ko_heatmap.py --main --columns inputs):
      Granite clearly better / Both high, about equal / Temperature clearly better.
-   Each block shows ceil(n / 2) of its n KOs, so the blocks keep their relative sizes. Within a block the rows are
+   Each block shows ceil(SHARE * n) of its n KOs (SHARE = 0.3), so the blocks keep their relative sizes. Within a block the rows are
    shared out over the BRITE function groups in proportion to the group's KO count (largest remainder), and within a
    group the KOs are taken by R2 (Granite R2 for the first block, the mean of Granite and temperature for the second,
    temperature R2 for the third), skipping near-duplicates first (a second subunit of the same gene family, i.e. the
@@ -38,6 +38,7 @@ MM = ROOT / "data" / "results" / "main_model"
 OUT = ROOT / "figures" / "output"
 INK, MUTED, RULE = "#0b0b0b", "#52514e", "#d6d5d0"
 BLUE, MAG = "#0072B2", "#c0457e"
+SHARE = 0.3  # share of each block shown (R100: 0.5; R101: 0.3 at the user's request)
 CMAP = LinearSegmentedColormap.from_list("multihue", ["#ffffe5", "#d9f0a3", "#78c679", "#1d91c0", "#253494", "#081d58"])
 COLS = [("r2_embedding", "Granite\nPCs"), ("r2_temp", "In-situ\ntemp."), ("r2_metadata", "Time &\nplace"),
         ("r2_satellite", "Raw\nsatellite")]  # fmt: skip
@@ -98,7 +99,7 @@ def main() -> None:
     for key, label in BLOCKS:
         block = ko[ko["category"] == key]
         n = len(block)
-        shown = pick(block, int(np.ceil(n / 2)), score[key])
+        shown = pick(block, int(np.ceil(SHARE * n - 1e-9)), score[key])
         shown = shown.assign(group=pd.Categorical(shown["group"], GROUP_ORDER, ordered=True), block=key)
         shown = shown.sort_values(["group", score[key]], ascending=[True, False])
         rows.append((label, key, n, shown))
@@ -106,9 +107,9 @@ def main() -> None:
     rb = pd.read_csv(MM / "category_predictability.csv").sort_values("median")
 
     # ---- layout (inches) ----
-    W = 7.2
+    W = 8.2
     n_rows = sum(len(b) for *_, b in rows)
-    gap, rh = 2.0, 0.142  # rows before a block (its title); row height
+    gap, rh = 2.0, 0.16  # rows before a block (its title); row height
     total = n_rows + gap * len(rows)
     top, bottom = 0.62, 0.42
     H = top + total * rh + bottom
@@ -132,8 +133,10 @@ def main() -> None:
             g0, g1 = y, y + len(members)
             ax.plot([X_BRACKET, X_BRACKET], [g0 + 0.15, g1 - 0.15], color=RULE, lw=1.0)
             name = GROUP_SHORT.get(str(group), str(group))
-            text = textwrap.fill(name, 15) if len(members) > 1 else name
-            ax.text(X_GROUP, (g0 + g1) / 2, text, ha="left", va="center", fontsize=6, color=MUTED, linespacing=1.05)
+            single_long = len(members) == 1 and len(name) > 16  # one row: two tight lines in a smaller size
+            text = textwrap.fill(name, 17 if single_long else 15) if len(members) > 1 or single_long else name
+            ax.text(X_GROUP, (g0 + g1) / 2, text, ha="left", va="center", fontsize=5.2 if single_long else 6, color=MUTED,
+                    linespacing=0.95 if single_long else 1.05)  # fmt: skip
             for _, row in members.iterrows():
                 for x, (col, _) in zip(X_CELLS, COLS):
                     v = row[col]
@@ -142,7 +145,7 @@ def main() -> None:
                     dark = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) < 0.55
                     ax.text(x + CELL / 2, y + 0.5, f"{v:.2f}", ha="center", va="center", fontsize=5.6,
                             color="white" if dark else INK)  # fmt: skip
-                what = row["what"] if len(row["what"]) <= 36 else row["what"][:35].rstrip(" ,/…") + "…"
+                what = row["what"] if len(row["what"]) <= 34 else row["what"][:33].rstrip(" ,/…") + "…"
                 ax.text(X_LABEL, y + 0.5, rf"$\bf{{{row['gene'].replace('-', chr(0x2010))}}}$  {what}", ha="right", va="center", fontsize=6, color=INK)
                 ax.text(X_BEST, y + 0.5, f"{row['best']:.2f}", ha="left", va="center", fontsize=5.6, color=MUTED)
                 y += 1
@@ -161,9 +164,9 @@ def main() -> None:
         s.set_visible(False)
 
     # ---- b: BRITE level-B categories ----
-    bx0, bw = 6.0, 1.08
+    bx0, bw = 6.2, 1.85
     nb = len(rb)
-    bh = nb * 0.20
+    bh = total * rh - 0.55
     bx = fig.add_axes([bx0 / W, (H - top - bh) / H, bw / W, bh / H])
     yy = np.arange(nb)
     lo, hi = -0.1, 0.6
@@ -175,17 +178,18 @@ def main() -> None:
     bx.set_yticklabels([f"{SHORT_B.get(k, k)} ({n})" for k, n in zip(rb["category"], rb["kos"])], fontsize=5.8)
     bx.set_ylim(-0.6, nb - 0.4)
     bx.set_xlim(lo, hi)
-    bx.set_xticks([0, 0.2, 0.4, 0.6])
+    bx.set_xticks([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
+    bx.set_xticklabels(["0", "", "0.2", "", "0.4", "", "0.6"])
     bx.axvline(0, color="#cccccc", lw=0.5, zorder=1)
     for s in ("top", "right"):
         bx.spines[s].set_visible(False)
     for s in ("left", "bottom"):
         bx.spines[s].set_linewidth(0.5)
     bx.tick_params(length=2, width=0.5, labelsize=5.8, pad=1.5)
-    bx.set_xlabel("Held-out R² / ceiling", fontsize=6, labelpad=2)
+    bx.set_xlabel("Held-out R² as a share of the ceiling", fontsize=6, labelpad=2)
     bx.legend(frameon=False, fontsize=5.8, loc="upper right", bbox_to_anchor=(1.0, -0.075), handletextpad=0.2,
               borderaxespad=0, labelspacing=0.3)  # fmt: skip
-    fig.text(4.70 / W, (H - 0.36) / H, "b", ha="left", va="bottom", fontsize=9, fontweight="bold")
+    fig.text(4.66 / W, (H - 0.36) / H, "b", ha="left", va="bottom", fontsize=9, fontweight="bold")
     OUT.mkdir(parents=True, exist_ok=True)
     for suf in ("png", "pdf"):
         fig.savefig(OUT / f"fig1_function.{suf}", dpi=300)

@@ -9783,3 +9783,161 @@ Bio-GO-SHIP per cruise:
   - EMO BON volume is fixed per station.
 - **Labelling note:** the four JGI "SAtlantic" NovaSeq samples are from Line P station P4 (NE subarctic Pacific) and
   Saanich Inlet (British Columbia). Their coordinates (48.6 °N) are correct; only the section name is wrong.
+
+## R98. Causes of the external offsets: sequencing depth, filter fraction, library chemistry (2026-12-01)
+
+Scripts: `scripts/offset_causes.py`, `scripts/library_yield.py`. Outputs: `data/results/offset_causes/{state_offsets.csv,
+depth_slopes.csv, filter_pairs.csv, state_offset_predictions.csv, gc_tests.csv, ko_offset_budget.csv, library_yield.csv,
+library_yield_summary.csv, summary.txt}`.
+
+**Observed state offsets** (observed − Granite-predicted mean fraction; joint k = 8; model on all Bio-GO-SHIP tiles, no
+local samples):
+
+| Dataset | Tropical surface | Prochlorococcus | Oligotrophic gyre | ? | Cold productive | Coastal Syn/Ostreo | European coastal | Upwelling Roseobacter |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tara Pacific | 0.017 | -0.039 | -0.033 | 0.046 | 0.017 | 0.006 | -0.013 | -0.001 |
+| EMO BON 0.2–3 | -0.089 | -0.043 | 0.033 | -0.004 | -0.016 | -0.114 | 0.104 | 0.247 |
+| EMO BON 3–200 | -0.196 | -0.046 | -0.070 | 0.007 | -0.054 | -0.146 | 0.407 | 0.215 |
+| Monterey Bay | -0.087 | -0.048 | -0.016 | -0.125 | -0.104 | -0.138 | -0.071 | 0.729 |
+
+**Depth.**
+
+| | KO counts per sample (median) | Read pairs (median) | Gap vs Bio-GO-SHIP (ln KO counts) |
+|---|---:|---:|---:|
+| Bio-GO-SHIP tiles | 3.42 M | 14.08 M | – |
+| Tara | 18.72 M | 19.9 M after trim | +1.70 |
+| EMO BON 0.2–3 | 18.45 M | 19.9 M | +1.69 |
+| EMO BON 3–200 | 2.42 M | 19.7 M | −0.34 |
+| Monterey | 17.49 M | 19.1 M | +1.63 |
+
+**Read yield through our pipeline (medians; Bio-GO-SHIP = the 16 R96 check libraries):**
+
+| | Pairs kept by trimming | Reads mapped | References passing cov50 | KO counts per trimmed pair | KO counts per mapped read | Runs |
+|---|---:|---:|---:|---:|---:|---:|
+| Bio-GO-SHIP | 0.687 | 0.765 | 0.173 | 0.475 | 0.348 | 16 |
+| Tara Pacific | 0.995 | 0.818 | 0.217 | 0.941 | 0.576 | 82 |
+| EMO BON | 0.990 | 0.588 | 0.124 | 0.573 | 0.472 | 130 |
+| JGI | 0.983 | 0.838 | 0.214 | 0.934 | 0.558 | 89 |
+
+- Bio-GO-SHIP libraries lose 31% of read pairs at trimming (external ~1%). Their mapped reads also give fewer KO counts.
+  This is consistent with short inserts and adapter read-through in the reduced-volume Nextera libraries.
+- So the "depth" gap is mostly a library-yield gap: 1.4× more read pairs but 5× more KO counts in the external sets.
+
+**A. Depth slope per state** (change in fraction per +1 ln KO counts):
+- Within-library: the 8 large R96 libraries, full depth vs 20 M cut (mean Δ ln −0.537).
+- Across tiles: Bio-GO-SHIP regression with the platform flag, without and with the 32 Granite PCs as controls.
+
+| State | Within-library (SE) | Across tiles | Across tiles, Granite-controlled |
+|---|---|---:|---:|
+| Tropical surface | 0.0008 (0.0085) | 0.0173 | -0.0050 |
+| Prochlorococcus | -0.0181 (0.0108) | 0.0155 | 0.0036 |
+| Oligotrophic gyre | -0.0088 (0.0048) | 0.0333 | 0.0138 |
+| ? | 0.0026 (0.0045) | -0.0603 | -0.0199 |
+| Cold productive | -0.0040 (0.0035) | 0.0108 | 0.0060 |
+| Coastal Syn/Ostreo | 0.0004 (0.0028) | -0.0219 | -0.0017 |
+| European coastal | 0.0202 (0.0083) | 0.0003 | -0.0029 |
+| Upwelling Roseobacter | 0.0068 (0.0021) | 0.0050 | 0.0060 |
+
+The across-tile slopes change sign with the biology controls (confounded). The within-library slopes are clean but
+measured over a small range (20 M vs 30–40 M pairs, prokaryote-dominated libraries). The predictions below use them,
+extrapolated linearly.
+
+**B. Filter fraction (EMO BON):**
+- 30 water samples with both fractions and DNA concentrations.
+- The 0.2–3 µm fraction carries a median 0.75 of the pair's DNA (IQR 0.60–0.82).
+- Whole water = DNA-weighted mix of the two fractions' genus shares.
+
+| State | 0.2–3 minus whole (SE) | 3–200 minus whole | Mean 0.2–3 | Mean 3–200 | Mean whole |
+|---|---|---:|---:|---:|---:|
+| Tropical surface | 0.0301 (0.0079) | -0.0766 | 0.1243 | 0.0177 | 0.0942 |
+| Prochlorococcus | 0.0024 (0.0022) | -0.0016 | 0.0120 | 0.0080 | 0.0096 |
+| Oligotrophic gyre | 0.0241 (0.0081) | -0.0771 | 0.1620 | 0.0609 | 0.1380 |
+| ? | -0.0031 (0.0015) | 0.0090 | 0.0298 | 0.0419 | 0.0329 |
+| Cold productive | 0.0116 (0.0029) | -0.0273 | 0.1257 | 0.0867 | 0.1141 |
+| Coastal Syn/Ostreo | 0.0038 (0.0031) | -0.0285 | 0.0906 | 0.0582 | 0.0868 |
+| European coastal | -0.0710 (0.0170) | 0.2276 | 0.1719 | 0.4705 | 0.2429 |
+| Upwelling Roseobacter | 0.0022 (0.0041) | -0.0255 | 0.2837 | 0.2561 | 0.2816 |
+
+**Predicted vs observed state offsets.**
+- Explained share = 1 − Σ(obs − pred)² / Σ obs², over the eight states. r = correlation of predicted and observed
+  offsets across states.
+- Monterey's 0.22–5 µm filter is approximated by the 0.2–3 effect.
+
+| Dataset | Depth (r) | Filter (r) | Depth + filter (r) | Five Bio-GO-SHIP states only: depth / filter / both |
+|---|---|---|---|---|
+| Tara Pacific | 0.029 (0.36) | -0.976 (0.10) | 0.093 (0.45) | **0.449** / -0.427 / 0.203 |
+| EMO BON 0.2–3 | 0.121 (0.46) | -0.266 (-0.38) | -0.085 (-0.13) | 0.029 / -0.534 / -0.419 |
+| EMO BON 3–200 | -0.028 (-0.71) | **0.571 (0.83)** | 0.556 (0.83) | -0.023 / 0.649 / 0.638 |
+| Monterey Bay | 0.021 (0.20) | -0.004 (0.03) | 0.026 (0.21) | 0.060 / -0.259 / -0.174 |
+
+Tara, state by state (predicted by depth / observed):
+
+| State | Depth-predicted | Observed |
+|---|---:|---:|
+| Prochlorococcus | −0.031 | −0.039 |
+| Oligotrophic gyre | −0.015 | −0.033 |
+| ? | +0.004 | +0.046 |
+| European coastal | +0.034 | −0.013 |
+
+**C. Library chemistry (GC).** Per-KO offset vectors against KO GC (R44): Spearman rho; partial rho (controlling
+eukaryote share and log gene length); share of variance explained by a GC spline; mean of the lowest-GC decile minus the
+highest.
+
+| Vector | rho | Partial rho | GC spline share | Low − high GC decile |
+|---|---:|---:|---:|---:|
+| Tara direct | -0.194 | -0.180 | 0.071 | 0.176 |
+| Tara oracle | -0.241 | -0.234 | 0.089 | 0.227 |
+| EMO BON direct | 0.066 | 0.083 | 0.014 | -0.241 |
+| EMO BON oracle | -0.061 | 0.000 | 0.021 | 0.001 |
+| JGI direct | -0.064 | 0.018 | 0.014 | 0.066 |
+| JGI oracle | -0.138 | -0.065 | 0.050 | 0.420 |
+| BGS platform (6000 − X) | -0.113 | -0.074 | 0.024 | 0.084 |
+| BGS depth (high − low) | 0.164 | 0.130 | 0.046 | -0.153 |
+| Tara HiSeq 4000 − NovaSeq 6000 | -0.020 | -0.006 | 0.011 | -0.019 |
+| JGI NovaSeq 6000 − HiSeq 2500 | 0.120 | 0.068 | 0.011 | -0.062 |
+| R96 depth cut | -0.126 | -0.053 | 0.026 | 0.035 |
+| R44 HiSeq (within BGS) | -0.257 | -0.250 | 0.083 | 0.244 |
+| R44 era | -0.207 | -0.177 | 0.046 | 0.172 |
+| R44 rerun | 0.187 | 0.196 | 0.039 | -0.144 |
+| R44 Protocol A | -0.077 | -0.050 | 0.007 | 0.071 |
+
+**D. Budget of the per-KO offsets.** R² over 3,933 KOs, regressing each set's offset on four technical vectors: BGS
+depth effect, within-library depth, BGS platform effect, GC spline. "Unique" is the loss when that term is dropped.
+
+| Set | Offset | R² all | Depth (BGS) alone / unique | Depth (within-lib) alone / unique | Platform (BGS) alone / unique | GC alone / unique |
+|---|---|---:|---|---|---|---|
+| Tara | direct | 0.353 | 0.196 / 0.153 | 0.000 / 0.030 | 0.147 / 0.026 | 0.071 / 0.062 |
+| Tara | oracle | 0.383 | 0.161 / 0.151 | 0.007 / 0.058 | 0.165 / 0.031 | 0.089 / 0.076 |
+| EMO BON | direct | 0.296 | 0.272 / 0.143 | 0.085 / 0.004 | 0.049 / 0.003 | 0.014 / 0.018 |
+| EMO BON | oracle | 0.180 | 0.060 / 0.039 | 0.004 / 0.019 | 0.127 / 0.052 | 0.021 / 0.015 |
+| JGI | direct | 0.409 | 0.138 / 0.031 | 0.002 / 0.001 | 0.371 / 0.221 | 0.014 / 0.005 |
+| JGI | oracle | 0.346 | 0.034 / 0.004 | 0.012 / 0.009 | 0.314 / 0.209 | 0.050 / 0.022 |
+
+**Reading.**
+- **Depth (with library yield) is the main technical cause for the Bio-GO-SHIP-like data.**
+  - The within-library depth slopes predict 45% of Tara's offsets on the five Bio-GO-SHIP states, including the
+    Prochlorococcus shortfall (−0.031 predicted vs −0.039 observed) and half the gyre shortfall.
+  - At KO level, Bio-GO-SHIP's own depth effect alone accounts for 20% of Tara's offset vector and 27% of EMO BON's.
+  - The depth gap is mostly a library-yield gap. Bio-GO-SHIP libraries lose 31% of pairs at trimming and give fewer
+    KO counts per mapped read, so the external sets have 5× the KO counts from 1.4× the reads.
+- **Filter fraction matters where large particles do.**
+  - In coastal EMO BON, the 0.2–3 µm cut removes mainly the European coastal state (−0.071 vs whole water) and raises
+    the tropical and gyre states (+0.03, +0.02).
+  - The size cut explains 57% of the 3–200 µm offsets.
+  - Applied to Tara, the coastal filter effect makes the prediction worse (European coastal is rare there). Tara's
+    open-ocean 0.2–3 µm cut is likely smaller than EMO BON's coastal one. We cannot measure it without a paired
+    whole-water sample.
+- **Library chemistry as GC bias is minor and not shared.**
+  - Only Tara's offsets follow GC: low-GC KOs are higher in Tara (rho −0.18 to −0.23, 7–9% of variance), about the
+    size of the within-Bio-GO-SHIP HiSeq/era effects of R44.
+  - EMO BON and JGI show none, although all three use ligation libraries.
+  - The library difference that does show up is yield (short inserts), not GC.
+- **The platform vector is JGI's main resemblance** (37% alone, 22% unique; HiSeq 2500).
+- **What is left:** for EMO BON 0.2–3 and Monterey, the offsets are dominated by the new coastal states (upwelling
+  +0.25 / +0.73), which the Bio-GO-SHIP-trained model cannot produce. No technical correction applies; local samples
+  are needed (R94).
+- **Caveats:**
+  - Within-library slopes come from 20 M vs 30–40 M pairs and are extrapolated to a 5× KO-count gap.
+  - The filter effect comes from coastal water.
+  - A direct test is possible on Morrill: re-map external subsamples at Bio-GO-SHIP-like depth (about 4 M pairs), and
+    with reads trimmed to Bio-GO-SHIP-like lengths.

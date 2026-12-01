@@ -8739,3 +8739,92 @@ fraction per tile:
   well. Zonal or short sections (I05, I09N, P02, GOMECC4) span little of the cold state, so their R² for it is
   negative.
 - **The c2 state is shown as "?"** until it is named; the PI is being asked.
+
+## R87. Phosphate case study: the pho regulon carries a phosphate signal beyond community composition (2026-11-30)
+
+**Why.** In R85, phoR, phoB, phoU and ompR were among the KOs where Granite direct beat the five NMF states. R19/R20
+showed that the pst genes follow in-situ phosphate. The question here: does the part of each gene that community
+composition does not explain follow phosphate? That would be gene-content change within taxa, as in phosphorus
+stress, rather than which taxa are present.
+
+**Setup** (scripts/pho_case.py; outputs data/results/pho_case/):
+- **Residuals** of the adjusted KO CLR (1,215 tiles), each fitted on all tiles, because this is an association test:
+  - `states`: after OLS on the five Hellinger NMF state fractions.
+  - `content`: after the calibrated genus-content expectation (observed genus shares × gene content per genus, all
+    cruises).
+  - `species`: the same at species level (level-7 stash, 2,047 species + other, R81). Gene content per species is
+    cached in species_F.npz.
+- **Phosphate:**
+  - in situ: log10 max(PO₄, 0.02); 445 tiles in the 10 cruises with ≥ 10 tiles
+  - PISCES PO₄ (model): all 1,215 tiles, 13 cruises; r with in situ 0.695 on the log scale
+- **Association:** ranks within cruise, pooled correlation; partial correlations control for the within-cruise
+  temperature rank.
+- **Null:** the same statistic for all 3,179 core prokaryotic KOs; "pct" is the percentile of the focal gene.
+- **Granite on the residual:** LOCO ridge on 32 Granite PCs predicting the states residual.
+
+**Null for core prokaryotic KOs:**
+
+| Statistic | Median | 5th pct | 95th pct |
+|---|---:|---:|---:|
+| direct − route | −0.021 | −0.089 | +0.045 |
+| Granite R² on states residual | −0.025 | −0.089 | −0.003 |
+| ρ raw, in situ | −0.124 | −0.337 | +0.187 |
+| ρ states, in situ | −0.030 | −0.169 | +0.113 |
+| ρ content, in situ | +0.029 | −0.156 | +0.212 |
+| ρ species, in situ | +0.023 | −0.159 | +0.193 |
+| ρ states, PISCES | −0.009 | −0.128 | +0.124 |
+| ρ content, PISCES | +0.017 | −0.152 | +0.169 |
+| ρ species, PISCES | +0.021 | −0.146 | +0.156 |
+
+**Focal genes:** within-cruise correlation of the residual with phosphate (percentile among prokaryotic KOs in
+brackets).
+
+| Gene (KO) | Group | Direct − route (pct) | Granite R² on residual (pct) | ρ raw in situ | ρ states in situ (partial T) | ρ content in situ | ρ species in situ (pct; partial T) | ρ states PISCES (pct) | ρ species PISCES (pct) |
+|---|---|---|---|---:|---|---:|---|---|---|
+| phoR (K07636) | pho regulon | +0.125 (99.6) | 0.006 (97.6) | −0.400 | −0.190 (−0.174) | −0.144 | −0.252 (0.8; −0.248) | −0.198 (0.5) | −0.179 (2.4) |
+| phoB (K07657) | pho regulon | +0.112 (99.4) | −0.018 (68.7) | −0.559 | −0.267 (−0.242) | −0.290 | −0.325 (0.1; −0.335) | −0.245 (0.1) | −0.247 (0.4) |
+| phoU (K02039) | pho regulon | +0.104 (99.2) | 0.001 (96.4) | −0.535 | −0.294 (−0.291) | −0.197 | −0.342 (0.1; −0.323) | −0.226 (0.2) | −0.235 (0.5) |
+| ompR, pho (K07659) | pho regulon | +0.115 (99.4) | 0.088 (99.9) | −0.470 | −0.249 (−0.235) | −0.174 | −0.251 (0.9; −0.257) | −0.219 (0.3) | −0.267 (0.1) |
+| phoH (K06217) | pho regulon | −0.049 (22.2) | −0.092 (4.8) | −0.213 | −0.045 (−0.026) | −0.032 | −0.049 (23.7; −0.074) | −0.005 (52.0) | +0.053 (65.0) |
+| pstS (K02040) | pst transport | +0.038 (93.4) | −0.072 (7.4) | −0.455 | −0.250 (−0.253) | −0.295 | −0.216 (1.8; −0.238) | −0.245 (0.1) | −0.099 (10.5) |
+| pstC (K02037) | pst transport | +0.044 (94.8) | −0.093 (4.7) | −0.438 | −0.197 (−0.175) | −0.270 | −0.261 (0.6; −0.238) | −0.246 (0.0) | −0.129 (7.0) |
+| pstA (K02038) | pst transport | +0.043 (94.7) | −0.036 (29.9) | −0.442 | −0.204 (−0.197) | −0.231 | −0.293 (0.2; −0.272) | −0.238 (0.1) | −0.114 (8.6) |
+| pstB (K02036) | pst transport | +0.050 (95.7) | −0.072 (7.3) | −0.431 | −0.189 (−0.163) | −0.261 | −0.275 (0.4; −0.230) | −0.236 (0.2) | −0.127 (7.3) |
+| phoA (K01077) | phosphatase | +0.056 (96.4) | −0.038 (26.2) | −0.181 | −0.024 (+0.009) | −0.040 | +0.043 (58.4; +0.059) | −0.184 (0.8) | −0.129 (7.0) |
+| phoD (K01113) | phosphatase | +0.015 (83.7) | −0.043 (21.2) | +0.102 | +0.034 (+0.107) | +0.127 | +0.242 (98.3; +0.253) | −0.026 (41.2) | +0.095 (82.3) |
+| phnD (K02044) | phosphonate | −0.042 (28.3) | −0.004 (94.1) | −0.269 | −0.065 (−0.068) | −0.085 | −0.092 (13.3; −0.092) | −0.094 (12.2) | −0.098 (10.6) |
+| phnC (K02041) | phosphonate | −0.100 (3.3) | −0.058 (11.2) | −0.274 | −0.015 (+0.035) | −0.114 | +0.023 (49.9; +0.054) | −0.117 (7.2) | −0.123 (7.9) |
+| phnE (K02042) | phosphonate | −0.102 (2.9) | −0.073 (7.2) | −0.318 | −0.064 (−0.056) | −0.325 | −0.093 (13.2; −0.095) | −0.109 (8.5) | −0.090 (12.1) |
+| sqdB (K06118) | P substitution | −0.038 (32.8) | −0.027 (45.0) | −0.212 | −0.056 (−0.058) | +0.028 | +0.021 (48.9; +0.023) | +0.051 (78.0) | +0.079 (75.7) |
+| ureAB (K14048) | urease | +0.088 (98.7) | −0.087 (5.2) | −0.401 | −0.237 (−0.245) | −0.302 | −0.246 (0.9; −0.229) | −0.220 (0.3) | −0.158 (4.0) |
+| ureC (K01428) | urease | −0.021 (49.7) | −0.277 (0.4) | −0.311 | −0.166 (−0.127) | −0.158 | −0.088 (14.3; −0.054) | −0.155 (2.0) | −0.007 (37.2) |
+| ureB (K01429) | urease | −0.040 (31.3) | −0.294 (0.3) | −0.304 | −0.190 (−0.200) | −0.162 | −0.119 (9.2; −0.111) | −0.085 (15.2) | −0.084 (13.6) |
+| ureA (K01430) | urease | −0.022 (48.8) | −0.240 (0.4) | −0.316 | −0.203 (−0.167) | −0.269 | −0.190 (3.2; −0.167) | −0.138 (3.7) | −0.112 (8.8) |
+
+**Genus carriers** (dominance): phoR, phoU, ompR and pstC are carried by Pelagibacter (0.16–0.38); phoB, pstS, pstA
+and pstB by Prochlorococcus_A (0.21–0.31).
+
+**Reading.**
+- **The pho regulon (phoR, phoB, phoU, ompR) passes every check.**
+  - Its residual falls with phosphate within cruises after community states, genus content and species content.
+  - Species level, in situ: ρ −0.25 to −0.34, 0.1–0.9th percentile.
+  - Species level, PISCES: ρ −0.18 to −0.27, 0.1–2.4th percentile.
+  - The partial correlations on temperature are unchanged.
+  - Composition, down to species, does not explain the regulon's response to phosphate. It is a within-species
+    gene-content signal: more pho-regulon copies per genome or population where phosphate is low.
+- **The pst transporter genes survive at species level with in-situ phosphate** (ρ −0.22 to −0.29, 0.2–1.8th
+  percentile). With PISCES they weaken to −0.10 to −0.13 (7–11th percentile), so part of the pst signal is species
+  turnover.
+- **ureAB behaves like the regulon** (species in situ −0.246, 0.9th percentile; PISCES −0.158, 4.0th). The separate
+  ureA, ureB and ureC KOs are weaker.
+  - Low phosphate and low nitrate co-occur, and nitrate is measured on only 5 cruises, so the urease response cannot
+    be assigned to P rather than N here.
+- **Not part of the signal:**
+  - phosphonate genes (phnC/D/E) and sqdB: their residuals do not follow phosphate once composition is removed;
+    they are composition-carried (phnC/E route ≥ direct).
+  - phoH: no signal at any step.
+  - phoD runs the other way at species level (+0.242, 98.3rd percentile).
+- **Granite does not see much of it.** Its held-out R² on the states residual is ≤ 0.09 for every focal gene, although
+  phoR, phoU and ompR rank in the top 4% of prokaryotic KOs. The ~0.11 advantage of direct over route for the
+  regulon is mostly community signal that the states miss (R85), not the phosphate residual.
+  - This fits R19: Granite misses the P18 equatorial pst dip, where warm water is phosphate-replete.

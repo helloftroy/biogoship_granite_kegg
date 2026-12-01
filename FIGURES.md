@@ -327,7 +327,7 @@ band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey
   - **c:** the five states, warm to cold: name, Granite R² of the state fraction, strongest Spearman ρ with an
     environmental variable, and the top five genera by excess share (share in the state minus the mean of the other
     states). Bars are scaled within each state.
-  - **d:** A16N-2023 (a held-out cruise): observed (fold-projected) vs Granite-predicted fraction of the tropical and
+  - **d:** A13.5-2024 (a held-out cruise, chosen as the best-tracked long meridional section; R86 addendum): observed (fold-projected) vs Granite-predicted fraction of the tropical and
     cold/productive states against latitude, as 2° bin means, with tiles as dots.
 - **Supplement:** community_states_presence.png / .pdf, the patchy presence row (within-cruise AUC) with the NMF-5
   route.

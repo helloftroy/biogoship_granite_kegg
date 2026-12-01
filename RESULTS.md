@@ -9320,3 +9320,225 @@ summary.txt, genus_reads_rows.pkl}).
 - JGI is described well once the upwelling state exists (0.087).
 - The genus list here (184 columns, joint prevalence rule) differs from R85's (648 genera in ≥ 50% of Bio-GO-SHIP
   libraries). The Bio-GO-SHIP-only refit in this space reproduces the five states.
+
+## R94. How many local samples does the model need? (2026-11-30)
+
+Script: `scripts/few_shot_external.py`. Outputs: `data/results/few_shot/{scores.csv, summary.csv, summary.txt}`.
+
+**Question.** If n tiles of a new region are added to training, how well are the region's other tiles predicted?
+This gives sampling programmes a sample count.
+
+**Setup.**
+- Training as R90: 1,215 Bio-GO-SHIP tiles, Granite → 32 PCs, ridge with the per-column penalty fixed at the
+  Bio-GO-SHIP leave-cruise-out choice.
+- Targets:
+  - the 3,933 KO CLRs
+  - the eight joint state fractions of R93 (k = 8)
+- "New state" is the joint state at home in the set:
+  - Monterey: c8, upwelling Roseobacter (mean fraction 0.77, SD 0.14, range 0.44–0.98)
+  - EMO BON: c6, European coastal
+- Methods (L = local training tiles, T = rest of the set):
+  - **BGS only:** the R90 model.
+  - **BGS + offset:** plus the mean residual of L (per filter fraction for EMO BON; per station × fraction in the
+    per-station designs).
+  - **Pooled ×10 + offset:** ridge on Bio-GO-SHIP + L, each local tile weighted 10, then the offset.
+  - **Local ridge:** ridge on L only, penalty per column by GCV (n ≥ 3).
+  - **BGS + local ridge:** BGS prediction plus a GCV ridge on L's residuals (n ≥ 3).
+  - **Local mean (null):** the mean of L, i.e. what n samples give without Granite.
+  - Also run, not tabulated: pooled with weight 1 (between BGS + offset and pooled ×10).
+- Designs (n = number of dates):
+  - **Monterey Bay** (JGI, 38 tiles = 38 dates, Jul–Dec 2016, 68 of 77 samples in Q4): random n, 50 repeats; and
+    chronological (first n dates train, later dates test).
+  - **EMO BON** (63 rows = 32 dates × filter fractions, 11 stations with 1–4 dates each): random dates; and 1 or 2
+    dates per station (stations with more dates than that), test = the same stations' other dates.
+  - **Tara Pacific** (79 tiles): random n.
+- Scores on T: R² raw (against T's mean, pooled over columns, includes the offset), median per-column r, new-state r.
+- Check: a local-only leave-one-out ridge on all tiles of a set, to see whether Granite carries any within-set signal:
+
+  | Set | KO R² | KO r | States R² | States r | New-state r |
+  |---|---:|---:|---:|---:|---:|
+  | Monterey | 0.278 | 0.600 | 0.288 | 0.292 | 0.58 |
+  | Tara | 0.217 | 0.450 | 0.480 | 0.660 | – |
+  | EMO BON | 0.021 | 0.136 | 0.157 | 0.614 | -0.20 |
+
+  - Monterey's embedding spread (SD of PCs 1–3) is 2.3 / 5.3 / 2.0, against Bio-GO-SHIP's 13.4 / 9.8 / 8.4: its
+    variation lies in directions that are small across Bio-GO-SHIP.
+  - Tara: 11.5 / 7.6 / 7.0. EMO BON: 6.4 / 9.3 / 5.0.
+
+**n = 0 (BGS only, all rows):**
+
+| Set | KO R² | KO r | States R² | States r | New-state r |
+|---|---:|---:|---:|---:|---:|
+| EMO BON | -0.306 | 0.076 | -1.150 | 0.334 | 0.245 |
+| Monterey | -3.562 | -0.049 | -19.817 | 0.014 | 0.140 |
+| Tara | -0.271 | 0.348 | 0.264 | 0.539 | – |
+
+**KO, r2_raw** (median over repeats):
+
+| Design | n dates | BGS only | local mean (null) | BGS + offset | pooled ×10 + offset | local ridge | BGS + local ridge |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| EMO BON: random dates | 1 | -0.309 | -0.849 | -0.824 | -0.603 | – | – |
+| EMO BON: random dates | 2 | -0.307 | -0.281 | -0.311 | -0.232 | -0.418 | -0.485 |
+| EMO BON: random dates | 3 | -0.314 | -0.070 | -0.143 | -0.106 | -0.319 | -0.378 |
+| EMO BON: random dates | 5 | -0.313 | 0.007 | -0.057 | -0.013 | -0.257 | -0.310 |
+| EMO BON: random dates | 10 | -0.313 | 0.050 | -0.003 | 0.050 | -0.273 | -0.327 |
+| EMO BON: random dates | 20 | -0.351 | 0.085 | 0.016 | 0.131 | -0.279 | -0.327 |
+| EMO BON: 1 per station | 10 | -0.326 | -0.097 | -0.217 | -0.072 | -0.270 | -0.320 |
+| EMO BON: 2 per station | 16 | -0.409 | 0.066 | -0.019 | 0.114 | -0.460 | -0.467 |
+| Monterey Bay: random | 1 | -3.548 | -0.948 | -1.015 | -0.924 | – | – |
+| Monterey Bay: random | 2 | -3.521 | -0.361 | -0.439 | -0.384 | – | – |
+| Monterey Bay: random | 3 | -3.512 | -0.233 | -0.315 | -0.291 | -0.586 | -0.665 |
+| Monterey Bay: random | 5 | -3.530 | -0.153 | -0.221 | -0.189 | -0.375 | -0.440 |
+| Monterey Bay: random | 10 | -3.545 | -0.092 | -0.164 | -0.126 | -0.247 | -0.283 |
+| Monterey Bay: random | 20 | -3.638 | -0.080 | -0.160 | -0.064 | 0.049 | 0.013 |
+| Monterey Bay: random | 30 | -3.758 | -0.122 | -0.166 | -0.011 | 0.156 | 0.143 |
+| Monterey Bay: chronological | 1 | -3.518 | -1.000 | -1.052 | -0.891 | – | – |
+| Monterey Bay: chronological | 2 | -3.505 | -1.255 | -1.292 | -1.118 | – | – |
+| Monterey Bay: chronological | 3 | -3.487 | -1.096 | -1.153 | -0.968 | -1.164 | -1.225 |
+| Monterey Bay: chronological | 5 | -3.374 | -0.997 | -1.106 | -0.919 | -1.056 | -1.150 |
+| Monterey Bay: chronological | 10 | -3.033 | -0.602 | -0.725 | -0.567 | -0.830 | -0.920 |
+| Monterey Bay: chronological | 20 | -2.945 | -0.967 | -1.100 | -0.815 | -1.369 | -1.488 |
+| Monterey Bay: chronological | 30 | -6.923 | -1.176 | -1.270 | -0.855 | -1.450 | -1.419 |
+| Tara Pacific: random | 1 | -0.268 | -0.555 | -0.480 | -0.377 | – | – |
+| Tara Pacific: random | 2 | -0.267 | -0.336 | -0.261 | -0.192 | – | – |
+| Tara Pacific: random | 3 | -0.273 | -0.274 | -0.188 | -0.120 | -0.330 | -0.261 |
+| Tara Pacific: random | 5 | -0.270 | -0.161 | -0.095 | -0.033 | -0.176 | -0.148 |
+| Tara Pacific: random | 10 | -0.261 | -0.088 | -0.023 | 0.052 | -0.063 | -0.063 |
+| Tara Pacific: random | 20 | -0.258 | -0.054 | -0.002 | 0.092 | -0.003 | -0.011 |
+| Tara Pacific: random | 30 | -0.237 | -0.052 | 0.004 | 0.126 | 0.045 | 0.025 |
+
+**KO, r_median** (median over repeats):
+
+| Design | n dates | BGS only | local mean (null) | BGS + offset | pooled ×10 + offset | local ridge | BGS + local ridge |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| EMO BON: random dates | 1 | 0.076 | 0.280 | 0.257 | 0.261 | – | – |
+| EMO BON: random dates | 2 | 0.077 | 0.309 | 0.272 | 0.293 | 0.080 | 0.092 |
+| EMO BON: random dates | 3 | 0.072 | 0.324 | 0.288 | 0.308 | 0.104 | 0.096 |
+| EMO BON: random dates | 5 | 0.071 | 0.331 | 0.302 | 0.336 | 0.150 | 0.117 |
+| EMO BON: random dates | 10 | 0.084 | 0.337 | 0.323 | 0.383 | 0.174 | 0.142 |
+| EMO BON: random dates | 20 | 0.088 | 0.355 | 0.357 | 0.462 | 0.228 | 0.197 |
+| EMO BON: 1 per station | 10 | 0.056 | 0.487 | 0.464 | 0.487 | 0.206 | 0.155 |
+| EMO BON: 2 per station | 16 | 0.030 | 0.536 | 0.505 | 0.529 | 0.158 | 0.135 |
+| Monterey Bay: random | 1 | -0.047 | 0.000 | -0.047 | -0.028 | – | – |
+| Monterey Bay: random | 2 | -0.046 | 0.000 | -0.046 | -0.018 | – | – |
+| Monterey Bay: random | 3 | -0.046 | 0.000 | -0.046 | 0.012 | 0.079 | -0.000 |
+| Monterey Bay: random | 5 | -0.049 | 0.000 | -0.049 | 0.018 | 0.122 | 0.025 |
+| Monterey Bay: random | 10 | -0.050 | 0.000 | -0.050 | 0.045 | 0.256 | 0.230 |
+| Monterey Bay: random | 20 | -0.055 | 0.000 | -0.055 | 0.185 | 0.524 | 0.509 |
+| Monterey Bay: random | 30 | -0.042 | 0.000 | -0.042 | 0.294 | 0.642 | 0.647 |
+| Monterey Bay: chronological | 1 | -0.053 | 0.000 | -0.053 | -0.009 | – | – |
+| Monterey Bay: chronological | 2 | -0.055 | 0.000 | -0.055 | 0.023 | – | – |
+| Monterey Bay: chronological | 3 | -0.055 | 0.000 | -0.055 | 0.030 | 0.066 | 0.011 |
+| Monterey Bay: chronological | 5 | -0.048 | 0.000 | -0.048 | 0.076 | -0.038 | -0.054 |
+| Monterey Bay: chronological | 10 | -0.046 | 0.000 | -0.046 | 0.057 | 0.097 | 0.059 |
+| Monterey Bay: chronological | 20 | 0.074 | 0.000 | 0.074 | 0.117 | 0.061 | 0.089 |
+| Monterey Bay: chronological | 30 | 0.229 | 0.000 | 0.229 | 0.607 | 0.583 | 0.574 |
+| Tara Pacific: random | 1 | 0.347 | 0.000 | 0.347 | 0.353 | – | – |
+| Tara Pacific: random | 2 | 0.346 | 0.000 | 0.346 | 0.360 | – | – |
+| Tara Pacific: random | 3 | 0.345 | 0.000 | 0.345 | 0.363 | 0.239 | 0.342 |
+| Tara Pacific: random | 5 | 0.345 | 0.000 | 0.345 | 0.375 | 0.278 | 0.353 |
+| Tara Pacific: random | 10 | 0.343 | 0.000 | 0.343 | 0.394 | 0.361 | 0.382 |
+| Tara Pacific: random | 20 | 0.340 | 0.000 | 0.340 | 0.412 | 0.403 | 0.413 |
+| Tara Pacific: random | 30 | 0.344 | 0.000 | 0.344 | 0.432 | 0.434 | 0.439 |
+
+**states, r2_raw** (median over repeats):
+
+| Design | n dates | BGS only | local mean (null) | BGS + offset | pooled ×10 + offset | local ridge | BGS + local ridge |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| EMO BON: random dates | 1 | -1.141 | -0.795 | -0.814 | -0.673 | – | – |
+| EMO BON: random dates | 2 | -1.150 | -0.213 | -0.443 | -0.319 | -0.509 | -0.624 |
+| EMO BON: random dates | 3 | -1.131 | -0.044 | -0.240 | -0.121 | -0.269 | -0.417 |
+| EMO BON: random dates | 5 | -1.154 | 0.047 | -0.116 | -0.005 | -0.241 | -0.302 |
+| EMO BON: random dates | 10 | -1.144 | 0.066 | -0.092 | 0.094 | -0.315 | -0.334 |
+| EMO BON: random dates | 20 | -1.250 | 0.101 | -0.074 | 0.183 | -0.619 | -0.623 |
+| EMO BON: 1 per station | 10 | -1.153 | 0.321 | -0.024 | 0.200 | -0.356 | -0.410 |
+| EMO BON: 2 per station | 16 | -1.268 | 0.463 | 0.131 | 0.331 | -0.674 | -0.727 |
+| Monterey Bay: random | 1 | -19.712 | -0.929 | -1.605 | -1.453 | – | – |
+| Monterey Bay: random | 2 | -19.344 | -0.239 | -0.778 | -0.660 | – | – |
+| Monterey Bay: random | 3 | -19.197 | -0.161 | -0.698 | -0.526 | -0.441 | -0.754 |
+| Monterey Bay: random | 5 | -19.153 | -0.084 | -0.573 | -0.446 | -0.299 | -0.440 |
+| Monterey Bay: random | 10 | -19.447 | -0.084 | -0.475 | -0.394 | -0.177 | -0.262 |
+| Monterey Bay: random | 20 | -20.169 | -0.073 | -0.478 | -0.197 | -0.022 | -0.079 |
+| Monterey Bay: random | 30 | -18.410 | -0.049 | -0.351 | -0.111 | 0.262 | 0.240 |
+| Monterey Bay: chronological | 1 | -19.758 | -1.427 | -2.176 | -1.569 | – | – |
+| Monterey Bay: chronological | 2 | -20.007 | -1.826 | -2.267 | -1.676 | – | – |
+| Monterey Bay: chronological | 3 | -19.908 | -1.668 | -2.112 | -1.481 | -1.668 | -2.139 |
+| Monterey Bay: chronological | 5 | -19.661 | -1.557 | -1.981 | -1.364 | -1.558 | -1.751 |
+| Monterey Bay: chronological | 10 | -18.320 | -1.251 | -1.695 | -0.972 | -1.625 | -1.793 |
+| Monterey Bay: chronological | 20 | -18.073 | -1.370 | -1.933 | -0.942 | -1.429 | -1.496 |
+| Monterey Bay: chronological | 30 | -58.103 | -0.238 | -2.417 | -0.591 | -1.480 | -1.540 |
+| Tara Pacific: random | 1 | 0.263 | -0.756 | -0.216 | -0.051 | – | – |
+| Tara Pacific: random | 2 | 0.262 | -0.332 | 0.123 | 0.192 | – | – |
+| Tara Pacific: random | 3 | 0.260 | -0.279 | 0.209 | 0.253 | -0.108 | 0.229 |
+| Tara Pacific: random | 5 | 0.260 | -0.141 | 0.250 | 0.300 | 0.086 | 0.270 |
+| Tara Pacific: random | 10 | 0.254 | -0.084 | 0.287 | 0.330 | 0.169 | 0.324 |
+| Tara Pacific: random | 20 | 0.251 | -0.051 | 0.282 | 0.371 | 0.249 | 0.388 |
+| Tara Pacific: random | 30 | 0.249 | -0.041 | 0.287 | 0.389 | 0.308 | 0.401 |
+
+**states, new_state_r** (median over repeats):
+
+| Design | n dates | BGS only | local mean (null) | BGS + offset | pooled ×10 + offset | local ridge | BGS + local ridge |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| EMO BON: random dates | 1 | 0.249 | 0.621 | 0.559 | 0.571 | – | – |
+| EMO BON: random dates | 2 | 0.247 | 0.626 | 0.558 | 0.572 | 0.089 | 0.243 |
+| EMO BON: random dates | 3 | 0.257 | 0.629 | 0.562 | 0.591 | 0.116 | 0.252 |
+| EMO BON: random dates | 5 | 0.248 | 0.623 | 0.552 | 0.589 | 0.179 | 0.250 |
+| EMO BON: random dates | 10 | 0.233 | 0.630 | 0.540 | 0.596 | 0.169 | 0.216 |
+| EMO BON: random dates | 20 | 0.310 | 0.633 | 0.605 | 0.657 | 0.229 | 0.302 |
+| EMO BON: 1 per station | 10 | 0.263 | 0.669 | 0.614 | 0.656 | 0.189 | 0.260 |
+| EMO BON: 2 per station | 16 | 0.274 | 0.777 | 0.689 | 0.755 | 0.164 | 0.270 |
+| Monterey Bay: random | 1 | 0.134 | -0.000 | 0.134 | 0.178 | – | – |
+| Monterey Bay: random | 2 | 0.126 | -0.000 | 0.126 | 0.214 | – | – |
+| Monterey Bay: random | 3 | 0.141 | -0.000 | 0.141 | 0.227 | 0.057 | 0.104 |
+| Monterey Bay: random | 5 | 0.130 | – | 0.130 | 0.218 | 0.069 | 0.121 |
+| Monterey Bay: random | 10 | 0.128 | 0.000 | 0.128 | 0.193 | 0.173 | 0.187 |
+| Monterey Bay: random | 20 | 0.151 | 0.000 | 0.151 | 0.327 | 0.439 | 0.455 |
+| Monterey Bay: random | 30 | 0.139 | – | 0.139 | 0.480 | 0.643 | 0.643 |
+| Monterey Bay: chronological | 1 | 0.254 | -0.000 | 0.254 | 0.220 | – | – |
+| Monterey Bay: chronological | 2 | 0.215 | 0.000 | 0.215 | 0.246 | – | – |
+| Monterey Bay: chronological | 3 | 0.182 | 0.000 | 0.182 | 0.236 | 0.061 | 0.182 |
+| Monterey Bay: chronological | 5 | 0.330 | – | 0.330 | 0.351 | 0.002 | 0.329 |
+| Monterey Bay: chronological | 10 | 0.298 | – | 0.298 | 0.209 | 0.045 | 0.082 |
+| Monterey Bay: chronological | 20 | 0.326 | -0.000 | 0.326 | 0.075 | -0.123 | -0.032 |
+| Monterey Bay: chronological | 30 | -0.932 | – | -0.932 | 0.934 | 0.625 | 0.627 |
+
+**EMO BON per station, R² within station** (centred on station means; median):
+
+| Design | target | BGS only | local mean (null) | BGS + offset | pooled ×10 + offset | local ridge | BGS + local ridge |
+|---|---|---:|---:|---:|---:|---:|---:|
+| EMO BON: 1 per station | KO | -0.051 | 0.095 | 0.025 | 0.077 | -0.174 | -0.209 |
+| EMO BON: 1 per station | states | -0.191 | 0.345 | 0.017 | 0.181 | -0.375 | -0.456 |
+| EMO BON: 2 per station | KO | -0.063 | 0.235 | 0.140 | 0.244 | -0.132 | -0.136 |
+| EMO BON: 2 per station | states | -0.181 | 0.508 | 0.259 | 0.426 | -0.330 | -0.394 |
+
+**Reading.**
+- **Tara (Bio-GO-SHIP-like communities): about 5–10 samples are enough.**
+  - The level offset is the only obstacle. BGS + offset lifts KO R² from -0.27 to -0.10 at n = 5 and -0.02 at
+    n = 10.
+  - Pooled ×10 + offset turns positive at n = 10 (0.05) and reaches 0.13 at n = 30, while r stays 0.35–0.43.
+  - The local mean is always worse (KO -0.09 at n = 10), so Granite adds skill on top of the samples.
+  - States are already positive without local samples (R² 0.26). They reach 0.33 at n = 10 and 0.39 at n = 30.
+- **Monterey Bay (the new upwelling state): about 20–30 samples spread over the period, and only within it.**
+  - The Bio-GO-SHIP map has no within-Monterey skill (r ≈ 0); offset calibration fixes the level only.
+  - A local ridge learns the pattern. Random design, KO r: 0.26 at n = 10, 0.52 at 20, 0.64 at 30. New-state r: 0.17,
+    0.44, 0.64.
+  - KO R² beats the local mean from n = 20 (0.05 vs -0.08) and at 30 (0.16 vs -0.12).
+  - **Chronological fails.** Training on the first n dates and predicting later dates does not beat the local mean
+    up to n = 20 (KO R² -1.37 vs -0.97; r 0.06). The series spans Jul–Dec 2016, so the later dates are a seasonal
+    shift that earlier samples do not cover.
+  - The random-design skill is interpolation across the sampled period, and may be helped by neighbouring dates
+    resembling each other.
+- **EMO BON (station-specific communities): one or two samples per station; Granite adds little beyond the station
+  mean.**
+  - With 1 date per station (10 stations), states R²: station mean 0.32; pooled ×10 + offset 0.20. KO R²: -0.10 and
+    -0.07.
+  - With 2 per station: states 0.46 vs 0.33; KO 0.07 vs 0.11.
+  - Within-station tracking of time is best for the station mean too (states 0.51 vs 0.43 at 2 per station).
+  - Local ridges overfit: EMO BON's within-set Granite signal is weak (LOO KO R² 0.02).
+- **For people sampling:**
+  - In a region whose communities Bio-GO-SHIP already contains, around 10 local samples calibrate the technical and
+    regional offset, and Granite then predicts the rest better than those samples alone.
+  - Where a new community dominates (Monterey upwelling), the global map does not apply. A local model needs about
+    20–30 samples covering the seasons to be predicted.
+  - Where every station is different (EMO BON), samples per station carry the information and the satellite adds
+    little.

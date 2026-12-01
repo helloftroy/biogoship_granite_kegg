@@ -140,7 +140,7 @@ def figure(ko, nm):
         ax.text(-0.02 if lab == "b" else -0.05, 1.02, lab, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom")
     fig.subplots_adjust(left=0.24, right=0.98, bottom=0.16, top=0.92)
     for suf in ("png", "pdf"):
-        fig.savefig(mm.FIG / f"variance_budget_pair.{suf}", dpi=300)
+        fig.savefig(mm.FIG / f"fig5_variance_budget.{suf}", dpi=300)
     plt.close(fig)
 
 

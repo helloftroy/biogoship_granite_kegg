@@ -14,6 +14,9 @@ matplotlib).
 
 ## Contents
 
+Paper figures are named by figure number (`fig1_…`, `figS1a_…`); the order, scripts and legends are in
+PAPER_FIGURES.md (RESULTS.md R100 lists the old names).
+
 | Figure | Script | Output | Result entry |
 |---|---|---|---|
 | Predictability: in-situ variables and KOs | `figures/make_predictability.py` | `figures/output/predictability.png`, `.pdf` | RESULTS.md R1.3, R3.1 |
@@ -29,7 +32,9 @@ matplotlib).
 | Cruise line: temperature vs best model per gene (P18) | `figures/make_cruise_line.py --compare perko` | `figures/output/cruise_line_perko.png`, `.pdf` | RESULTS.md R18 |
 | Presence of patchy genes (hurdle models; superseded by hurdle_base) | `scripts/hurdle_kos.py --parts summary figure` | `figures/output/hurdle_kos.png`, `.pdf` | RESULTS.md R65 |
 | Why patchy genes are satellite or technical (superseded by hurdle_base) | `scripts/hurdle_mechanism.py` | `figures/output/hurdle_mechanism.png`, `.pdf` | RESULTS.md R66 |
-| Patchy genes, base model (Granite + depth + platform) | `scripts/hurdle_base.py --parts summary figure` | `figures/output/hurdle_base.png`, `.pdf` | RESULTS.md R69, R70, R75 |
+| Patchy genes, base model (Granite + depth + platform) | `scripts/hurdle_base.py --parts summary figure` | `figures/output/figS4_patchy_genes.png`, `.pdf` | RESULTS.md R69, R70, R75 |
+| Paper Figure 1: gene by gene (shortened) + BRITE categories | `figures/fig1_function.py` | `figures/output/fig1_function.png`, `.pdf` | RESULTS.md R100 |
+| Paper Figure S1a: gene by gene, all KOs | `figures/make_ko_heatmap.py --main --columns inputs --all-rows --name figS1a_gene_by_gene_full` | `figures/output/figS1a_gene_by_gene_full.png`, `.pdf` | RESULTS.md R100 |
 
 Colours shared by the prediction figures: Granite embedding blue `#2a78d6`, raw
 band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey

@@ -169,7 +169,7 @@ def figure(c, t):
     bx.legend(frameon=False, fontsize=6, loc="lower left", bbox_to_anchor=(1.02, 0.0), handletextpad=0.2)
     bx.text(-0.72, 1.0, "b", transform=bx.transAxes, fontsize=9, fontweight="bold", va="bottom")
     for suf in ("png", "pdf"):
-        fig.savefig(REPO / "figures" / "output" / f"module_predictability.{suf}", dpi=300)
+        fig.savefig(REPO / "figures" / "output" / f"figS1b_modules_categories.{suf}", dpi=300)
     plt.close(fig)
     print(rb.round(3).to_string(index=False))
 

@@ -132,8 +132,14 @@ def main() -> None:
                              "no footnote; writes ko_heatmap_main")  # fmt: skip
     parser.add_argument("--no-temp-block", action="store_true",
                         help="leave out the 'Temperature clearly better' block (paper Figure 2, 2026-11-30)")
+    parser.add_argument("--name", help="output file name (without suffix); default from the options, e.g. ko_heatmap_inputs_main. "
+                                        "Paper: --main --columns inputs --name figS1a_gene_by_gene_full (all four blocks)")
+    parser.add_argument("--all-rows", action="store_true",
+                        help="show every KO of the granite / same / temperature blocks (Supplementary Figure S1a)")
     args = parser.parse_args()
-    global RESULTS
+    global RESULTS, N_GRANITE, N_SAME, N_TEMP
+    if args.all_rows:
+        N_GRANITE = N_SAME = N_TEMP = 10_000
     if args.main:
         RESULTS = ROOT / "data" / "results" / "main_model"
     plt.rcParams.update({
@@ -235,7 +241,7 @@ def main() -> None:
                     dark = (0.299 * colour[0] + 0.587 * colour[1] + 0.114 * colour[2]) < 0.55
                     ax.text(x + CELL / 2, y + 0.5, fmt.format(value), ha="center", va="center", fontsize=6.3,
                             color=SURFACE if dark else INK)  # fmt: skip
-                ax.text(X_LABEL, y + 0.5, rf"$\bf{{{row['gene']}}}$  {row['what']}", ha="right", va="center",
+                ax.text(X_LABEL, y + 0.5, rf"$\bf{{{row['gene'].replace('-', chr(0x2010))}}}$  {row['what']}", ha="right", va="center",
                         fontsize=6.5, color=INK)  # fmt: skip
                 best = (f"{row['base']:.2f} → {row['field_r2']:.2f}  (+{row['gain']:.2f})" if key == "field"
                         else f"{row['best']:.2f}" if pd.notna(row.get("best")) else "")  # fmt: skip
@@ -285,6 +291,7 @@ def main() -> None:
         name += "_main"
     if args.columns == "inputs" and args.cmap != "multihue":
         name += f"_{args.cmap}"
+    name = args.name or name
     OUT.mkdir(parents=True, exist_ok=True)
     for suffix in ("png", "pdf"):
         fig.savefig(OUT / f"{name}.{suffix}", dpi=300)

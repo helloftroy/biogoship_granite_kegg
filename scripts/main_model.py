@@ -504,7 +504,7 @@ def c_figure(plt):
     for ax, letter, x in ((a, "a", -0.2), (b, "b", -0.17), (c, "c", -0.62), (d, "d", -0.08), (e, "e", -0.08)):
         ax.text(x, 1.02, letter, transform=ax.transAxes, fontsize=9, fontweight="bold", va="bottom")
     for suf in ("png", "pdf"):
-        fig.savefig(FIG / f"c_prediction_split.{suf}", dpi=300)
+        fig.savefig(FIG / f"figS2_euk_prok_ratio.{suf}", dpi=300)
     plt.close(fig)
 
 if __name__ == "__main__":

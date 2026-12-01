@@ -97,7 +97,7 @@ def main():
     fig.text(0.545, 0.95, "b", fontsize=10, fontweight="bold")
     OUT.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(OUT / f"joint_states.{ext}", dpi=300)
+        fig.savefig(OUT / f"fig4_external_datasets.{ext}", dpi=300)
     print(f"wrote {OUT / 'joint_states.png'}")
 
 

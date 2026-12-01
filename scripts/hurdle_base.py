@@ -392,7 +392,7 @@ def figure():
     for ax, letter, dx in ((a, "a", -0.2), (b, "b", -0.2), (c, "c", -0.25), (d, "d", -0.2), (e[0], "e", -0.6), (g6, "f", -0.2)):
         ax.text(dx, 1.04, letter, transform=ax.transAxes, fontsize=9, fontweight="bold", va="bottom")
     for suf in ("png", "pdf"):
-        fig.savefig(FIG / f"hurdle_base.{suf}", dpi=300)
+        fig.savefig(FIG / f"figS4_patchy_genes.{suf}", dpi=300)
     plt.close(fig)
     with open(OUT / "base_summary.txt", "a") as fh:
         fh.write("\nfigure numbers:\n" + "\n".join(log) + "\n")

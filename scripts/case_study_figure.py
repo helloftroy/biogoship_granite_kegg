@@ -202,7 +202,7 @@ def main():
     for k, axx in ax.items():
         axx.text(-0.3 if k in "abc" else -0.2, 1.04, k, transform=axx.transAxes, fontsize=10, fontweight="bold", va="bottom")
     for suf in ("png", "pdf"):
-        fig.savefig(FIG / f"case_studies.{suf}", dpi=300)
+        fig.savefig(FIG / f"fig3_case_studies.{suf}", dpi=300)
     (OUT / "numbers.txt").write_text("\n".join(LOG) + "\n")
 
 

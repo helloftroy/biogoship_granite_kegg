@@ -290,7 +290,7 @@ def figure():
         axx.text(-0.2 if i else -0.17, 1.02, "abc"[i], transform=axx.transAxes, fontsize=10, fontweight="bold", va="bottom")
     fig.tight_layout(w_pad=1.2)
     for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"ko_carrier{'' if LEVEL == 2 else '_' + LEVELFILE[LEVEL].split('_')[2]}.{ext}", dpi=300)
+        fig.savefig(FIG / f"{'figS5_carrier_phylum' if LEVEL == 2 else 'figS6_carrier_genus'}.{ext}", dpi=300)
 
 
 if __name__ == "__main__":

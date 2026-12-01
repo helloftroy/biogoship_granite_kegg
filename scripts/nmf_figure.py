@@ -279,7 +279,7 @@ def figure():
     for lab, axx, dx in [("a", axa, -0.13), ("b", axb, -0.2), ("c", axc, -0.02), ("d", axd, -0.2)]:
         axx.text(dx, 1.03, lab, transform=axx.transAxes, fontsize=10, fontweight="bold", va="bottom")
     for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"community_states.{ext}", dpi=300)
+        fig.savefig(FIG / f"fig2_community_states.{ext}", dpi=300)
     plt.close(fig)
 
     # supplement: presence with the NMF route
@@ -295,7 +295,7 @@ def figure():
     p.legend(handles=legend_handles(plt), frameon=False, fontsize=6.5, loc="upper left", handletextpad=0.3)
     fig.tight_layout()
     for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"community_states_presence.{ext}", dpi=300)
+        fig.savefig(FIG / f"figS3_states_presence.{ext}", dpi=300)
 
     rows = []
     for stt in ["core", "patchy"]:

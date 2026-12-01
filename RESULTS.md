@@ -9974,3 +9974,92 @@ shallower Bio-GO-SHIP one.
   - then R² with offsets removed and the sample-count curve (R94) on the best variant
 - Caveat: the 16 check libraries are all Larkin-protocol (NovaSeq 6000-era) libraries. The newer cruises' insert sizes
   are unknown.
+
+## R100. Figure 1 = shortened gene-by-gene heatmap + BRITE categories; files named by figure number (2026-12-01)
+
+**User decisions.** The eukaryote : prokaryote figure (c_prediction_split) moves to the supplement. The new Figure 1
+combines the gene-by-gene heatmap (a, shortened) and the BRITE level-B categories (b). The full heatmap and the KEGG
+module figure become Supplementary Figure S1. The ocean-model-field block leaves the main heatmap (covered by the case
+studies). Figure files are now named by figure number (PAPER_FIGURES.md has the table).
+
+| Figure | File (figures/output/) | Was |
+|---|---|---|
+| 1 | fig1_function | new (figures/fig1_function.py) |
+| 2 | fig2_community_states | community_states |
+| 3 | fig3_case_studies | case_studies |
+| 4 (in progress) | fig4_external_datasets | joint_states |
+| 5 | fig5_variance_budget | variance_budget_pair |
+| S1a | figS1a_gene_by_gene_full | ko_heatmap_inputs_main (now every KO of the three blocks; removed) |
+| S1b | figS1b_modules_categories | module_predictability |
+| S2 | figS2_euk_prok_ratio | c_prediction_split |
+| S3 | figS3_states_presence | community_states_presence |
+| S4 | figS4_patchy_genes | hurdle_base |
+| S5 | figS5_carrier_phylum | ko_carrier |
+| S6 | figS6_carrier_genus | ko_carrier_genus |
+
+The generating scripts now write these names (nmf_figure.py, case_study_figure.py, joint_states_figure.py,
+variance_budget_nmf.py, module_predictability.py, main_model.py, hurdle_base.py, ko_carrier.py);
+make_ko_heatmap.py has new options --all-rows and --name.
+
+**Figure 1a row selection** (figures/fig1_function.py; rows in data/results/main_model/fig1_rows.csv):
+- Each block shows ceil(n / 2) KOs: Granite clearly better 19 of 37, both high 17 of 33, temperature clearly better 5
+  of 10.
+- Rows are shared among the BRITE display groups in proportion to the block's KOs per group (largest remainder).
+- Within a group, KOs are taken by R² (Granite; mean of Granite and temperature; temperature), first skipping a
+  second member of a gene family already shown (same first three letters) and unnamed K numbers.
+- Rows per group: Granite better: amino acids 5, other 5, transport 3, carbohydrate/lipid/cofactors 3, DNA/RNA/protein 2,
+  nucleotides 1. Both high: energy & photosynthesis 5, other 5, carbohydrate/lipid/cofactors 3, transport 2, amino
+  acids 1, DNA/RNA/protein 1. Temperature better: energy & photosynthesis 2, amino acids 1, DNA/RNA/protein 1, other 1
+  (the carbohydrate group, 1 KO, tied on remainder with DNA/RNA/protein and lost).
+- Full S1a: field block 96 KOs qualify after excluding the 80 KOs shown above (R88 counted 103 with the temperature
+  block absent and only 42 rows shown).
+
+Rows shown (pooled held-out R²):
+
+| Block | Group | KO | Gene | Granite | Temp. | Time & place | Raw sat. | Granite + temp. |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| Granite clearly better | Transport | K02800 | mtlA | 0.437 | 0.282 | 0.294 | 0.458 | 0.343 |
+| Granite clearly better | Transport | K10553 | frcC | 0.388 | 0.062 | 0.105 | 0.280 | 0.380 |
+| Granite clearly better | Transport | K02037 | pstC | 0.332 | 0.153 | 0.398 | 0.398 | 0.314 |
+| Granite clearly better | Amino acids | K12251 | aguB | 0.511 | 0.231 | -0.062 | 0.460 | 0.511 |
+| Granite clearly better | Amino acids | K04518 | pheA2 | 0.509 | 0.310 | 0.137 | 0.473 | 0.498 |
+| Granite clearly better | Amino acids | K01425 | glsA | 0.467 | 0.157 | -0.157 | 0.463 | 0.454 |
+| Granite clearly better | Amino acids | K01740 | metY | 0.382 | 0.124 | 0.160 | 0.365 | 0.373 |
+| Granite clearly better | Amino acids | K01687 | ilvD | 0.344 | 0.114 | 0.037 | 0.340 | 0.325 |
+| Granite clearly better | Nucleotides | K01952 | PFAS | 0.416 | 0.253 | 0.153 | 0.377 | 0.407 |
+| Granite clearly better | Carbohydrate, lipid & cofactors | K00941 | thiD | 0.450 | 0.213 | 0.140 | 0.418 | 0.452 |
+| Granite clearly better | Carbohydrate, lipid & cofactors | K03517 | nadA | 0.369 | 0.193 | 0.088 | 0.342 | 0.357 |
+| Granite clearly better | Carbohydrate, lipid & cofactors | K11473 | glcF | 0.365 | 0.180 | -0.204 | 0.318 | 0.350 |
+| Granite clearly better | DNA, RNA & protein synthesis | K01889 | FARSA | 0.445 | 0.281 | 0.081 | 0.380 | 0.443 |
+| Granite clearly better | DNA, RNA & protein synthesis | K09493 | CCT1 | 0.387 | 0.226 | -0.182 | 0.309 | 0.399 |
+| Granite clearly better | Other / uncharacterised | K07448 | mrr | 0.473 | 0.246 | 0.242 | 0.350 | 0.459 |
+| Granite clearly better | Other / uncharacterised | K07304 | msrA | 0.371 | 0.203 | 0.171 | 0.342 | 0.368 |
+| Granite clearly better | Other / uncharacterised | K01415 | ECE | 0.355 | 0.198 | 0.086 | 0.352 | 0.353 |
+| Granite clearly better | Other / uncharacterised | K04565 | SOD1 | 0.337 | 0.125 | 0.043 | 0.291 | 0.335 |
+| Granite clearly better | Other / uncharacterised | K05515 | mrdA | 0.322 | 0.034 | -0.046 | 0.251 | 0.316 |
+| Both high, about equal | Energy & photosynthesis | K00436 | hoxH | 0.704 | 0.735 | 0.302 | 0.605 | 0.716 |
+| Both high, about equal | Energy & photosynthesis | K05575 | ndhD | 0.683 | 0.732 | 0.316 | 0.558 | 0.718 |
+| Both high, about equal | Energy & photosynthesis | K05581 | ndhJ | 0.680 | 0.711 | 0.248 | 0.541 | 0.688 |
+| Both high, about equal | Energy & photosynthesis | K05382 | cpeS | 0.646 | 0.667 | 0.314 | 0.552 | 0.650 |
+| Both high, about equal | Energy & photosynthesis | K00988 | APA1_2 | 0.604 | 0.626 | 0.307 | 0.457 | 0.629 |
+| Both high, about equal | Transport | K11602 | mntB | 0.677 | 0.705 | 0.447 | 0.612 | 0.686 |
+| Both high, about equal | Transport | K16785 | ecfT | 0.642 | 0.679 | 0.466 | 0.562 | 0.645 |
+| Both high, about equal | Amino acids | K13799 | panC-cmk | 0.610 | 0.653 | 0.338 | 0.466 | 0.642 |
+| Both high, about equal | Carbohydrate, lipid & cofactors | K12073 | E3.1.2.28 | 0.665 | 0.679 | 0.235 | 0.575 | 0.652 |
+| Both high, about equal | Carbohydrate, lipid & cofactors | K19003 | mgdA | 0.635 | 0.660 | 0.283 | 0.521 | 0.653 |
+| Both high, about equal | Carbohydrate, lipid & cofactors | K05369 | pebA | 0.640 | 0.653 | 0.309 | 0.516 | 0.642 |
+| Both high, about equal | DNA, RNA & protein synthesis | K21561 | ntcA | 0.643 | 0.651 | 0.319 | 0.490 | 0.639 |
+| Both high, about equal | Other / uncharacterised | K08481 | kaiB | 0.663 | 0.680 | 0.268 | 0.526 | 0.668 |
+| Both high, about equal | Other / uncharacterised | K03810 | mviM | 0.667 | 0.664 | 0.396 | 0.526 | 0.663 |
+| Both high, about equal | Other / uncharacterised | K14518 | pipX | 0.646 | 0.657 | 0.319 | 0.551 | 0.646 |
+| Both high, about equal | Other / uncharacterised | K05978 | stpA | 0.631 | 0.654 | 0.261 | 0.509 | 0.636 |
+| Both high, about equal | Other / uncharacterised | K10697 | rpaA | 0.617 | 0.652 | 0.283 | 0.494 | 0.626 |
+| Temperature clearly better | Energy & photosynthesis | K00175 | korB | 0.377 | 0.503 | 0.243 | 0.430 | 0.493 |
+| Temperature clearly better | Energy & photosynthesis | K08928 | pufL | 0.233 | 0.435 | 0.105 | 0.401 | 0.449 |
+| Temperature clearly better | Amino acids | K14048 | ureAB | 0.282 | 0.390 | 0.126 | 0.254 | 0.429 |
+| Temperature clearly better | DNA, RNA & protein synthesis | K01926 | rex | 0.504 | 0.627 | 0.218 | 0.534 | 0.615 |
+| Temperature clearly better | Other / uncharacterised | K08226 | pucC | 0.306 | 0.414 | 0.037 | 0.404 | 0.471 |
+
+**Figure 1b**: data/results/main_model/category_predictability.csv unchanged (25 categories with ≥ 15 KOs; R71 numbers),
+long category names shortened for the figure (e.g. "Biosynthesis of other secondary metabolites" → "Other secondary
+metabolites").

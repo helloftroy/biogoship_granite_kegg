@@ -71,64 +71,68 @@ def main():
     dom = pd.read_csv(RES / "ko_composition" / "nmf" / "nmf_route_ko.csv", index_col="ko")["domain"]
     cat["domain"] = dom.reindex(cat.index)
     names = pd.read_csv(RES / "ko_domain" / "ko_domain_reads.csv", index_col="ko")["name"]
-    fig = plt.figure(figsize=(7.2, 8.6))
-    gs = fig.add_gridspec(3, 2, hspace=0.52, wspace=0.36, left=0.08, right=0.97, top=0.97, bottom=0.06)
-    ax = [fig.add_subplot(gs[i, j]) for i in range(3) for j in range(2)]
+    fig = plt.figure(figsize=(7.2, 6.4))
+    gs = fig.add_gridspec(2, 1, hspace=0.42, left=0.08, right=0.97, top=0.96, bottom=0.08, height_ratios=[1, 1.15])
+    g0 = gs[0].subgridspec(1, 3, wspace=0.42)
+    g1 = gs[1].subgridspec(1, 2, wspace=0.36)
+    ax = {"a": fig.add_subplot(g0[0]), "b": fig.add_subplot(g0[1]), "c": fig.add_subplot(g0[2]),
+          "d": fig.add_subplot(g1[0]), "e": fig.add_subplot(g1[1])}  # fmt: skip
     AA = "#7B3294"
 
-    # a. biosynthesis: Granite vs temperature
-    a = ax[0]
+    # a, b. biosynthesis score against the gyre state and against temperature
     pk = cat[cat["domain"] == "prokaryotic"]
     aa = pk["group"].isin(["Amino acids", "Nucleotides"])
-    a.scatter(pk.loc[~aa, "temp"], pk.loc[~aa, "granite"], s=3, lw=0, color="#c8c8c8", rasterized=True, label="Other prokaryotic KOs")
-    a.scatter(pk.loc[aa, "temp"], pk.loc[aa, "granite"], s=4, lw=0, color=AA, alpha=0.45, rasterized=True,
-              label="Amino-acid & nucleotide biosynthesis")  # fmt: skip
     gb = pk[aa & (pk["category"] == "granite")]
-    a.scatter(gb["temp"], gb["granite"], s=14, facecolor="none", edgecolor="black", lw=0.7, label="Granite clearly better")
-    a.plot([-0.2, 0.8], [-0.2, 0.8], color="#777777", lw=0.6, ls=(0, (3, 2)))
-    lab = {"K12251": (0.02, 0.62), "K01945": (-0.17, 0.47), "K00147": (-0.17, 0.30), "K04518": (0.42, 0.62), "K02500": (0.40, 0.38)}
-    for k, (tx, ty) in lab.items():
-        if k in cat.index:
-            a.annotate(short(names.get(k)), (cat.loc[k, "temp"], cat.loc[k, "granite"]), xytext=(tx, ty), fontsize=6.5,
-                       style="italic", arrowprops=dict(arrowstyle="-", lw=0.4, color="#555555"))  # fmt: skip
-    a.set_xlim(-0.2, 0.8)
-    a.set_ylim(-0.2, 0.8)
-    a.set_xlabel("R², in-situ temperature")
-    a.set_ylabel("R², Granite PCs")
-    a.legend(frameon=False, fontsize=6, loc="lower right", markerscale=2, handletextpad=0.2)
     allgb = cat["category"] == "granite"
     aall = cat["group"].isin(["Amino acids", "Nucleotides"])
     p_h = hypergeom.sf((allgb & aall).sum() - 1, len(cat), aall.sum(), allgb.sum())
-    say(f"a: prokaryotic KOs {len(pk)}, amino/nucleotide {aa.sum()}; median Granite / temp: biosynthesis "
-        f"{pk.loc[aa, 'granite'].median():.3f} / {pk.loc[aa, 'temp'].median():.3f}, other {pk.loc[~aa, 'granite'].median():.3f} / "
-        f"{pk.loc[~aa, 'temp'].median():.3f}; Granite clearly better {allgb.sum()} of which biosynthesis {(allgb & aall).sum()} "
-        f"(base {aall.sum()} of {len(cat)}; p {p_h:.4f})")  # fmt: skip
-    for k in lab:
-        say(f"   {short(names.get(k))}: Granite {cat.loc[k, 'granite']:.3f}, temperature {cat.loc[k, 'temp']:.3f}")
+    say(f"biosynthesis: Granite clearly better {allgb.sum()} of which amino-acid/nucleotide {(allgb & aall).sum()} "
+        f"(base {aall.sum()} of {len(cat)}; p {p_h:.4f}); the {len(gb)} KOs: " + ", ".join(short(names.get(k)) for k in gb.index))  # fmt: skip
+    import main_model as mm
+    from water_mass_test import features
 
-    # b. which state they follow
-    b = ax[1]
-    other = pk.index[~aa].tolist()
-    rho = state_rho(gb.index.tolist() + other)
-    rg, ro = rho.loc[gb.index], rho.loc[other]
-    for i, (c, nm, col) in enumerate(STATES):
-        jit = (np.arange(len(rg)) - len(rg) / 2) * 0.025
-        b.scatter(i + jit, rg[c], s=12, color=col, lw=0, zorder=3)
-        b.plot([i - 0.3, i + 0.3], [ro[c].median()] * 2, color="#555555", lw=1.2, zorder=2)
-        q1, q3 = ro[c].quantile([0.25, 0.75])
-        b.add_patch(plt.Rectangle((i - 0.3, q1), 0.6, q3 - q1, color="#e6e6e6", lw=0, zorder=1))
-    b.axhline(0, color="#999999", lw=0.5)
-    b.set_xticks(range(len(STATES)), [nm for _, nm, _ in STATES], fontsize=6.3)
-    b.set_ylabel("Spearman ρ with state fraction")
-    b.set_ylim(-0.85, 1.15)
-    b.text(0.02, 0.995, "dots: the 11 biosynthesis KOs Granite predicts best\ngrey: other prokaryotic KOs (median, IQR)",
-           transform=b.transAxes, fontsize=6, va="top", color="#444444")  # fmt: skip
-    say("b: rho with states, 11 KOs (median, range) vs other prokaryotic KOs (median):")
-    for c, nm, _ in STATES:
-        say(f"   {nm.replace(chr(10), ' '):22s} {rg[c].median():+.3f} ({rg[c].min():+.3f} to {rg[c].max():+.3f}) vs {ro[c].median():+.3f}")
+    ks = pd.read_csv(REPO / "data" / "targets" / "ko_samples.csv").set_index("sample_key")
+    dd = mm.setup("clr_all", features(), ks)
+    W = pd.read_csv(RES / "ko_composition" / "nmf" / "nmf_weights_hel_k5.csv", index_col="tile_key")
+    assert (W.index == dd["unit"].index).all()
+    Y = pd.DataFrame(dd["ya"], columns=dd["kos"])[gb.index]
+    score = ((Y - Y.mean()) / Y.std()).mean(1).to_numpy()
+    gyre = W["c3_all"].to_numpy()
+    temp = dd["unit"]["temperature_c"].to_numpy(float)
+    cr = dd["cr"]
+    pd.DataFrame({"tile_key": W.index, "cruise": cr, "biosynthesis_score": score, "gyre_fraction": gyre, "temperature": temp}).round(5).to_csv(
+        OUT / "biosynthesis_score.csv", index=False)  # fmt: skip
+
+    def rankr(x, y):
+        ok = np.isfinite(x) & np.isfinite(y)
+        return pd.Series(x[ok]).corr(pd.Series(y[ok]), method="spearman"), ok.sum()
+
+    def within(x, y):
+        ok = np.isfinite(x) & np.isfinite(y)
+        t = pd.DataFrame({"x": x[ok], "y": y[ok], "c": cr[ok]})
+        rx, ry = t.groupby("c")["x"].rank(pct=True), t.groupby("c")["y"].rank(pct=True)
+        return np.corrcoef(rx, ry)[0, 1]
+
+    for axx, x, xl, col in ((ax["a"], gyre, "Oligotrophic-gyre state fraction", "#CC79A7"),
+                            (ax["b"], temp, "In-situ temperature (°C)", "#c0457e")):  # fmt: skip
+        ok = np.isfinite(x)
+        axx.scatter(x[ok], score[ok], s=2.5, lw=0, color=col, alpha=0.35, rasterized=True)
+        q = pd.qcut(pd.Series(x[ok]), 10, duplicates="drop")
+        bm = pd.DataFrame({"x": x[ok], "y": score[ok]}).groupby(q.to_numpy()).mean()
+        axx.plot(bm["x"], bm["y"], color="black", lw=1.2, marker="o", ms=2.5)
+        r, n = rankr(x, score)
+        rw = within(x, score)
+        axx.text(0.03, 0.97, f"ρ = {r:.2f}\nwithin cruise {rw:.2f}", transform=axx.transAxes, fontsize=6.5, va="top")
+        axx.set_xlabel(xl)
+        say(f"score vs {xl}: Spearman {r:.3f} (n {n}), within-cruise rank r {rw:.3f}")
+    ax["a"].set_ylabel("Biosynthesis gene score\n(mean z, 11 KOs)")
+    ax["b"].set_yticklabels([])
+    ax["b"].set_ylim(ax["a"].get_ylim())
+    gt = pd.Series(gyre).corr(pd.Series(temp), method="spearman")
+    say(f"gyre fraction vs temperature: Spearman {gt:.3f}")
 
     # c. nutrient genes with a modelled field
-    c = ax[2]
+    c = ax["d"]
     af = pd.read_csv(RES / "main_model" / "added_fields.csv")
     af = af[af["tiles"] == af["tiles"].max()]
     sel = [("nitrate", ["K01430", "K01429", "K01428", "K03190", "K03187", "K03188", "K03189", "K11962", "K11961"], "#1b7837"),
@@ -151,7 +155,7 @@ def main():
     c.set_xlabel("R² (open: Granite PCs; filled: + modelled nutrient field)")
 
     # d. pho regulon beyond composition
-    d_ = ax[3]
+    d_ = ax["e"]
     pc = pd.read_csv(RES / "pho_case" / "all_kos.csv", index_col="ko")
     nul = pc[pc["domain"] == "prokaryotic"]["rho_species_insitu"]
     d_.hist(nul, bins=50, color="#d9d9d9", lw=0)
@@ -172,11 +176,10 @@ def main():
     say(f"d: null (prokaryotic KOs) median {nul.median():+.3f}, 5th pct {nul.quantile(0.05):+.3f}")
 
     # e. Synechococcus pigments
-    e = ax[4]
+    e = ax["c"]
     pt = pd.read_csv(RES / "pigment_band_check" / "pe_pc_tiles.csv")
     x = pt.groupby("cruise")["log_443_560"].rank(pct=True)
     y = pt.groupby("cruise")["pe_pc"].rank(pct=True)
-    e.scatter(x, y, s=3, lw=0, color="#9e9ac8", alpha=0.6, rasterized=True)
     bins = pd.cut(x, np.linspace(0, 1, 11))
     bm = pd.DataFrame({"x": x, "y": y}).groupby(bins).agg(x=("x", "mean"), y=("y", "mean"), q1=("y", lambda v: v.quantile(0.25)),
                                                           q3=("y", lambda v: v.quantile(0.75)))  # fmt: skip
@@ -184,38 +187,20 @@ def main():
     e.plot(bm["x"], bm["y"], color="#54278f", lw=1.4, marker="o", ms=3)
     r = np.corrcoef(x, y)[0, 1]
     per = pt.assign(x=x, y=y).groupby("cruise").apply(lambda g: g["x"].corr(g["y"]))
-    e.text(0.03, 0.97, f"rank r = {r:.2f} within cruise ({len(pt):,} tiles)\npositive in {(per > 0).sum()} of {len(per)} cruises",
+    e.text(0.03, 0.97, f"r = {r:.2f} (ranks within cruise)\n{len(pt):,} tiles; positive in\n{(per > 0).sum()} of {len(per)} cruises",
            transform=e.transAxes, fontsize=6.5, va="top")  # fmt: skip
-    e.set_xlabel("Blue : green reflectance, log(443/560 nm)\n(rank within cruise)")
-    e.set_ylabel("Phycoerythrin : phycocyanin genes\n(rank within cruise)")
+    e.set_xlabel("Blue : green reflectance\n(443/560 nm; rank within cruise)")
+    e.set_ylabel("Phycoerythrin : phycocyanin genes\n(rank within cruise; decile mean, IQR)")
     e.set_xlim(0, 1)
-    e.set_ylim(0, 1)
+    e.set_ylim(0.1, 0.9)
     for f_ in ["log_490_560", "chl_index", "Oa02", "SST"]:
         rx_ = pt.groupby("cruise")[f_].rank(pct=True)
         say(f"e: rank r within cruise with {f_}: {np.corrcoef(rx_, y)[0, 1]:.3f}")
     say(f"e: tiles per cruise: " + ", ".join(f"{k} {v}" for k, v in pt.groupby("cruise").size().items()))
     say(f"e: PE:PC vs log(443/560), within-cruise rank r {r:.3f}; per cruise: " + ", ".join(f"{k} {v:+.2f}" for k, v in per.items()))
 
-    # f. patchy nitrogen genes
-    f = ax[5]
-    fm = pd.read_csv(RES / "hurdle" / "focus_models.csv")
-    genes = [("K02588", "nifH"), ("K02586", "nifD"), ("K10945", "amoB"), ("K10946", "amoC"), ("K00372", "nasA")]
-    mods = [("technical", "Depth + platform", "#bdbdbd", "s"), ("temperature", "Temperature", "#c0457e", "^"),
-            ("raw_satellite", "Raw satellite", "#eb6834", "v"), ("granite", "Granite PCs", "#0072B2", "o")]  # fmt: skip
-    for i, (k, g) in enumerate(genes):
-        for j, (m, ml, col, mk) in enumerate(mods):
-            v = fm[(fm["ko"] == k) & (fm["model"] == m)]["auc_within"]
-            if len(v):
-                f.scatter(i + (j - 1.5) * 0.15, v.iloc[0], s=18, marker=mk, color=col, lw=0, label=ml if i == 0 else None, zorder=3)
-        say(f"f: {g}: " + ", ".join(f"{m} {fm[(fm['ko'] == k) & (fm['model'] == m)]['auc_within'].iloc[0]:.3f}" for m, *_ in mods
-                                       if len(fm[(fm['ko'] == k) & (fm['model'] == m)])))  # fmt: skip
-    f.axhline(0.5, color="#999999", lw=0.5, ls=(0, (3, 2)))
-    f.set_xticks(range(len(genes)), [g for _, g in genes], style="italic")
-    f.set_ylim(0.4, 0.85)
-    f.set_ylabel("Presence, within-cruise AUC")
-    f.legend(frameon=False, fontsize=6, loc="upper left", ncol=2, handletextpad=0.1, columnspacing=0.6)
-    for i, axx in enumerate(ax):
-        axx.text(-0.2 if i % 2 == 0 else -0.17, 1.03, "abcdef"[i], transform=axx.transAxes, fontsize=10, fontweight="bold", va="bottom")
+    for k, axx in ax.items():
+        axx.text(-0.3 if k in "abc" else -0.2, 1.04, k, transform=axx.transAxes, fontsize=10, fontweight="bold", va="bottom")
     for suf in ("png", "pdf"):
         fig.savefig(FIG / f"case_studies.{suf}", dpi=300)
     (OUT / "numbers.txt").write_text("\n".join(LOG) + "\n")

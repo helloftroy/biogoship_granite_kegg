@@ -9006,3 +9006,21 @@ modestly detectable (0.58–0.70) and no better than temperature; amoB and amoC 
 **Considered and left out:**
 - Iron: PISCES Fe exists only on the 637 tiles from 2021-11, and R24/R25 found no coherent iron-stress gene set.
 - Glucosylglycerol (agl/ggt) gains with sea level / silicate (+0.2–0.37): most likely a regional proxy.
+
+**R89 addendum: case-study figure revised (user feedback).**
+- Dropped: old panel a (repeats the Figure 2 heatmap) and old panel f (nitrogen-gene presence; no case for Granite).
+- The state-correlation dot plot is replaced by a biosynthesis score: the mean z-score of the adjusted CLR of the 11
+  biosynthesis KOs per tile (trxB, glsA, lysA, purK, ilvD, metY, argH, PFAS, pheA2, aguA, aguB). Per-tile values are
+  in data/results/case_studies/biosynthesis_score.csv.
+
+  | Score against | Spearman (1,215 tiles) | Within-cruise rank r |
+  |---|---:|---:|
+  | Gyre state fraction | 0.683 | 0.583 |
+  | In-situ temperature | 0.247 | 0.163 |
+
+  The gyre fraction itself correlates with temperature at Spearman −0.169.
+- **Caveat:** the score and the gyre fraction come from the same metagenomes, so their correlation is partly expected.
+  The point is that temperature does not carry it, and that Granite predicts the gyre state (R² 0.64, R85).
+- The pigment panel now shows decile means with IQR only (no tile dots).
+- New layout: a score vs gyre, b score vs temperature, c pigments, d nutrient fields, e pho regulon beyond composition.
+- The legend in PAPER_FIGURES.md is updated.

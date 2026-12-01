@@ -9941,3 +9941,36 @@ depth effect, within-library depth, BGS platform effect, GC spline. "Unique" is 
   - The filter effect comes from coastal water.
   - A direct test is possible on Morrill: re-map external subsamples at Bio-GO-SHIP-like depth (about 4 M pairs), and
     with reads trimmed to Bio-GO-SHIP-like lengths.
+
+## R99. Harmonization test: external reads made to look like Bio-GO-SHIP reads (2026-12-01; set up, not run)
+
+**Why.** R98 attributes much of Tara's offset to depth and library yield. Bio-GO-SHIP libraries lose 31% of pairs at
+trimming and yield fewer KO counts per read, consistent with short inserts. The direct test: degrade external reads to
+Bio-GO-SHIP-like depth and length, re-map and re-count them, and see how much of the state and KO offsets disappears.
+Data can only be harmonized downwards (reads can be removed or shortened, not added), so the common standard is the
+shallower Bio-GO-SHIP one.
+
+**Design** (`scripts/harmonize_plan.py` → `data/external/harmonize/plan.tsv`; `scripts/truncate_pairs.py`;
+`cluster/harmonize_reads.sbatch`; CLUSTER.md X7).
+- Runs: Tara 30, EMO BON 0.2–3 µm 30, JGI Monterey Bay 20 (seeded draw over kept samples). The variants are made from
+  the existing first-20 M-pair fastqs:
+  - `harmonize_d`: the first n_d pairs, giving the Bio-GO-SHIP tile median of 3.42 M KO counts at the run's own yield.
+    Medians 3.64 M (Tara), 3.68 M (EMO BON), 3.76 M (Monterey); range 2.95–6.48 M.
+  - `harmonize_p`: the first 9.67 M pairs (Bio-GO-SHIP median 14.08 M read pairs × 0.687 kept by trimming), reads
+    untouched.
+  - `harmonize_dl`: as p, each pair truncated to a (length 1, length 2) drawn from the Bio-GO-SHIP post-trim length
+    distribution. That distribution comes from the first 1 M pairs of each of the 16 R92 check libraries, through our
+    trimmomatic rule.
+- Contrasts:
+  - original 20 M vs p: read depth
+  - p vs dl: read length at equal pairs
+  - dl: the full Bio-GO-SHIP mimic. If length explains the yield gap, its KO counts should land near 3.4 M.
+  - d: the cheap KO-count match
+- Mapping load ≈ 455 task-hours at 32 threads (≈ 8–10 h wall at 61 concurrent tasks).
+- Analysis when back:
+  - per run and variant, the joint k = 8 state fractions and KO CLRs against the original
+  - the set-wide offsets (R95/R98 definition) per variant
+  - the share of the original offset removed
+  - then R² with offsets removed and the sample-count curve (R94) on the best variant
+- Caveat: the 16 check libraries are all Larkin-protocol (NovaSeq 6000-era) libraries. The newer cruises' insert sizes
+  are unknown.

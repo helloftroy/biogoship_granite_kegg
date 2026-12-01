@@ -9250,3 +9250,73 @@ ko_counts_cov50_all.tsv row:
   effects
 - small vs large stratum (processing vs processing + depth cut)
 - KOs detected, total KO counts
+
+## R93. Joint NMF: Bio-GO-SHIP plus the external sets (2026-11-30)
+
+**Question (user).** With the new datasets added, how many community states are there? Are there a few obvious new
+ones, or does everything change?
+
+**Setup** (scripts/joint_nmf.py; outputs data/results/joint_nmf/{k_scan.csv, components_k*.csv, weights_k*.csv,
+summary.txt, genus_reads_rows.pkl}).
+- KO reads per genus from the cov50 level-6 files (keys as ko_carrier.taxkey; unassigned dropped).
+  - Bio-GO-SHIP: the KO-target samples from the stash, averaged per main-model tile (1,215).
+  - External: kept samples per tile and filter fraction — EMO BON 63, JGI 47, Tara 79.
+- **New joint genus list:** genera with ≥ 0.1% of genus reads in ≥ 25% of the rows of at least one dataset. That is
+  184 columns + other (5,395 genera seen); 96 of the 184 are common only outside Bio-GO-SHIP.
+- "other" share median: Bio-GO-SHIP 0.042, EMO BON 0.217, JGI 0.030, Tara 0.037.
+- No technical adjustment (shares as observed for every dataset). Hellinger NMF as R85, k = 3–15.
+- Per k:
+  - median residual ‖x − WH‖² per dataset
+  - each component's mean fraction per dataset
+  - best cosine with the five Bio-GO-SHIP-only states, refitted in the same genus space
+  - stability: 5 bootstrap refits, Hungarian-matched cosine
+- **Baseline:** the Bio-GO-SHIP-only five states applied to all rows give median residuals of Bio-GO-SHIP 0.0658,
+  EMO BON 0.5335, JGI 0.5005, Tara 0.0763.
+
+**k scan** (median residual; Bio-GO-SHIP states reappearing at cos ≥ 0.9; stability mean / min):
+
+| k | Bio-GO-SHIP | EMO BON | JGI | Tara | BGS states | Stability |
+|---:|---:|---:|---:|---:|---:|---|
+| 3 | 0.1097 | 0.4595 | 0.2636 | 0.0841 | 1 | 0.990 / 0.978 |
+| 4 | 0.0887 | 0.4426 | 0.2587 | 0.0786 | 3 | 0.988 / 0.980 |
+| 5 | 0.0683 | 0.4370 | 0.2472 | 0.0713 | 5 | 0.994 / 0.989 |
+| 6 | 0.0628 | 0.3102 | 0.1882 | 0.0681 | 4 | 0.997 / 0.994 |
+| 7 | 0.0560 | 0.2757 | 0.1848 | 0.0586 | 4 | 0.941 / 0.751 |
+| **8** | **0.0548** | **0.2740** | **0.0872** | **0.0569** | **5** | **0.994 / 0.980** |
+| 9 | 0.0493 | 0.2473 | 0.0875 | 0.0551 | 5 | 0.994 / 0.989 |
+| 10 | 0.0444 | 0.2599 | 0.0865 | 0.0492 | 5 | 0.941 / 0.684 |
+| 11 | 0.0426 | 0.2325 | 0.0841 | 0.0485 | 4 | 0.954 / 0.834 |
+| 12 | 0.0411 | 0.2263 | 0.0807 | 0.0483 | 4 | 0.943 / 0.703 |
+| 13 | 0.0373 | 0.2282 | 0.0792 | 0.0474 | 3 | 0.936 / 0.784 |
+| 14 | 0.0363 | 0.2235 | 0.0783 | 0.0396 | 3 | 0.908 / 0.399 |
+| 15 | 0.0354 | 0.1916 | 0.0717 | 0.0401 | 3 | 0.900 / 0.543 |
+
+**Joint k = 8** (mean fraction BGS / EMO BON / JGI / Tara; cosine with a Bio-GO-SHIP state; stability; top genera):
+
+| State | Mean fraction | Matches | Stability | Top genera |
+|---|---|---|---:|---|
+| Prochlorococcus | 0.19 / 0.01 / 0.00 / 0.18 | BGS s5, cos 0.98 | 1.00 | Prochlorococcus_A 0.262, AAA300-D14, Pelagibacter |
+| Oligotrophic gyre | 0.20 / 0.11 / 0.04 / 0.23 | BGS s1, 0.98 | 1.00 | Pelagibacter 0.079, AG-339-G14, HIMB59, SAR86A |
+| Tropical surface | 0.29 / 0.07 / 0.02 / 0.37 | BGS s4, 0.96 | 1.00 | Pelagibacter, Actinomarina, Pelagibacter_A, UBA1014 |
+| Prochlorococcus_B / transition ("?") | 0.09 / 0.03 / 0.01 / 0.09 | BGS s3, 0.91 | 1.00 | Prochlorococcus_B 0.080, Prochlorococcus_A, SAR86A |
+| Cold productive | 0.07 / 0.10 / 0.12 / 0.04 | BGS s2, 0.99 | 0.99 | Pelagibacter, HTCC2207, SCGC-AAA076-P13, Planktomarina, Micromonas |
+| **New: coastal upwelling Roseobacter** | 0.01 / 0.26 / 0.71 / 0.01 | 0.59 | 1.00 | Amylibacter 0.056, SCGC-AAA160-P02 0.043, Luminiphilus, UBA10364, Pseudothioglobus, Planktomarina |
+| **New: European coastal, rare genera** | 0.05 / 0.34 / 0.02 / 0.03 | 0.59 | 0.99 | "other" 0.243, Parasynechococcus, Luminiphilus, UBA8752, RCC307, UBA7985 |
+| **New: coastal Synechococcus / Ostreococcus** | 0.09 / 0.07 / 0.08 / 0.06 | 0.65 | 0.98 | Parasynechococcus 0.078, MED-G52, Pelagibacter, Synechococcus_C, Ostreococcus |
+
+**Reading.**
+- **The five Bio-GO-SHIP states persist in the joint fit** (cos 0.91–0.99 at k = 8 and 9). Adding the new sets does
+  not reshape them.
+- **k = 8 is the clean choice.** It is stable (min 0.980). From k = 7 to 8, JGI's residual halves (0.185 → 0.087),
+  and at k = 8–9 all five Bio-GO-SHIP states reappear. From k = 10 on, states split and stability drops (min 0.40–0.83).
+- **Three new states:**
+  - A coastal upwelling Roseobacter state (Amylibacter, SCGC-AAA160-P02): the Monterey Bay series (mean fraction
+    0.71) and part of EMO BON (0.26).
+  - A European coastal state carried by genera that are rare elsewhere ("other" 24%): EMO BON.
+  - A coastal Synechococcus / Ostreococcus state, spread thinly across all datasets.
+- **Tara needs no new state:** its residual is near Bio-GO-SHIP's at every k (k = 8: 0.057 vs 0.055).
+- **EMO BON stays poorly described:** residual 0.27 at k = 8, about 5× Bio-GO-SHIP, and still 0.19 at k = 15. Its
+  stations carry station-specific genera rather than one shared extra state.
+- JGI is described well once the upwelling state exists (0.087).
+- The genus list here (184 columns, joint prevalence rule) differs from R85's (648 genera in ≥ 50% of Bio-GO-SHIP
+  libraries). The Bio-GO-SHIP-only refit in this space reproduces the five states.

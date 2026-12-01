@@ -9712,3 +9712,74 @@ The one library with team cov0 counts (I9N2016_040R07M) is identical at cov0 too
   - extraction and library preparation
   - instrument (NovaSeq X cannot be tested with public data)
   - real regional differences
+
+## R97. Sample processing metadata per dataset: candidate technical causes of the offsets (2026-12-01)
+
+Script: `scripts/external_protocols.py`. Outputs: `data/external/protocols/{sample_protocols.csv (one row per sample,
+all datasets), dataset_protocols.csv, biogoship_cruise_protocols.csv, ena_sample_attributes.csv}`.
+
+**Sources.**
+- Archive records:
+  - Bio-GO-SHIP: FAIRe workbook.
+  - EMO BON: logsheets and ENA sample attributes.
+  - Tara Pacific: ENA sample attributes.
+  - Read lengths: ENA base/read counts.
+  - Read depth: our mapping summaries.
+- Methods papers (full text via Europe PMC):
+  - Larkin et al. 2021 *Sci Data* 8:107 (Bio-GO-SHIP; covers the 8 public cruises).
+  - Lombard et al. 2023 and Belser et al. 2023 *Sci Data* (Tara Pacific).
+  - Nowinski et al. 2019 *Sci Data* (JGI Monterey Bay, the 2016 *Akashiwo* bloom series at M0).
+  - EMO BON SOPs as cited in its ENA records.
+
+| | Bio-GO-SHIP | Tara Pacific | EMO BON | JGI Monterey Bay | JGI other sites |
+|---|---|---|---|---|---|
+| Samples (KO targets) | 1,990 (1,215 tiles) | 81 | 122 | 77 | 11 |
+| Size fraction | whole water > 0.22 µm, no prefilter | 0.2–3 µm (20 µm sieve, 3 µm PC, 0.22 µm PES) | 0.2–3 µm (62) and 3–200 µm (58) | 0.22–5 µm (5 µm PVDF stacked on 0.22 µm) | not recorded |
+| Volume | 2–10 L (Larkin); 8–8.85 L new cruises; 2 L GOMECC4 | 100 L (two 50 L carboys) | 5–30 L, fixed per station (median 5.4) | ≤ 1 L | not recorded |
+| Collection | underway or CTD, 3–7 m | DOLPHIN underway pump → carboy; island (51) and open ocean (30) surface | Niskin 77, hand pump 19, bucket 23 | ESP autonomous sampler or Niskin grab, 5–7 m | not recorded |
+| Preservation | lysis buffer, −20 °C (Larkin; also A13.5-2024, A16N-2023, I05-2023); dry Sterivex −80 °C (GOMECC4) | liquid nitrogen | frozen −78/−80 °C (filtration within median 1 h) | RNAlater (ESP) or flash frozen (grab) | not recorded |
+| Extraction | lysozyme / proteinase K / SDS + isopropanol precipitation + Zymo clean-up (Larkin cruises); ZymoBIOMICS 96 MagBead (GOMECC4); others not recorded | cryogrinding + Macherey-Nagel NucleoSpin RNA + DNA buffer | cryogrinding + NucleoSpin (Genoscope SOP) | ZymoBIOMICS DNA/RNA Miniprep, internal DNA standards spiked (0.5–5% of reads) | not recorded |
+| Library | Nextera Tn5 tagmentation, reduced volume, 13 PCR cycles (Larkin cruises); newer cruises not recorded | NEBNext Ultra II ligation after sonication, Q5 PCR (Genoscope) | NEBNext Ultra II ligation, Q5 PCR, 10 cycles (111), 11 (9), 14–15 (2) | JGI standard ("Regular DNA") | JGI standard |
+| Sequencer | NovaSeq 6000 1,036; NovaSeq X 916; HiSeq 4000 38 | NovaSeq 6000 77; HiSeq 4000 4 (all island samples) | NovaSeq 6000; 2 batches (2022, 2023) spanning most stations | HiSeq 2500 | HiSeq 2500 (North Sea 4, Marineland 3); NovaSeq 6000 (4, see note) |
+| Read length | 2 × 150 | 2 × ~149 | 2 × ~144 | 2 × 151 | 2 × 151 |
+| KO counts per sample (cov50, median) | 3.6 M (cruise medians 1.7–16.9 M) | 18.7 M | 10.9 M | 17.5 M | 6.9–20.3 M |
+
+Bio-GO-SHIP per cruise:
+
+| Cruise | Samples | Era | Instrument | Storage | Extraction | Volume (L) | KO counts (M) |
+|---|---:|---|---|---|---|---:|---:|
+| AE1319-2013 | 13 | Larkin | HiSeq 4000 / NovaSeq 6000 | lysis buffer | Bostrom | 2–10 | 4.37 |
+| BVAL46-2011 | 12 | Larkin | HiSeq 4000 / NovaSeq 6000 | lysis buffer | Bostrom | 2–10 | 4.07 |
+| NH1418-2014 | 23 | Larkin | HiSeq 4000 / NovaSeq 6000 | lysis buffer | Bostrom | 2–10 | 4.73 |
+| I09N-2016 | 239 | Larkin | HiSeq 4000 / NovaSeq 6000 | lysis buffer | Bostrom | 2–10 | 2.50 |
+| P18-2016 | 102 | Larkin | NovaSeq 6000 | lysis buffer | Bostrom | 2–10 | 4.54 |
+| AMT28-2018 | 62 | Larkin | NovaSeq 6000 | lysis buffer | Bostrom | 2–10 | 5.83 |
+| I07N-2018 | 235 | Larkin | NovaSeq 6000 | lysis buffer | Bostrom | 2–10 | 2.72 |
+| C13.5/A13.5-2020 | 249 | Larkin | NovaSeq 6000 | lysis buffer | Bostrom | 2–10 | 2.30 |
+| HLY2202-2022 | 139 | newer | NovaSeq 6000 | not recorded | not recorded | 6.00 | 4.73 |
+| P02-2022 | 123 | newer | NovaSeq X | not recorded | not recorded | 8.00 | 16.88 |
+| GOMECC4 | 172 | newer | NovaSeq X | none (dry) | ZymoBIOMICS 96 MagBead | 2.00 | 4.46 |
+| A16N-2023 | 203 | newer | NovaSeq X | lysis buffer | not recorded | 8.00 | 2.66 |
+| I05-2023 | 160 | newer | NovaSeq X | lysis buffer | not recorded | 8.85 | 1.71 |
+| A13.5-2024 | 131 | newer | NovaSeq X | lysis buffer | not recorded | 8.00 | 4.88 |
+| I08S-2024 | 28 | newer | NovaSeq X | not recorded | not recorded | – | 10.36 |
+| I09N-2025 | 99 | newer | NovaSeq X | not recorded | not recorded | – | 12.12 |
+
+**Reading: candidate causes of the external offsets.**
+- **Shared by all three external sets, against Bio-GO-SHIP:**
+  - Library chemistry: ligation (NEBNext / JGI) against Bio-GO-SHIP's Tn5 tagmentation.
+  - A size cut: Tara and EMO BON 0.2–3 µm, Monterey 0.22–5 µm, against Bio-GO-SHIP's whole water.
+  - 3–5× deeper sequencing.
+  - The R91 offsets are shared across sets (r 0.28–0.59). Library chemistry or the size cut fits that pattern better
+    than instrument, which differs between the sets.
+- **Separable within a set:**
+  - EMO BON fraction (0.2–3 vs 3–200 µm, same water).
+  - EMO BON sequencing batch (crosses 9 of 11 stations).
+  - Tara instrument: 4 HiSeq 4000 samples, all island stations.
+  - Monterey internal spike-ins (0.5–5% of reads).
+- **Confounded:**
+  - Within Bio-GO-SHIP, the NovaSeq X cruises are also the newer cruises with undocumented extraction and library
+    protocols. The "platform" effect may partly be a protocol change.
+  - EMO BON volume is fixed per station.
+- **Labelling note:** the four JGI "SAtlantic" NovaSeq samples are from Line P station P4 (NE subarctic Pacific) and
+  Saanich Inlet (British Columbia). Their coordinates (48.6 °N) are correct; only the section name is wrong.

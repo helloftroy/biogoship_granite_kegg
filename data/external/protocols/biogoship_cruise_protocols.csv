@@ -1,0 +1,17 @@
+section,samples,era,instrument,storage,extraction,volume_L_median,ko_counts_median_M
+A13.5-2024,131,newer cruises,NovaSeq X,lysis buffer,not recorded,8.0,4.8766380000000495
+A16N-2023,203,newer cruises,NovaSeq X,lysis buffer,not recorded,8.0,2.660222999999973
+AE1319-2013,13,Larkin 2021 protocol,HiSeq 4000/NovaSeq 6000,"lysis buffer (Larkin 2021), -20 C",lysozyme / proteinase K / SDS (Bostrom 2004) + Zymo clean-up (Larkin 2021),,4.368833000000015
+AMT28-2018,62,Larkin 2021 protocol,NovaSeq 6000,"lysis buffer (Larkin 2021), -20 C",lysozyme / proteinase K / SDS (Bostrom 2004) + Zymo clean-up (Larkin 2021),,5.825043500000059
+BVAL46-2011,12,Larkin 2021 protocol,HiSeq 4000/NovaSeq 6000,"lysis buffer (Larkin 2021), -20 C",lysozyme / proteinase K / SDS (Bostrom 2004) + Zymo clean-up (Larkin 2021),,4.074701999999974
+C13.5/A13.5-2020,249,Larkin 2021 protocol,NovaSeq 6000,"lysis buffer (Larkin 2021), -20 C",lysozyme / proteinase K / SDS (Bostrom 2004) + Zymo clean-up (Larkin 2021),,2.296248999999982
+GOMECC4,172,newer cruises,NovaSeq X,none,ZymoBIOMICS 96 MagBead DNA Kit,2.0,4.456547500000034
+HLY2202-2022,139,newer cruises,NovaSeq 6000,not recorded,not recorded,6.0,4.7296560000000225
+I05-2023,160,newer cruises,NovaSeq X,lysis buffer,not recorded,8.8485,1.7104615000000043
+I07N-2018,235,Larkin 2021 protocol,NovaSeq 6000,"lysis buffer (Larkin 2021), -20 C",lysozyme / proteinase K / SDS (Bostrom 2004) + Zymo clean-up (Larkin 2021),,2.716675999999981
+I08S-2024,28,newer cruises,NovaSeq X,not recorded,not recorded,,10.36062899999994
+I09N-2016,239,Larkin 2021 protocol,HiSeq 4000/NovaSeq 6000,"lysis buffer (Larkin 2021), -20 C",lysozyme / proteinase K / SDS (Bostrom 2004) + Zymo clean-up (Larkin 2021),,2.501756999999984
+I09N-2025,99,newer cruises,NovaSeq X,not recorded,not recorded,,12.122463999999962
+NH1418-2014,23,Larkin 2021 protocol,HiSeq 4000/NovaSeq 6000,"lysis buffer (Larkin 2021), -20 C",lysozyme / proteinase K / SDS (Bostrom 2004) + Zymo clean-up (Larkin 2021),,4.730784000000037
+P02-2022,123,newer cruises,NovaSeq X,not recorded,not recorded,8.0,16.876425000000026
+P18-2016,102,Larkin 2021 protocol,NovaSeq 6000,"lysis buffer (Larkin 2021), -20 C",lysozyme / proteinase K / SDS (Bostrom 2004) + Zymo clean-up (Larkin 2021),,4.544804000000022

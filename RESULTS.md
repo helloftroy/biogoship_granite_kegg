@@ -9024,3 +9024,126 @@ modestly detectable (0.58–0.70) and no better than temperature; amoB and amoC 
 - The pigment panel now shows decile means with IQR only (no tile dots).
 - New layout: a score vs gyre, b score vs temperature, c pigments, d nutrient fields, e pho regulon beyond composition.
 - The legend in PAPER_FIGURES.md is updated.
+
+## R90. External transfer test: EMO BON, JGI, Tara Pacific (2026-11-30)
+
+**Data.**
+- Reads (≤ 20 M pairs per run) were mapped on Morrill with the Bio-GO-SHIP pipeline and reference (map_reads, then
+  count_reads at coverage 0 and 50), packed with cluster/pack_external_counts.sbatch and unpacked to
+  data/external/<set>/{ko_pipeline, mapping}.
+- Runs mapped and counted: EMO BON 130/130, Tara Pacific 82/82, JGI 89/90. SRR7592226 failed at trimming and was
+  left out.
+
+**Targets** (scripts/external_targets.py → data/external/targets/), built like the Bio-GO-SHIP targets:
+- KO counts summed over taxa; proportions of all KO counts per run, averaged per sample.
+- CLR over the 3,933 Bio-GO-SHIP KOs, pseudocount 0.5 / total.
+- C = log(eukaryote / prokaryote KO-read share), as R68.
+- Genus CLR over the 648 Bio-GO-SHIP genera + other.
+- Samples kept: reason "kept", depth ≤ 10 m, ≥ 1e5 KO counts.
+
+| Set | Samples | KO counts per sample (cov50, median) | Target KOs absent per sample (median) | Share of counts on target KOs | Genus-assigned share | "other" share of genus reads | Instruments |
+|---|---:|---:|---:|---:|---:|---:|---|
+| EMO BON | 122 | 10.9 M | 72 | 0.948 | 0.876 | 0.119 | NovaSeq 6000 |
+| JGI | 88 | 17.3 M | 19 | 0.966 | 0.867 | 0.046 | HiSeq 2500 84, NovaSeq 4 |
+| Tara Pacific | 81 | 18.7 M | 0 | 0.985 | 0.854 | 0.002 | NovaSeq 6000 77, HiSeq 4000 4 |
+
+- **EMO BON:** filters 0.2–3 µm 62, 3–200 µm 58, unknown 2; 11 coastal European stations.
+- **JGI:** 77 of 88 samples are one Monterey Bay series; the others are Marineland 3, North Sea 4, "SAtlantic"
+  (48.6° N, −124.3°) 4.
+- **Tara Pacific:** 0.2–3 µm; open ocean (I00, 30 samples) plus island surface water (I04–I32).
+- **C** (mean, SD): EMO BON −3.68 / 2.02; JGI −4.53 / 0.96; Tara −4.04 / 0.93; Bio-GO-SHIP −3.57 / 1.04.
+
+**Transfer** (scripts/external_transfer.py → data/results/external_transfer/):
+- Granite PCs (scaler + PCA fitted on Bio-GO-SHIP) and ridge fitted on all 1,215 Bio-GO-SHIP tiles, penalty by
+  leave-cruise-out.
+- Targets: KOs (technical part removed in training), C, and the five NMF state fractions. External observed
+  fractions are genus shares projected onto the Bio-GO-SHIP states.
+- KO routes: direct; state route (predicted fractions → Bio-GO-SHIP OLS map); state oracle (observed fractions →
+  the same map).
+- External rows: samples averaged per tile and filter fraction. Tiles: EMO BON 63, JGI 47, Tara 79.
+- **Technical shift vs skill:** per column, MSE = level (offset²) + spread (SD mismatch²) + pattern
+  (2 SD_p SD_o (1 − r)), summed over columns.
+  - "R² raw" is against the set's own mean; "R² centred" removes each column's set-wide offset.
+  - "Within section": observed and predicted both centred within station / island / study (sections with ≥ 3 rows).
+  - The Bio-GO-SHIP rows are the held-out (leave-cruise-out) main model.
+
+| Set | Subset | Target | Route | Tiles | R² raw | R² centred | median r | level | spread | pattern | R² within section | median r within section |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Bio-GO-SHIP (held-out cruise) | all | KO | direct | 1215 | 0.169 | 0.170 | 0.345 | 0.002 | 0.382 | 0.617 | 0.115 | 0.318 |
+| Bio-GO-SHIP (held-out cruise) | all | C | direct | 1215 | 0.519 | 0.522 | 0.724 | 0.007 | 0.108 | 0.885 | 0.373 | 0.615 |
+| Bio-GO-SHIP (held-out cruise) | all | states | direct | 1215 | 0.568 | 0.570 | 0.777 | 0.006 | 0.120 | 0.874 | 0.531 | 0.749 |
+| EMO BON | all | KO | direct | 63 | −0.306 | −0.050 | 0.076 | 0.197 | 0.407 | 0.397 | −0.057 | 0.022 |
+| EMO BON | all | KO | state route | 63 | −0.286 | −0.035 | 0.099 | 0.195 | 0.419 | 0.386 | −0.032 | 0.046 |
+| EMO BON | all | KO | state oracle | 63 | −0.230 | 0.054 | 0.335 | 0.231 | 0.341 | 0.428 | 0.128 | 0.383 |
+| EMO BON | all | C | direct | 63 | −0.069 | −0.052 | 0.097 | 0.016 | 0.402 | 0.582 | −0.018 | 0.076 |
+| EMO BON | all | states | direct | 63 | −0.521 | −0.077 | 0.467 | 0.292 | 0.106 | 0.602 | −0.108 | 0.133 |
+| EMO BON | filter 0.2-3 | KO | direct | 31 | −0.554 | −0.021 | 0.151 | 0.343 | 0.295 | 0.362 | −0.100 | 0.067 |
+| EMO BON | filter 0.2-3 | KO | state route | 31 | −0.547 | 0.006 | 0.177 | 0.357 | 0.304 | 0.338 | −0.051 | 0.126 |
+| EMO BON | filter 0.2-3 | KO | state oracle | 31 | −0.568 | 0.036 | 0.357 | 0.385 | 0.233 | 0.382 | 0.121 | 0.398 |
+| EMO BON | filter 0.2-3 | C | direct | 31 | −0.796 | −0.014 | 0.196 | 0.436 | 0.184 | 0.380 | 0.064 | 0.266 |
+| EMO BON | filter 0.2-3 | states | direct | 31 | −0.274 | −0.011 | 0.470 | 0.206 | 0.146 | 0.647 | −0.358 | 0.205 |
+| EMO BON | filter 3-200 | KO | direct | 31 | −0.622 | −0.088 | 0.046 | 0.329 | 0.328 | 0.343 | −0.102 | 0.014 |
+| EMO BON | filter 3-200 | KO | state route | 31 | −0.582 | −0.077 | 0.063 | 0.319 | 0.340 | 0.341 | −0.064 | 0.030 |
+| EMO BON | filter 3-200 | KO | state oracle | 31 | −0.450 | −0.047 | 0.227 | 0.278 | 0.315 | 0.407 | −0.028 | 0.162 |
+| EMO BON | filter 3-200 | C | direct | 31 | −0.404 | −0.132 | 0.052 | 0.194 | 0.241 | 0.565 | −0.277 | −0.110 |
+| EMO BON | filter 3-200 | states | direct | 31 | −0.974 | −0.119 | 0.546 | 0.433 | 0.071 | 0.496 | 0.155 | 0.300 |
+| JGI | all | KO | direct | 47 | −2.372 | −0.039 | 0.021 | 0.692 | 0.171 | 0.138 | −0.048 | −0.021 |
+| JGI | all | KO | state route | 47 | −2.186 | −0.023 | 0.020 | 0.679 | 0.179 | 0.142 | −0.026 | −0.006 |
+| JGI | all | KO | state oracle | 47 | −2.035 | 0.062 | 0.354 | 0.691 | 0.208 | 0.101 | 0.063 | 0.485 |
+| JGI | all | C | direct | 47 | −4.952 | −0.164 | −0.043 | 0.804 | 0.068 | 0.128 | −0.133 | −0.178 |
+| JGI | all | states | direct | 47 | −6.652 | −0.386 | −0.063 | 0.819 | 0.026 | 0.155 | −0.256 | −0.048 |
+| Tara Pacific | all | KO | direct | 79 | −0.271 | 0.056 | 0.348 | 0.257 | 0.349 | 0.394 | 0.053 | 0.399 |
+| Tara Pacific | all | KO | state route | 79 | −0.218 | 0.122 | 0.408 | 0.279 | 0.328 | 0.393 | 0.176 | 0.509 |
+| Tara Pacific | all | KO | state oracle | 79 | 0.003 | 0.351 | 0.610 | 0.349 | 0.300 | 0.352 | 0.377 | 0.690 |
+| Tara Pacific | all | C | direct | 79 | −0.129 | −0.057 | −0.025 | 0.064 | 0.546 | 0.389 | 0.011 | 0.202 |
+| Tara Pacific | all | states | direct | 79 | 0.379 | 0.450 | 0.739 | 0.114 | 0.117 | 0.769 | 0.405 | 0.730 |
+
+**State fractions, per-state r (offsets):**
+
+| Set | c1 Prochlorococcus | c2 ? | c3 gyre | c4 tropical | c5 cold |
+|---|---|---|---|---|---|
+| EMO BON | +0.49 (−0.046) | +0.06 (+0.014) | +0.47 (−0.066) | +0.55 (−0.097) | +0.39 (+0.230) |
+| JGI | −0.17 (−0.075) | +0.09 (−0.248) | −0.06 (+0.043) | −0.37 (−0.074) | +0.65 (+0.339) |
+| Tara Pacific | +0.63 (−0.051) | +0.74 (+0.043) | +0.79 (−0.027) | +0.80 (+0.024) | +0.18 (+0.017) |
+
+**C:** r and offset per set: EMO BON 0.097 / −0.263 (SD observed 1.99, predicted 0.69); JGI −0.043 / −2.100; Tara
+−0.025 / −0.253 (SD observed 0.94, predicted 0.20).
+
+**Per-KO direct r, median by domain** (eukaryotic / mixed / prokaryotic): EMO BON 0.092 / 0.086 / 0.073; JGI
+0.032 / 0.004 / 0.022; Tara 0.241 / 0.313 / 0.362. Correlation of per-KO r with the Bio-GO-SHIP held-out r: EMO BON
+0.212, JGI 0.078, Tara 0.258.
+
+**Offset diagnostics** (per-KO set-wide offset):
+- Against log mean reference gene length: r 0.137 (EMO BON), 0.194 (JGI), 0.234 (Tara).
+- Median |offset|, cov50 targets vs cov0 targets: EMO BON 0.339 vs 0.465; JGI 0.590 vs 0.410; Tara 0.171 vs 0.291.
+- Only for JGI is the offset smaller with cov0 targets.
+
+**Reading.**
+- **Tara Pacific (open-ocean and island surface, 0.2–3 µm) transfers.**
+  - Four of the five community states are predicted with r 0.63–0.80 (pooled R² 0.38; 0.45 after offsets; Bio-GO-SHIP
+    held-out 0.57).
+  - Per-KO pattern r (median 0.35) equals Bio-GO-SHIP's held-out 0.345.
+  - The KO R² is negative raw (−0.27) and 0.06 centred, because level (26% of MSE) and spread (35%) mismatches
+    dominate.
+  - The state route beats direct (centred 0.12, r 0.41; within island 0.51 vs 0.40).
+  - The cold state c5 is barely present in the tropical Pacific (r 0.18).
+  - C does not transfer (r −0.03), but the predicted range is narrow (SD 0.20): all tropical oligotrophic water,
+    0.2–3 µm filter.
+- **EMO BON (European coastal stations) transfers partly.**
+  - States: c1, c3, c4 and c5 at r 0.39–0.55, with a cold-state offset (+0.23).
+  - KOs and C: r below 0.1; within-station skill about 0.
+  - The 0.2–3 µm fraction is closer to Bio-GO-SHIP (KO r 0.151, C r 0.196) than 3–200 µm (0.046, 0.052).
+  - The state oracle works better (r 0.34), so the states → KO map transfers. The weak link is Granite → states at
+    the coast.
+- **JGI (mostly the Monterey Bay series, HiSeq 2500) does not transfer.**
+  - Level offsets take 69–82% of the error (C offset −2.1).
+  - Pattern r is ≈ 0 for KOs, C and four states; only the cold state follows (r 0.65).
+  - Again, the oracle within section reaches r 0.49, so the map from community to genes holds. Granite fails on this
+    coastal upwelling site.
+- **Technical shift vs skill.** Set-wide offsets are a large share of the error everywhere outside Bio-GO-SHIP (EMO
+  BON 20–43%, Tara 26%, JGI 69%), against < 1% within Bio-GO-SHIP. They are only weakly tied to gene length and are not
+  explained by the coverage-50 filter: cov0 targets give larger offsets for EMO BON and Tara. They are set-level
+  differences in protocol, depth and region; they should be reported as such and not counted against skill.
+- **Where Granite carries over** is open ocean like the training cruises. There, the community states transfer and
+  the gene pattern holds. Coastal and upwelling sites are outside what was learned. The state oracle shows the
+  community → gene map itself is portable; the satellite → community step is not, at the coast.

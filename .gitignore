@@ -77,3 +77,5 @@ data/reference/omdb_v2/
 data/reference/biogoship_2026/
 data/external/*/mapping/
 data/external/*/ko_pipeline/
+data/external/targets/
+data/external/packs/

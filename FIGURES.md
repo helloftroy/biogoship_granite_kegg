@@ -333,3 +333,12 @@ band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey
   route.
 - **Regenerate:** needs R80/R81/R85 outputs (`ko_community_nmf.py`, `nmf_states.py --variant hel --k 5`), then
   `OMP_NUM_THREADS=4 python scripts/nmf_figure.py --parts prep figure` (prep ~5 min).
+
+### variance_budget_pair.png / .pdf (R88; paper Figure 5)
+- **Shows:** a, the all-KO variance budget (as variance_budget.png); b, the same budget for the five NMF community-state
+  fractions (no within-cruise axes).
+- **Regenerate:** needs R85 outputs and main_model/variance_budget.csv; `OMP_NUM_THREADS=4 python scripts/variance_budget_nmf.py`
+  (~2 min).
+
+### Paper order
+See PAPER_FIGURES.md (order and legends). Figure 2 is `make_ko_heatmap.py --main --columns inputs --no-temp-block`.

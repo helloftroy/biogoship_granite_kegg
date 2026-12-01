@@ -130,6 +130,8 @@ def main() -> None:
                         help="the R59 main model: read data/results/main_model/ (Granite PCs, technical variance removed), "
                              "label the column 'Granite PCs', right column = Granite PCs + temperature from the same run, "
                              "no footnote; writes ko_heatmap_main")  # fmt: skip
+    parser.add_argument("--no-temp-block", action="store_true",
+                        help="leave out the 'Temperature clearly better' block (paper Figure 2, 2026-11-30)")
     args = parser.parse_args()
     global RESULTS
     if args.main:
@@ -157,6 +159,8 @@ def main() -> None:
          .nlargest(N_SAME, "m"), "same"),
         (f"Temperature clearly better (R² > {MIN_R2:g})", ko[ko["category"] == "temp"].nlargest(N_TEMP, "temp"), "temp"),
     ]  # fmt: skip
+    if args.no_temp_block:
+        blocks = [b for b in blocks if b[2] != "temp"]
     counts = ko["category"].value_counts()
 
     rows = []

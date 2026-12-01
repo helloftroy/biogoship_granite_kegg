@@ -8828,3 +8828,80 @@ and pstB by Prochlorococcus_A (0.21–0.31).
   phoR, phoU and ompR rank in the top 4% of prokaryotic KOs. The ~0.11 advantage of direct over route for the
   regulon is mostly community signal that the states miss (R85), not the phosphate residual.
   - This fits R19: Granite misses the P18 equatorial pst dip, where warm water is phosphate-replete.
+
+## R88. Paper figure order; heatmap without the temperature block; variance budget of the community states (2026-11-30)
+
+**Order (user decision).** Legends are drafted in PAPER_FIGURES.md.
+
+| Figure | File |
+|---|---|
+| 1 | c_prediction_split (a scatter, b latitude, c–e level / pattern / SD) |
+| 2 | ko_heatmap_inputs_main |
+| 3 | module_predictability |
+| 4 | community_states |
+| 5 (closing; or supplement) | variance_budget_pair |
+| S1 | community_states_presence |
+| S2 | hurdle_base |
+| S3 | ko_carrier |
+| S4 | ko_carrier_genus |
+
+c_prediction (per-cruise R²), the single variance_budget, ko_composition and ko_composition_all are not in the set.
+
+**Figure 1 check.** C held-out R² 0.519 (pooled); overall SD 0.932. Per cruise (bias, r, SD observed, SD predicted):
+
+| Cruise | Bias | r | SD obs | SD pred |
+|---|---:|---:|---:|---:|
+| I09N | 0.136 | 0.001 | 0.292 | 0.152 |
+| I07N | 0.182 | 0.008 | 0.316 | 0.234 |
+| C13.5/A13.5 | 0.218 | 0.473 | 0.408 | 0.451 |
+| GOMECC4 | −0.564 | −0.214 | 0.440 | 0.357 |
+| I09N-2025 | 0.062 | 0.298 | 0.479 | 0.251 |
+| P02-2022 | 0.019 | 0.276 | 0.549 | 0.228 |
+| AMT28 | −0.131 | 0.819 | 0.657 | 0.819 |
+| I05-2023 | 0.483 | 0.498 | 0.896 | 0.408 |
+| I08S-2024 | −0.004 | 0.896 | 0.999 | 1.138 |
+| A16N-2023 | −0.156 | 0.702 | 1.023 | 0.488 |
+| A13.5-2024 | −0.246 | 0.861 | 1.041 | 0.787 |
+| P18 | −0.006 | 0.839 | 1.185 | 1.024 |
+| HLY2202-2022 | −0.173 | 0.437 | 1.203 | 0.361 |
+
+These are the R71 legend numbers, unchanged.
+
+**Figure 2.** `figures/make_ko_heatmap.py --main --columns inputs --no-temp-block` (new flag) drops the "Temperature
+clearly better" block.
+- Block counts: Granite clearly better 37 (28 shown); both high 33 (14 shown).
+- Field block: 103 qualifying KOs (16 shown). R71 counted 98 because the 10 temperature-block KOs were then excluded
+  from the field block. 103 is the number for the legend now.
+- The 16 shown are urease and urea-transport genes with PISCES nitrate (ureD +0.46, ureE +0.42, ureC +0.40, ureB
+  +0.40, ureF +0.40, ureA +0.37, urtD +0.33, urtC +0.33, ureG +0.26, menC +0.23), and phoU (+0.34), adeR (+0.26),
+  pstS (+0.25), pstA (+0.24), E3.1.3.70 (+0.23) and pstB (+0.22) with PISCES phosphate. These tie into the phosphate
+  and urease case study (R87).
+
+**Variance budget of the five community states** (scripts/variance_budget_nmf.py;
+data/results/ko_composition/nmf/{state_fractions_samples.csv, variance_budget_nmf5.csv};
+figures/output/variance_budget_pair.png/pdf).
+- **Method:** every sample's genus CLR is turned into √shares and projected onto the five states of the all-tile
+  Hellinger fit. The refit reproduces R85's all-tile fractions to < 1e-3. The fractions then go through the main-model
+  setup (tile means of samples, platform + read-pair spline removed) and Granite PCs (ridge, cv, cruise held out). The
+  budget is as for the KOs, without the two within-cruise axes. Within-tile pairs: 305.
+- **Held-out R² per state** (this sample-projected version): c1 0.408, c2 0.153, c3 0.603, c4 0.707, c5 0.806.
+  - R85's fold-wise version gave 0.396 / 0.373 / 0.637 / 0.636 / 0.881.
+  - c2 is lower here, probably because its genera (Prochlorococcus_B, Synechococcus, Pelagomonas) are noisier per
+    sample than per tile.
+
+| Part (% of total variance) | All KOs (R71) | Five states |
+|---|---:|---:|
+| Explained by Granite PCs | 15.44 | 50.56 |
+| Sequencing platform | 4.54 | 3.77 |
+| Sequencing depth | 3.87 | 4.55 |
+| Other cruise offsets | 12.52 | 18.56 |
+| Axis 1 / axis 2 within cruise | 7.19 / 3.70 | – |
+| Within-tile variability | 27.04 | 4.02 |
+| Remaining within cruise | 25.70 | 18.54 |
+
+- **Explained as a share of non-technical variance:** KOs 0.1686, states 0.5515.
+- **As a share of non-technical variance minus within-tile:** KOs 0.2392, states 0.5768.
+
+**Reading.** Granite explains half of the community-state variance, against 15% of gene variance. The within-tile
+floor almost vanishes for the states (4% vs 27%). Most unpredictable gene variance is sample-to-sample noise in
+individual genes, not in the community state. Cruise offsets are a larger share for the states (18.6%).

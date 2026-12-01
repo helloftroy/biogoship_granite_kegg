@@ -38,10 +38,11 @@ HD = REPO / "data" / "results" / "hurdle"
 BX = REPO / "data" / "results" / "benchmark_export"
 FIG = REPO / "figures" / "output"
 K = 5
+TRANSECT = "A13.5-2024"  # best-tracked long meridional section (R86 addendum); A16N-2023 was the first draft
 UREASE = "K14048"
 # states ordered warm -> cold (R85 all-tile labels c1..c5)
 STATES = [("c4", "Tropical surface", "#D55E00"), ("c1", "Prochlorococcus", "#E69F00"), ("c3", "Oligotrophic gyre", "#CC79A7"),
-          ("c2", "Transition", "#56B4E9"), ("c5", "Cold productive", "#0072B2")]  # fmt: skip
+          ("c2", "?", "#56B4E9"), ("c5", "Cold productive", "#0072B2")]  # fmt: skip
 COVLAB = {"temperature": "temperature", "abs_lat": "|latitude|", "nitrate": "nitrate", "phosphate": "phosphate",
           "euk_share": "eukaryote share"}  # fmt: skip
 
@@ -238,24 +239,25 @@ def panel_c(ax, plt):
 def panel_d(ax, plt):
     meta = pd.read_csv(OUT / "tile_meta.csv", index_col="tile_key")
     w = pd.read_csv(OUT / f"nmf_weights_hel_k{K}.csv", index_col="tile_key").join(meta[["lat"]])
-    s = w[w["cruise"] == "A16N-2023"].sort_values("lat")
+    s = w[w["cruise"] == TRANSECT].sort_values("lat")
     bins = np.floor(s["lat"] / 2) * 2 + 1
     for c, name, col in [STATES[0], STATES[-1]]:
         ax.plot(s["lat"], s[f"{c}_obs_fold"], color=col, lw=0, marker="o", ms=2, alpha=0.35)
         g = s.groupby(bins)[[f"{c}_obs_fold", f"{c}_granite"]].mean()
         ax.plot(g.index, g[f"{c}_obs_fold"], color=col, lw=1.5)
         ax.plot(g.index, g[f"{c}_granite"], color=col, lw=1.5, ls=(0, (3, 1.5)))
-        xl, yl = (10, 0.70) if c == "c4" else (47, 0.62)
-        ax.text(xl, yl, name, color=col, fontsize=7, fontweight="bold", ha="left" if c == "c4" else "right")
+        top = g[f"{c}_obs_fold"].idxmax()
+        ax.text(np.clip(top, s["lat"].min() + 12, s["lat"].max() - 10), g[f"{c}_obs_fold"].max() + 0.08, name, color=col,
+                fontsize=7, fontweight="bold", ha="center")  # fmt: skip
         r = np.corrcoef(s[f"{c}_obs_fold"], s[f"{c}_granite"])[0, 1]
-        print(f"  A16N {name}: r obs vs Granite {r:.3f}")
+        print(f"  {TRANSECT} {name}: r obs vs Granite {r:.3f}")
     ax.axhline(0, color="#bbbbbb", lw=0.5)
-    ax.set_xlabel("Latitude (°N), A16N 2023 (held out; 2° bins)")
+    ax.set_xlabel(f"Latitude (°N), {TRANSECT} (held out; 2° bins)")
     ax.set_ylabel("State fraction of the community")
     ax.legend(handles=[plt.Line2D([], [], color="#444444", lw=1.5, label="observed"),
                        plt.Line2D([], [], color="#444444", lw=1.5, ls=(0, (3, 1.5)), label="Granite-predicted")],
               frameon=False, fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, 1.02), ncol=2, handlelength=2.2)
-    ax.set_ylim(-0.08, 0.8)
+    ax.set_ylim(-0.08, 0.9)
 
 
 def figure():

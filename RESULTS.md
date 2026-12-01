@@ -8713,3 +8713,29 @@ fraction per tile:
   ~0.15–0.3).
 - **Swapping PCA-5 for NMF-5 changes panel a by at most 0.02 of the ceiling;** for urease the route falls from 0.27 to
   0.22 of the ceiling.
+
+**R86 addendum: transect choice for panel d, and the c2 name.** Per held-out cruise: per-tile r and R² of observed
+(fold-projected) vs Granite-predicted state fraction, with the SD of the observed fraction.
+
+| Cruise | Tiles | Latitude | r c4 tropical | r c5 cold | r c1 | r c3 | r c2 | R² c4 | R² c5 | SD c4 | SD c5 |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A13.5-2024 | 93 | −51.0 to 6.4 | 0.94 | 0.97 | 0.80 | 0.86 | 0.82 | 0.78 | 0.91 | 0.25 | 0.18 |
+| A16N-2023 | 174 | −7.5 to 62.2 | 0.79 | 0.84 | 0.57 | 0.70 | 0.54 | 0.52 | 0.58 | 0.20 | 0.12 |
+| AMT28 | 46 | −46.0 to 49.6 | 0.83 | 0.94 | 0.75 | 0.57 | 0.87 | 0.08 | 0.25 | 0.14 | 0.11 |
+| C13.5/A13.5 | 216 | −41.5 to 36.1 | 0.76 | 0.77 | 0.55 | 0.87 | 0.76 | 0.48 | 0.39 | 0.16 | 0.05 |
+| GOMECC4 | 53 | 18.8 to 30.1 | 0.18 | 0.33 | 0.39 | 0.63 | 0.46 | −0.92 | 0.06 | 0.14 | 0.08 |
+| HLY2202-2022 | 32 | 54.5 to 79.1 | 0.54 | 0.60 | – | 0.71 | 0.42 | −16.54 | −11.87 | 0.02 | 0.06 |
+| I05-2023 | 141 | −34.8 to −30.6 | 0.53 | 0.38 | 0.30 | 0.66 | 0.63 | −0.32 | −4.03 | 0.13 | 0.03 |
+| I07N | 146 | −30.0 to 17.8 | 0.56 | 0.26 | 0.00 | 0.76 | 0.33 | −0.61 | −0.73 | 0.10 | 0.02 |
+| I08S-2024 | 23 | −66.3 to −28.3 | 0.75 | 0.97 | 0.91 | 0.83 | 0.71 | 0.54 | 0.88 | 0.09 | 0.30 |
+| I09N | 54 | 7.7 to 17.9 | 0.32 | 0.02 | 0.07 | 0.25 | −0.15 | −0.96 | −5.35 | 0.06 | 0.01 |
+| I09N-2025 | 84 | −29.2 to 20.0 | 0.89 | −0.08 | 0.34 | 0.88 | 0.26 | 0.55 | −5.29 | 0.13 | 0.01 |
+| P02-2022 | 89 | 26.7 to 32.6 | 0.33 | 0.23 | 0.43 | 0.58 | 0.70 | −0.18 | −0.03 | 0.10 | 0.06 |
+| P18 | 64 | −69.9 to 32.6 | 0.87 | 0.98 | 0.79 | 0.88 | 0.64 | 0.52 | 0.95 | 0.16 | 0.36 |
+
+- **c1 on HLY2202:** no r, because the observed fraction is constant.
+- **Panel d now shows A13.5-2024,** the best-tracked long meridional section. P18 is close behind.
+- **The tracks are chosen for display.** The figure caption must say that the cruise was chosen because it is tracked
+  well. Zonal or short sections (I05, I09N, P02, GOMECC4) span little of the cold state, so their R² for it is
+  negative.
+- **The c2 state is shown as "?"** until it is named; the PI is being asked.

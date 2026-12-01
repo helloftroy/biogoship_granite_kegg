@@ -9147,3 +9147,71 @@ modestly detectable (0.58–0.70) and no better than temperature; amoB and amoC 
 - **Where Granite carries over** is open ocean like the training cruises. There, the community states transfer and
   the gene pattern holds. Coastal and upwelling sites are outside what was learned. The state oracle shows the
   community → gene map itself is portable; the satellite → community step is not, at the coast.
+
+## R91. External sets: new communities, and is the offset technical? (2026-11-30)
+
+Script scripts/external_novelty.py; outputs in data/results/external_transfer/: novelty_tiles.csv,
+novelty_genera.csv, offsets.csv, novelty_summary.txt. The local tars were deleted after unpacking (user).
+
+**Terms used in R90, restated:**
+- **"Five states":** the five Hellinger NMF community-state fractions (R85). They are targets in their own right,
+  predicted from Granite.
+- **"State oracle":** no satellite. Each external tile's own observed genus composition is projected onto the five
+  Bio-GO-SHIP states, and those fractions go through the Bio-GO-SHIP state → KO linear map.
+- **R² vs r:** R² counts level and scale errors; r counts ordering only. EMO BON states: r 0.39–0.55 (ordering right)
+  but R² −0.52, because of set-wide offsets (cold state +0.23) and scale mismatch.
+
+**1. Novelty.** Square-root genus shares are projected onto the five Bio-GO-SHIP states. Absolute residual
+‖x − WH‖² (Hellinger²). Bio-GO-SHIP reference: leave-one-cruise-out (NMF refit without the cruise).
+
+| Set | Residual median | × Bio-GO-SHIP | Beyond Bio-GO-SHIP 95th pct | Distance from Bio-GO-SHIP mean (median) | Reads on genera outside the 648 |
+|---|---:|---:|---:|---:|---:|
+| Bio-GO-SHIP (held-out cruise) | 0.0892 | 1.0 | 5% (95th pct 0.4313) | 0.1597 | 0.001 |
+| EMO BON | 0.6737 | 7.5 | 70% | 1.1081 | 0.119 |
+| JGI | 0.4872 | 5.5 | 68% | 0.9959 | 0.046 |
+| Tara Pacific | 0.0902 | 1.0 | 1% | 0.1180 | 0.002 |
+
+- Relative to each tile's own distance from the Bio-GO-SHIP mean, the unexplained share is similar (median 0.57
+  Bio-GO-SHIP, 0.60 EMO BON, 0.50 JGI, 0.71 Tara). The coastal sets are far from the Bio-GO-SHIP mean and the states
+  reconstruct them no better.
+- **Most enriched genera vs Bio-GO-SHIP** (share in set, fold):
+  - EMO BON: HIMB11 0.030 ×553; UBA12191 0.015 ×366; UBA4427 0.007 ×222; Glaciecola 0.006 ×210; Mariniblastus 0.007
+    ×126; UBA3478 0.005 ×99.
+  - JGI: Amylibacter 0.127 ×116; SCGC-AAA160-P02 0.084 ×330; Winogradskyella 0.013 ×125; GCA001735715 0.012 ×276;
+    Hyphomonas 0.007 ×220.
+  - Tara: no genus above ×7.
+- **Reading:** EMO BON and JGI hold coastal communities that the five Bio-GO-SHIP states, and partly the 648
+  Bio-GO-SHIP genera, do not describe: coastal Roseobacter clades (HIMB11, Amylibacter), Flavobacteria, Glaciecola.
+  Tara does not.
+
+**2. Is the per-KO set-wide offset technical?**
+- **Composition-adjusted offset** (the tile's own observed states through the map). Per-KO offset SD, direct →
+  oracle: EMO BON 0.583 → 0.613; JGI 1.094 → 1.037; Tara 0.322 → 0.331. Correlation between the direct and oracle
+  offsets: 0.683 / 0.838 / 0.967. The tile's actual community does not remove the offsets, so they are not between-
+  community differences captured by the states. They are technical, or within-genus.
+- **Correlation of offset vectors across 3,933 KOs:**
+
+  | | EMO BON | JGI | Tara |
+  |---|---:|---:|---:|
+  | EMO BON ↔ other sets | – | 0.59 | 0.28 |
+  | JGI ↔ Tara | | | 0.54 |
+  | Bio-GO-SHIP platform effect (NovaSeq 6000 − X) | 0.22 | 0.61 | 0.38 |
+  | Bio-GO-SHIP depth effect (10th → 90th pct of read pairs) | 0.52 | 0.37 | 0.44 |
+
+  The sets share part of their offset, and it resembles Bio-GO-SHIP's own technical effects.
+- **Instrument within a set:**
+  - Tara HiSeq 4000 (4 samples; 3 at island I06 next to 2 NovaSeq) − NovaSeq 6000 (77): per-KO SD 0.226; r with
+    Tara's offset 0.08. HiSeq 4000 vs NovaSeq does not reproduce the offset.
+  - JGI NovaSeq (4) − HiSeq 2500 (84): SD 0.769; r with JGI's offset −0.55, in the direction "HiSeq 2500 is the odd
+    one out". But all 4 NovaSeq samples come from one site (SAtlantic), so instrument and site cannot be separated.
+- **Depth:** external libraries carry 11–19 M KO counts per sample (median), against 3.6 M for Bio-GO-SHIP. The
+  coverage-50 filter keeps more genes at higher depth.
+- **Reading:**
+  - The offset has a component shared by all three external sets that looks technical: depth / processing /
+    platform-like.
+  - JGI adds a larger part tied to HiSeq 2500 or its site.
+  - Instrument cannot be proven from these data.
+- **Decisive test (proposed):** run a few Bio-GO-SHIP libraries through the same Morrill pipeline (20 M-pair
+  subsample, same trimming / mapping / counting) and compare with the Bio-GO-SHIP team's counts for the same
+  libraries. That measures the processing + depth offset directly, with biology held fixed. Including a few NovaSeq
+  6000 and NovaSeq X libraries also tests platform.

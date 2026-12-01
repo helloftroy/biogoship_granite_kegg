@@ -8905,3 +8905,104 @@ figures/output/variance_budget_pair.png/pdf).
 **Reading.** Granite explains half of the community-state variance, against 15% of gene variance. The within-tile
 floor almost vanishes for the states (4% vs 27%). Most unpredictable gene variance is sample-to-sample noise in
 individual genes, not in the community state. Cruise offsets are a larger share for the states (18.6%).
+
+## R89. Case-study figure: six vignettes (2026-11-30)
+
+Script scripts/case_study_figure.py; figure figures/output/case_studies.png/pdf; numbers in
+data/results/case_studies/numbers.txt. pigment_band_check.py now also writes pe_pc_tiles.csv (per tile).
+
+**a, b. Biosynthesis: what the image sees that a thermometer does not.** The earlier claim was rechecked on the
+current main model and holds.
+- Amino acids is the BRITE group with the largest median Granite − temperature R² (+0.078):
+
+  | Group | n | Granite | Temperature | Difference |
+  |---|---:|---:|---:|---:|
+  | Amino acids | 419 | 0.105 | 0.014 | +0.078 |
+  | DNA, RNA & protein synthesis | 854 | 0.153 | 0.039 | +0.067 |
+  | Transport | 224 | 0.117 | 0.005 | +0.064 |
+  | Nucleotides | 119 | 0.108 | 0.028 | +0.062 |
+  | Carbohydrate, lipid & cofactors | 659 | 0.087 | 0.000 | +0.056 |
+  | Energy & photosynthesis | 325 | 0.093 | 0.020 | +0.052 |
+  | Other / uncharacterised | 1,333 | 0.080 | 0.003 | +0.043 |
+
+- Prokaryotic biosynthesis KOs (482): median Granite 0.106 vs temperature 0.012. Other prokaryotic KOs: 0.086 vs
+  −0.008.
+- Of the 37 "Granite clearly better" KOs, 11 are amino-acid or nucleotide biosynthesis, against 538 of 3,933 overall
+  (hypergeometric p 0.0084).
+- Examples (Granite / temperature): aguB 0.511 / 0.231; pheA2 0.509 / 0.310; hisF 0.407 / 0.175; proA 0.377 / 0.109;
+  purD 0.359 / 0.025. Also lysA 0.324 / 0.124, ilvD 0.344 / 0.114, metY 0.382 / 0.124, argH 0.311 / 0.122, glsA
+  0.467 / 0.157.
+- They are carried by community composition: the NMF-5 route matches direct (aguB route 0.512 vs direct 0.511; hisF
+  0.420 / 0.407; proA 0.368 / 0.377; purD 0.324 / 0.359).
+- **Which state:** Spearman ρ with each state fraction, for the 11 KOs (median, range) against other prokaryotic KOs
+  (median):
+
+  | State | 11 KOs | Other prokaryotic |
+  |---|---|---:|
+  | Oligotrophic gyre | +0.551 (+0.443 to +0.748) | +0.208 |
+  | Prochlorococcus | +0.292 (+0.030 to +0.411) | −0.065 |
+  | Tropical surface | +0.152 (−0.531 to +0.231) | +0.084 |
+  | Cold productive | −0.276 (−0.360 to +0.053) | −0.083 |
+  | ? | −0.587 (−0.648 to −0.092) | −0.250 |
+
+- **Reading:** these genes follow the oligotrophic-gyre against "?" (Synechococcus / Pelagomonas / transition)
+  community axis. The gyre state is only weakly tied to temperature (ρ −0.17, R85), which is why temperature misses
+  them. That fits streamlining and auxotrophy differing between oligotroph and mesotroph communities. The per-genome
+  mechanism is not tested here.
+
+**c. Nutrient genes with a modelled field** (main_model/added_fields.csv). Held-out R², Granite PCs → + field (gain;
+held-out cruises improved, of 13):
+
+| Field | Gene | Granite PCs | + field | Gain | Cruises improved |
+|---|---|---:|---:|---:|---:|
+| + PISCES nitrate | ureA | 0.215 | 0.584 | +0.369 | 10 |
+| | ureB | 0.207 | 0.609 | +0.402 | 10 |
+| | ureC | 0.227 | 0.631 | +0.404 | 10 |
+| | ureD | 0.071 | 0.526 | +0.455 | 11 |
+| | ureE | 0.126 | 0.542 | +0.416 | 12 |
+| | ureF | 0.133 | 0.530 | +0.397 | 11 |
+| | ureG | 0.347 | 0.607 | +0.259 | 10 |
+| | urtD | 0.250 | 0.584 | +0.334 | 11 |
+| | urtC | 0.169 | 0.496 | +0.327 | 10 |
+| + PISCES phosphate | phoR | 0.013 | 0.305 | +0.292 | 8 |
+| | phoB | 0.149 | 0.345 | +0.196 | 8 |
+| | phoU | 0.166 | 0.510 | +0.344 | 10 |
+| | pstS | 0.393 | 0.644 | +0.251 | 11 |
+| | pstC | 0.332 | 0.607 | +0.275 | 10 |
+| | pstA | 0.363 | 0.603 | +0.240 | 11 |
+| | pstB | 0.418 | 0.635 | +0.217 | 11 |
+
+**d. Pho regulon beyond composition** (R87). Within-cruise ρ of the species-composition residual with in-situ
+phosphate:
+- pho regulon: phoR −0.252, phoB −0.325, phoU −0.342, ompR −0.251
+- pst: pstS −0.216, pstC −0.261, pstA −0.293, pstB −0.275
+- ureAB −0.246
+- phnC +0.023, phnD −0.092, phnE −0.093
+- Null (core prokaryotic KOs): median +0.024, 5th percentile −0.159.
+
+**e. Synechococcus pigments.** Phycoerythrin : phycocyanin gene ratio (R83) against log(443/560) reflectance, both
+ranked within cruise; 1,013 tiles.
+- Rank r 0.480; positive in 12 of 13 cruises. HLY2202 has only 5 tiles and gives −1.00.
+- Pearson on centred values was 0.254, pulled down by heavy-tailed band ratios (0.377 without the top 2% of |x|).
+- Rank r with other features: 490/560 0.438, chlorophyll index 0.480, Oa02 0.401, SST 0.109.
+- Per cruise (rank r): A13.5-2024 +0.61, A16N-2023 +0.53, AMT28 +0.79, C13.5/A13.5 +0.34, GOMECC4 +0.57, I05-2023
+  +0.61, I07N +0.36, I08S-2024 +0.74, I09N +0.12, I09N-2025 +0.59, P02-2022 +0.25, P18 +0.63.
+- **Caveat:** the chlorophyll index (blue : green maximum band ratio) is just as strong. So the ratio follows bluer,
+  clearer water, and this cannot separate light colour from oligotrophy. SST is much weaker.
+
+**f. Patchy nitrogen genes: the limit.** Within-cruise presence AUC (focus models, R65/R75):
+
+| Gene | Depth + platform | Temperature | Raw satellite | Granite |
+|---|---:|---:|---:|---:|
+| nifH | 0.534 | 0.625 | 0.613 | 0.629 |
+| nifD | 0.588 | 0.705 | 0.704 | 0.696 |
+| amoB | 0.548 | 0.632 | 0.669 | 0.691 |
+| amoC | 0.476 | 0.592 | 0.681 | 0.653 |
+| nasA | 0.576 | 0.659 | 0.583 | 0.584 |
+
+The median patchy prokaryotic KO reaches 0.664 with Granite + depth + platform. Nitrogen-cycle presence is only
+modestly detectable (0.58–0.70) and no better than temperature; amoB and amoC are slightly above it.
+
+**Considered and left out:**
+- Iron: PISCES Fe exists only on the 637 tiles from 2021-11, and R24/R25 found no coherent iron-stress gene set.
+- Glucosylglycerol (agl/ggt) gains with sea level / silicate (+0.2–0.37): most likely a regional proxy.

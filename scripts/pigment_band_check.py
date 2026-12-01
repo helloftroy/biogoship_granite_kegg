@@ -16,7 +16,7 @@ and the OC4-style chlorophyll index log10(max(443, 490, 510) / 560).
    held-out R2 (cruise held out) from: blue/green 490/560 alone (spline), chlorophyll index alone, SST alone, the
    5-axis route, Granite direct (32 PCs, ridge cv), route + 490/560.
 
-Outputs: data/results/pigment_band_check/{feature_gain.csv, pe_pc_ratio.csv, summary.txt}
+Outputs: data/results/pigment_band_check/{feature_gain.csv, pe_pc_ratio.csv, pe_pc_tiles.csv, summary.txt}
 Usage: OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/pigment_band_check.py
 """
 
@@ -170,6 +170,9 @@ def main():
     pd.Series(res).round(4).to_csv(OUT / "pe_pc_ratio_heldout.csv", header=["r2"])
     pc_ = pd.DataFrame({"y": y, "f": w["log_490_560"], "cr": crm}).groupby("cr").apply(lambda g: g["y"].corr(g["f"]))
     say(f"per-cruise r(PE:PC, 490/560): {', '.join(f'{c} {v:+.2f}' for c, v in pc_.items())}; positive in {(pc_ > 0).sum()} of {len(pc_)}")
+    pd.DataFrame({"tile_key": d["unit"].index[m], "cruise": crm, "lat": d["unit"]["sample_lat"].to_numpy()[m], "pe_pc": y,
+                  "granite_direct": preds["Granite direct"]}).join(w[fcols].reset_index(drop=True)).round(5).to_csv(
+        OUT / "pe_pc_tiles.csv", index=False)  # per tile, for the case-study figure (R89)
     (OUT / "summary.txt").write_text("\n".join(LOG) + "\n")
 
 

@@ -9,7 +9,8 @@ are in RESULTS.md (entry given per figure).
 | 2 | `ko_heatmap_inputs_main.png/pdf` (made with `--no-temp-block`) | R63, R71 |
 | 3 | `module_predictability.png/pdf` | R63, R71 |
 | 4 | `community_states.png/pdf` | R85, R86 |
-| 5 (closing; or supplement) | `variance_budget_pair.png/pdf` | R71, R88 |
+| 5 (proposed) | `case_studies.png/pdf` | R83, R87, R89 |
+| 6 (closing; or supplement) | `variance_budget_pair.png/pdf` | R71, R88 |
 | S1 | `community_states_presence.png/pdf` | R86 |
 | S2 | `hurdle_base.png/pdf` | R69, R70, R75 |
 | S3 | `ko_carrier.png/pdf` | R78 |
@@ -122,7 +123,29 @@ cold-productive states against latitude. Dots are tiles; lines are 2° bin means
 section was chosen as the best-tracked long meridional line: r for these two states is 0.79–0.98 on the other long
 meridional sections (A16N-2023, AMT28, P18) and lower on short or zonal ones.
 
-**Figure 5. Where the variance goes: individual genes against community states.**
+**Figure 5. Case studies: what the satellite sees in gene content, and where it stops.**
+**a**, Held-out R² from Granite PCs against in-situ temperature for 3,179 core prokaryotic KOs. Amino-acid and
+nucleotide biosynthesis KOs are purple; circled are those Granite predicts clearly better than temperature (11 of the
+37 such KOs; 14% of all KOs are biosynthesis, hypergeometric p = 0.008). Dashed line: 1:1.
+**b**, Spearman correlation of those 11 KOs (dots) with each community-state fraction of Figure 4, against all other
+prokaryotic KOs (median line, interquartile box). The biosynthesis genes follow the oligotrophic-gyre state
+(ρ 0.44–0.75), which is only weakly tied to temperature.
+**c**, Urease and urea-transport genes, and phosphate-regulon and transport genes: held-out R² from Granite PCs
+(open) and with one modelled nutrient field for the sampling day added (filled; PISCES nitrate or phosphate, cubic
+spline). Gains are 0.20–0.46, and the error drops in 8–12 of 13 held-out cruises.
+**d**, Within-cruise rank correlation between in-situ phosphate (445 tiles, 10 cruises) and the part of each KO not
+explained by species composition (observed species shares × gene content per species). Grey: all core prokaryotic
+KOs. Pho-regulon (phoR, phoB, phoU, ompR) and pst genes fall with phosphate beyond composition (0.1–1.8th percentile);
+phosphonate genes (phnC, phnD, phnE) do not.
+**e**, Phycoerythrin : phycocyanin gene ratio (Synechococcus pigment type) against blue : green reflectance
+log(443/560 nm), both ranked within cruise; 1,013 tiles. Line: decile means; band: interquartile range. The
+chlorophyll band-ratio index correlates as strongly, so this tracks bluer, more oligotrophic water rather than light
+colour alone.
+**f**, Presence of patchy nitrogen-cycle genes (nitrogen fixation nifH, nifD; ammonia oxidation amoB, amoC; nitrate
+assimilation nasA): within-cruise AUC of logistic models on depth + platform, in-situ temperature, raw satellite
+values, or Granite PCs. Presence is only modestly predictable (AUC 0.58–0.70) and no better than temperature.
+
+**Figure 6. Where the variance goes: individual genes against community states.**
 Variance across 1,215 tiles, partitioned sequentially; bars run left to right and sum to 100%.
 **a**, Centred log-ratio abundances of 3,933 KOs, summed over KOs.
 **b**, The five community-state fractions of Figure 4, summed over states. Each sample is projected onto the five

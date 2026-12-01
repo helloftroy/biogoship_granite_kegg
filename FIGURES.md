@@ -342,3 +342,11 @@ band averages orange `#eb6834`, position + season aqua `#1baf7a`, chance grey
 
 ### Paper order
 See PAPER_FIGURES.md (order and legends). Figure 2 is `make_ko_heatmap.py --main --columns inputs --no-temp-block`.
+
+### case_studies.png / .pdf (R89; proposed paper Figure 5)
+- **Shows:** a, Granite vs temperature R² for prokaryotic KOs (biosynthesis highlighted); b, their ρ with the five
+  community states; c, urease and pho/pst genes with PISCES nitrate / phosphate added; d, pho-regulon residual after
+  species composition vs in-situ phosphate against all prokaryotic KOs; e, PE:PC pigment-gene ratio vs blue:green
+  reflectance (ranks within cruise); f, presence AUC of nif/amo/nasA by input.
+- **Regenerate:** needs R85, R87 (`pho_case.py`), R83 (`pigment_band_check.py`, writes pe_pc_tiles.csv), main-model
+  added_fields and hurdle focus models; then `OMP_NUM_THREADS=4 python scripts/case_study_figure.py` (~2 min).

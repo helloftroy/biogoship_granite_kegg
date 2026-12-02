@@ -10369,5 +10369,5 @@ in few_shot_extended.py, computed separately with the same code). Medians over 5
 **Reading.** For the states, Tara does not plateau by 60: it climbs from 0.26 (Bio-GO-SHIP alone) to 0.51–0.56 and
 reaches Bio-GO-SHIP's own within-cruise level (0.52) at about 60. Monterey passes zero at about 25 with the residual
 model only and reaches its leave-one-out ceiling (0.27–0.29) by 33. EMO BON's refitted model reaches 0.19 at 20, above
-the local mean (0.11); the residual model fails there (-0.64), as do both leave-one-out fits (-1.3, with one held-out
-date at a time against that date's own mean).
+the local mean (0.11); the residual model fails there (-0.64), as do both leave-one-out fits (-1.3, pooled over all held-out
+dates against the overall mean).

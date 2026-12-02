@@ -33,6 +33,8 @@ The user's two cautions (keep both in every analysis):
 | Step | State |
 |---|---|
 | 3. Error vs distance (existing embeddings) | **done**: RESULTS.md R106 and its addendum |
+| 3b. Offset check: is the extra external error the dataset offset? | **done**: R107 (`scripts/coverage_offset.py`, figure `coverage_error_offset.png`). Mostly a set-level constant, made of states missing from training (c8, c6), not shown to be technical; EMO BON's rest is per station |
+| 3c. Classifier instead of a line (user's idea for the next session) | **not started** |
 | 1. Reference draw: site list | **done**: 6,000 points, `scripts/build_ocean_reference.py`, committed in `data/external/ocean_reference/` |
 | 1. Reference draw: tiles and embeddings on Morrill | **tiles job running** (submitted 2026-12-02; CLUSTER.md row X8). Embed job follows it |
 | 2. Partition, area vs sample share, cloud accounting | **script ready, tested on a mock**: `scripts/coverage_reference.py` (next steps 1-7 below). Run it once X8's files are back; maps and figure still to write |

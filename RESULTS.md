@@ -10507,3 +10507,85 @@ standardised 512-d embedding; colour by dataset; black line = Bio-GO-SHIP median
   the ones to use. Within cruises (median over 13), states: bio 0.178 (positive in 13 of 13), raw512 0.258 (8 of 13),
   raw32 0.241 (8 of 13); KO: bio 0.345 (11 of 13), raw512 0.081 (9 of 13). So within a cruise bio distance is the more
   consistent predictor and much better for KOs; for states raw distance has the higher median but fails in 5 cruises.
+
+## R107. Is the extra external error at equal distance the dataset's mean offset? (2026-12-02; next-paper groundwork)
+
+Question (the user's): in R106, at a given bio or raw distance, Monterey Bay and EMO BON tiles have more error than
+Bio-GO-SHIP tiles. Is that the dataset's technical offset? Test: remove each dataset's mean offset (the Figure 4c
+calibration) and replot. Script `scripts/coverage_offset.py` (results `data/results/coverage/{tile_distance_error_offset.csv,
+summary_offset.txt}`); figure `scripts/coverage_offset_figure.py` → `figures/output/coverage_error_offset.png/pdf`
+(a, b as R106; c, d after offset removal).
+
+What is computed. Same models, tiles and distances as R106. Offset = mean residual (observed − predicted) of the
+dataset's other rows, leave one date out so no tile calibrates itself. Groups as in Fig 4c: Tara, Monterey Bay and JGI
+other sites one group each, EMO BON per size fraction. Bio-GO-SHIP gets the same treatment: the held-out cruise's own
+mean residual from its other tiles (leave one tile out), so both sides are calibrated alike. Distances do not change.
+One EMO BON row (fraction "unknown", no other date) has no offset and is dropped (EMO BON 62 rows).
+
+**Median error per set, before → after offset removal** (in-sample offset, own row included, in brackets):
+
+| Set | n | State RMSE | KO MSE |
+|---|---|---|---|
+| Bio-GO-SHIP (cruise offset) | 1,215 | 0.0725 → 0.0611 (0.0604) | 0.456 → 0.383 (0.374) |
+| Tara Pacific | 79 | 0.0705 → 0.0659 (0.0651) | 0.309 → 0.173 (0.169) |
+| JGI other sites | 9 | 0.208 → 0.0845 (0.0751) | 1.973 → 0.699 (0.553) |
+| EMO BON | 62 | 0.197 → 0.130 (0.126) | 1.618 → 1.047 (0.980) |
+| Monterey Bay | 38 | 0.284 → 0.0653 (0.0636) | 1.636 → 0.366 (0.347) |
+
+**Same-distance windows, median state RMSE before → after (n):** bio 0.07–0.15: Bio-GO-SHIP 0.105 → 0.080 (363),
+Tara 0.090 → 0.086 (8), JGI other 0.208 → 0.106 (5), EMO BON 0.197 → 0.128 (41), Monterey 0.277 → 0.065 (37).
+Raw512 9–16: Bio-GO-SHIP 0.099 → 0.076 (487), Tara 0.076 → 0.064 (18), JGI other 0.211 → 0.095 (8), EMO BON 0.201 →
+0.130 (40), Monterey 0.302 → 0.065 (35). KO (bio window): Bio-GO-SHIP 0.584 → 0.487, Tara 0.413 → 0.431, JGI other
+2.269 → 0.699, EMO BON 1.565 → 0.999, Monterey 1.456 → 0.361.
+
+**Error relative to Bio-GO-SHIP at the same distance** (tile error / Bio-GO-SHIP median error in that distance decile,
+same calibration on both sides; median per set; tiles past the last decile use it):
+
+| Distance, error | Tara | JGI other | EMO BON | Monterey |
+|---|---|---|---|---|
+| bio, states: raw → offset removed | 0.92 → 1.22 | 1.97 → 1.10 | 1.86 → 1.64 | 2.68 → 0.78 |
+| bio, KO | 0.87 → 0.56 | 2.72 → 1.31 | 2.31 → 1.85 | 2.54 → 0.64 |
+| raw512, states | 0.93 → 1.24 | 1.87 → 1.31 | 2.09 → 1.68 | 2.74 → 0.87 |
+| raw512, KO | 0.87 → 0.54 | 3.36 → 1.60 | 3.03 → 2.39 | 3.05 → 0.85 |
+
+**Distance vs error after offset removal** (Spearman ρ; before in brackets): bio, states: pooled 0.475 (0.609);
+Bio-GO-SHIP within-cruise median 0.279 (0.178); within set EMO BON 0.19 (0.14), JGI other 0.08 (0.18), Monterey 0.03
+(−0.23), Tara 0.10 (0.07). Bio, KO: pooled 0.428 (0.491); within cruise 0.321 (0.345); EMO BON 0.34 (0.18), JGI other
+0.53 (0.10), Monterey 0.20 (−0.13), Tara 0.50 (0.36). Raw512, states: pooled 0.424 (0.503); within cruise 0.197 (0.258);
+EMO BON 0.14 (−0.04), JGI other 0.30 (0.70), Monterey 0.12 (0.52), Tara 0.08 (0.05). Raw512, KO: pooled 0.313 (0.350);
+within cruise 0.161 (0.081); EMO BON 0.28 (0.14), JGI other 0.42 (0.60), Monterey 0.29 (0.62), Tara 0.61 (0.42).
+
+**What the offset is made of** (mean observed − predicted state fraction per set; Bio-GO-SHIP: mean absolute cruise
+offset; c6, c7, c8 are the coastal states the external sets add to the joint fit):
+
+| | c1 | c2 | c3 | c4 | c5 | c6 | c7 | c8 | Σ\|.\| |
+|---|---|---|---|---|---|---|---|---|---|
+| Bio-GO-SHIP \|cruise\| | 0.034 | 0.023 | 0.071 | 0.037 | 0.042 | 0.023 | 0.044 | 0.014 | 0.289 |
+| Tara Pacific | −0.033 | 0.017 | 0.046 | 0.017 | −0.039 | −0.013 | 0.006 | −0.001 | 0.173 |
+| JGI other sites | −0.042 | −0.036 | 0.014 | −0.080 | −0.008 | 0.043 | −0.153 | 0.402 | 0.779 |
+| EMO BON | −0.020 | −0.034 | 0.001 | −0.147 | −0.045 | 0.265 | −0.130 | 0.227 | 0.869 |
+| Monterey Bay | −0.016 | −0.104 | −0.125 | −0.087 | −0.048 | −0.071 | −0.138 | 0.729 | 1.317 |
+
+**EMO BON, offset per station × fraction** (as Fig 4c's per-station designs) instead of per fraction: 60 of 63 rows
+have one; median state RMSE 0.0896 (same rows: no offset 0.1965, per-fraction offset 0.1301).
+
+Conclusions.
+- The extra error at equal distance is mostly a set-level constant. After the mean offset is removed, Monterey Bay
+  falls to or below the Bio-GO-SHIP curve (0.78× at equal bio distance) and JGI other sites to 1.1×. Tara, already on
+  the curve, stays near it (1.22×, n small in the window).
+- **The offset is not shown to be technical.** For Monterey Bay it is almost all the upwelling Roseobacter state c8
+  (+0.73 of Σ 1.32), which is barely in Bio-GO-SHIP; for EMO BON, mostly c6 (+0.27) and c8 (+0.23). A mean offset
+  absorbs community missing from training just as it absorbs a technical bias, and for one station (Monterey) the
+  two are the same constant. Together with R103 (matching depth and read length moves the offsets by −10% to +4%),
+  the evidence points to missing community, not sequencing, as the main part. That matches the user's point that
+  8 states from 4 datasets cannot cover the ocean: distance in a bio space built from these states cannot see states
+  that are not in it.
+- EMO BON keeps 1.6× after a dataset offset but drops to 0.090 with a per-station offset: its extra error is
+  station-specific (each station has its own community), not one shift for the dataset. A uniform technical bias
+  would be removed by the dataset offset.
+- Distance still ranks error inside Bio-GO-SHIP after calibration (bio, states: within-cruise ρ 0.279, up from 0.178),
+  so the coverage signal survives. Within external sets, offset removal makes most ρ positive but small for states
+  (0.03–0.19); larger for KOs (0.20–0.53).
+- For sampling design: distance predicts error only within the community types already sampled. A new region with a
+  state not in training shows up as an offset that no embedding distance predicts, so the coverage map needs a
+  separate check for "unknown community" (next: a classifier of in-distribution vs not, instead of a line).

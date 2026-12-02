@@ -10335,3 +10335,13 @@ Other methods and n = 20 / max are in extended.txt (e.g. Tara n = 30 BGS + local
 - **EMO BON plateaus at about 0.11–0.15 from 20 dates**, barely above the station-free local mean (0.095).
 - n near the set size has only 5 test units, so its R² against the test mean is noisy (Tara n = 74 drops to 0.07); the
   figure stops at n = 60 / 30 / 20.
+
+**How the scores are weighted (added 2026-12-02).** Panel c is KO R², not state R²: 1 − Σ(obs − pred)² / Σ(obs −
+test mean)² summed over all 3,933 KO CLR columns, so each KO counts in proportion to its variance across the test
+samples. The EMO BON curve is below zero only at n ≤ 5 (n = 0: -0.306; n = 1: -0.588; n = 5: -0.039; n = 10: 0.066;
+n = 20: 0.108). Panel d scores each state separately against its own test mean; no state is weighted by its share and
+the panel shows no average. The same pooled (variance-weighted) R² over the 8 states, at the panel-d settings: Tara
+0.407, EMO BON 0.187, Monterey 0.188. The large, variable states dominate it (EMO BON: European coastal 0.335 mean
+fraction, R² 0.36; upwelling Roseobacter 0.264, R² 0.13), so it is positive even where small states score below zero.
+The Bio-GO-SHIP column is leave-cruise-out with no external samples in training; its states are the joint k = 8
+states (fitted on all four datasets), not the Bio-GO-SHIP-only states.

@@ -10251,3 +10251,18 @@ processing with depth; the direct test isolates depth.
   whatever in library preparation sets the yield gap. The practical route stays local calibration samples (R94).
 - **For Figure 4:** panel d uses the original (unharmonized) R94 curves, because harmonization does not reduce the
   offsets the local samples have to calibrate.
+
+## R104. Figure 4 completed: panels c (harmonization offsets) and d (local-sample curves) (2026-12-02)
+
+Script: `scripts/joint_states_figure.py` → `figures/output/fig4_external_datasets.png/pdf` (7.2 × 5.6 in; a and b as
+before on the upper half). Legend in PAPER_FIGURES.md.
+- **c** (from `data/results/harmonize/state_offsets.csv`, R103): per dataset (Tara Pacific, EMO BON 0.2–3 µm,
+  Monterey Bay) and the 8 joint states, the offset as sequenced (filled, state colour), cut to 9.6 M pairs (open
+  circle; variant p) and cut to ~3.6 M pairs (cross; variant d). Variant dl is not shown (identical to p). X ranges per
+  dataset: Tara −0.07 to 0.07, EMO BON −0.16 to 0.20, Monterey −0.16 to 0.76.
+- **d** (from `data/results/few_shot/summary.csv`, R94): KO r2_raw against n local dates (0, 1, 2, 3, 5, 10, 20, 30),
+  random designs: Tara random, EMO BON random dates, Monterey random. Lines: pooled ×10 + offset (black), BGS + local
+  ridge (blue), local mean (grey dashed); n = 0 Bio-GO-SHIP only (open circle: Tara −0.271, EMO BON −0.306; Monterey
+  −3.562 drawn as an arrow off scale). Values plotted are those of the R94 KO r2_raw table, e.g. n = 30 Tara 0.126 /
+  0.025 / −0.052; Monterey 0.143 (BGS + local ridge) / −0.011 / −0.122; EMO BON n = 20 0.131 / −0.327 / 0.085.
+- Unharmonized R94 curves are used because harmonization does not reduce the offsets (R103).

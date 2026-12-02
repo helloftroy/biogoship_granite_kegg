@@ -10266,3 +10266,72 @@ before on the upper half). Legend in PAPER_FIGURES.md.
   −3.562 drawn as an arrow off scale). Values plotted are those of the R94 KO r2_raw table, e.g. n = 30 Tara 0.126 /
   0.025 / −0.052; Monterey 0.143 (BGS + local ridge) / −0.011 / −0.122; EMO BON n = 20 0.131 / −0.327 / 0.085.
 - Unharmonized R94 curves are used because harmonization does not reduce the offsets (R103).
+
+## R105. Few-shot curves extended past n = 30; per-state skill per dataset; Figure 4 rebuilt, harmonization → S7 (2026-12-02)
+
+Script: `scripts/few_shot_extended.py` (imports few_shot_external.py; 50 random repeats, seed 1, so n ≤ 30 values
+differ slightly from R94). Outputs: `data/results/few_shot/{extended_summary.csv, state_scores.csv, extended.txt}`.
+Figure: `scripts/joint_states_figure.py` → `fig4_external_datasets` (c = KO curves, d = per-state heatmap) and
+`figS7_harmonization` (a = R103 offsets, former Figure 4c; b = KO counts per pair vs read pairs).
+
+**User decision.** The harmonization panel moves to the supplement (S7), since harmonizing did not work; the
+local-sample curves become Figure 4c; a new 4d shows per-state skill per dataset after local samples.
+
+**Bio-GO-SHIP reference (leave-one-cruise-out, KO, pooled over KOs):** R² 0.200 against the overall mean; 0.139
+within cruises (each cruise's mean removed from observed and predicted).
+
+**KO r2_raw against n local dates** (median of 50; LOO = leave-one-out on the whole set, at n = set size − 1):
+
+| Set | n | Pooled ×10 + offset | BGS + local ridge | Local ridge | Offset | Local mean (null) | BGS only |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Tara | 10 | 0.040 | -0.049 | -0.072 | -0.028 | -0.091 | -0.264 |
+| Tara | 20 | 0.093 | -0.013 | 0.011 | -0.008 | -0.060 | -0.264 |
+| Tara | 30 | 0.137 | -0.001 | 0.017 | 0.013 | -0.047 | -0.239 |
+| Tara | 40 | 0.151 | 0.011 | 0.035 | 0.012 | -0.048 | -0.278 |
+| Tara | 50 | 0.177 | 0.112 | 0.115 | 0.012 | -0.049 | -0.360 |
+| Tara | 60 | 0.174 | 0.127 | 0.147 | -0.004 | -0.056 | -0.381 |
+| Tara | 74 (5 test) | 0.072 | 0.027 | 0.065 | -0.108 | -0.252 | -0.523 |
+| Tara | LOO (78) | – | 0.217 | 0.212 | – | – | – |
+| Monterey | 10 | -0.090 | -0.240 | -0.215 | -0.160 | -0.099 | -3.598 |
+| Monterey | 20 | -0.051 | 0.006 | 0.024 | -0.157 | -0.092 | -3.690 |
+| Monterey | 25 | -0.065 | 0.092 | 0.098 | -0.193 | -0.116 | -4.040 |
+| Monterey | 30 | -0.073 | 0.133 | 0.140 | -0.209 | -0.144 | -4.316 |
+| Monterey | 33 (5 test) | -0.126 | 0.166 | 0.168 | -0.244 | -0.183 | -4.702 |
+| Monterey | LOO (37) | – | 0.277 | 0.278 | – | – | – |
+| EMO BON | 10 | 0.066 | -0.422 | -0.357 | 0.010 | 0.080 | -0.319 |
+| EMO BON | 20 | 0.108 | -0.433 | -0.402 | 0.022 | 0.095 | -0.343 |
+| EMO BON | 25 | 0.145 | -0.499 | -0.394 | -0.022 | 0.095 | -0.419 |
+| EMO BON | 27 | 0.109 | -0.686 | -0.614 | -0.039 | 0.060 | -0.442 |
+| EMO BON | LOO (31 dates) | – | -0.574 | -0.520 | – | – | – |
+
+**States r2_raw (8 joint states, pooled):** Tara pooled ×10 + offset 0.342 (10), 0.407 (30), 0.480 (50), 0.514 (60);
+BGS + local ridge 0.563 at 60, LOO 0.528. Monterey BGS + local ridge 0.188 (30), 0.247 (33), LOO 0.270. EMO BON
+pooled ×10 + offset 0.187 (20), 0.191 (27).
+
+**Per-state R² (Figure 4d; external = median of 50 at the n and method shown; Bio-GO-SHIP = leave-cruise-out against
+the overall mean; absent = mean fraction < 0.02):**
+
+| State | Bio-GO-SHIP | Tara n = 30 (pooled ×10 + offset) | EMO BON n = 20 (pooled ×10 + offset) | Monterey n = 30 (BGS + local ridge) |
+|---|---:|---:|---:|---:|
+| Tropical surface | 0.807 | 0.43 | -0.29 | absent (0.015) |
+| Prochlorococcus | 0.373 | 0.45 | absent (0.010) | absent (0.001) |
+| Oligotrophic gyre | 0.693 | 0.60 | 0.49 | -0.82 |
+| ? | -0.073 | 0.14 | -0.94 | absent (0.013) |
+| Cold productive | 0.870 | -0.16 | 0.40 | -0.03 |
+| Coastal Syn / Ostreo | 0.316 | 0.55 | -0.23 | 0.27 |
+| European coastal | 0.000 | 0.04 | 0.36 | absent (0.001) |
+| Upwelling Roseobacter | 0.133 | absent (0.007) | 0.13 | 0.20 |
+
+Bio-GO-SHIP within-cruise per-state R²: 0.695, 0.358, 0.662, -0.603, 0.797, 0.380, 0.042, -0.054 (same order).
+Other methods and n = 20 / max are in extended.txt (e.g. Tara n = 30 BGS + local ridge: 0.53, 0.47, 0.67, 0.06,
+-0.13, 0.52, 0.02, 0.03; Monterey n = 30 pooled ×10 + offset: upwelling -0.16, coastal Syn/Ostreo 0.04).
+
+**Reading.**
+- **Tara plateaus at about 0.17–0.18 KO R² from 50 samples**, crossing Bio-GO-SHIP's own within-cruise skill
+  (0.139) at about 30. The leave-one-out ceiling with all 78 others is 0.21–0.22, so 50 samples get most of the way.
+  The local mean never passes zero.
+- **Monterey is still rising at 30–33 samples (0.13–0.17)**; the leave-one-out ceiling is 0.28. Only the local
+  residual model works there; the refitted pooled model stays below zero.
+- **EMO BON plateaus at about 0.11–0.15 from 20 dates**, barely above the station-free local mean (0.095).
+- n near the set size has only 5 test units, so its R² against the test mean is noisy (Tara n = 74 drops to 0.07); the
+  figure stops at n = 60 / 30 / 20.

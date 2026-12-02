@@ -10371,3 +10371,23 @@ reaches Bio-GO-SHIP's own within-cruise level (0.52) at about 60. Monterey passe
 model only and reaches its leave-one-out ceiling (0.27–0.29) by 33. EMO BON's refitted model reaches 0.19 at 20, above
 the local mean (0.11); the residual model fails there (-0.64), as do both leave-one-out fits (-1.3, pooled over all held-out
 dates against the overall mean).
+
+**Figure 2c (Bio-GO-SHIP-only k = 5) vs Figure 4d Bio-GO-SHIP column (joint k = 8), per state (2026-12-02).**
+Figure 2c R² is from data/results/ko_composition/nmf/nmf_states_hel_k5.csv (NMF refitted on training cruises,
+held-out tiles projected); 4d is leave-cruise-out ridge on the joint k = 8 fractions (fitted on all data).
+Correlation across the 1,215 tiles between each k = 5 fraction and its matched k = 8 fraction:
+
+| State | Fig 2c R² (k = 5) | Fig 4d R² (k = 8) | r of tile fractions, k = 5 vs k = 8 |
+|---|---:|---:|---:|
+| Tropical surface (k5 c4 / k8 c4) | 0.636 | 0.807 | 0.88 |
+| Prochlorococcus (c1 / c5) | 0.396 | 0.373 | 0.82 |
+| Oligotrophic gyre (c3 / c1) | 0.637 | 0.693 | 0.96 |
+| ? (c2 / c3) | 0.373 | -0.073 | 0.75 |
+| Cold productive (c5 / c2) | 0.881 | 0.870 | 0.97 |
+
+The k = 5 "?" state (top genera Pelagibacter, Parasynechococcus, MED-G52, Prochlorococcus_B, Synechococcus_C) is split in
+the joint fit: its tile fractions correlate 0.75 with k = 8 "?" (Prochlorococcus_B) and 0.55 with the new coastal
+Synechococcus / Ostreococcus state, and 0.85 with their sum. Mean fraction 0.171 at k = 5 → 0.091 + 0.091 at k = 8.
+The genus-profile cosine (0.91) compares the states' genus make-up, not how their fractions vary across tiles. Of the
+two halves, the Synechococcus / Ostreococcus half is predictable (0.32) and the Prochlorococcus_B half is not (-0.07).
+The other four states match closely (r 0.82–0.97) and score the same or better.

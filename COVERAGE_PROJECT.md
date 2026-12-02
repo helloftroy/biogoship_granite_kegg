@@ -34,7 +34,8 @@ The user's two cautions (keep both in every analysis):
 |---|---|
 | 3. Error vs distance (existing embeddings) | **done**: RESULTS.md R106 and its addendum |
 | 3b. Offset check: is the extra external error the dataset offset? | **done**: R107 (`scripts/coverage_offset.py`, figure `coverage_error_offset.png`). Mostly a set-level constant, made of states missing from training (c8, c6), not shown to be technical; EMO BON's rest is per station |
-| 3c. Classifier instead of a line (user's idea for the next session) | **not started** |
+| 3c. Error classifier (logistic, leave one dataset out) | **done**: R108 (`scripts/coverage_error_classifier.py`). Flags unfamiliar sets (pooled external AUC 0.89-0.91) but no better than d_bio alone; weak within a dataset (AUC 0.5-0.67) |
+| 3d. Domain classifier, Bio-GO-SHIP vs reference tiles | **script ready, tested on the mock**: `scripts/coverage_domain.py` (logistic, quadratic logistic, boosting; raw32 and bio space; out-of-fold by cruise / anchor; checks against external errors and d_bio). Needs X8 |
 | 1. Reference draw: site list | **done**: 6,000 points, `scripts/build_ocean_reference.py`, committed in `data/external/ocean_reference/` |
 | 1. Reference draw: tiles and embeddings on Morrill | **tiles job running** (submitted 2026-12-02; CLUSTER.md row X8). Embed job follows it |
 | 2. Partition, area vs sample share, cloud accounting | **script ready, tested on a mock**: `scripts/coverage_reference.py` (next steps 1-7 below). Run it once X8's files are back; maps and figure still to write |

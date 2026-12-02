@@ -10589,3 +10589,89 @@ Conclusions.
 - For sampling design: distance predicts error only within the community types already sampled. A new region with a
   state not in training shows up as an offset that no embedding distance predicts, so the coverage map needs a
   separate check for "unknown community" (next: a classifier of in-distribution vs not, instead of a line).
+
+## R108. Error classifier: can distance and novelty flag high-error tiles in a dataset never seen? (2026-12-02; next-paper groundwork)
+
+The user's idea (first of two classifiers; the second, a domain classifier Bio-GO-SHIP vs ocean reference, is written as
+`scripts/coverage_domain.py` and waits for X8). Script `scripts/coverage_error_classifier.py`; results
+`data/results/coverage/{error_classifier_auc.csv, error_classifier_predictions.csv, summary_error_classifier.txt}`.
+
+What is computed. Rows: the 1,404 tiles / rows of R106–R107 (1,403 in the offset-removed versions).
+- Features (log, standardised inside each training fold): d_bio and d_raw512 (R106), and **novelty** = reconstruction
+  error of the tile's standardised 512-d embedding from the training tiles' first 32 PCs (scaler and PCA fitted on the
+  training tiles only: the other 12 cruises for a Bio-GO-SHIP tile, all Bio-GO-SHIP for an external tile), mean squared
+  over the 512 dimensions.
+- Label: high error = above the Bio-GO-SHIP leave-cruise-out 75th percentile of the same error version: states RMSE
+  0.1066 (offset removed 0.0833); KO MSE 0.7044 (offset removed 0.5958).
+- Logistic regression (C = 1), **leave one unit out**: unit = one Bio-GO-SHIP cruise or one whole external set, so the
+  model never sees the dataset it scores and cannot learn "this is EMO BON".
+- AUC within each held-out unit (needs ≥ 3 rows of each class), median over Bio-GO-SHIP cruises; pooled AUC over all
+  held-out predictions and over external rows only. "No fit" = AUC of the raw feature, no model.
+
+Novelty, median per set: Bio-GO-SHIP 0.024, Tara 0.018, JGI other 0.060, EMO BON 0.094, Monterey 0.053.
+
+Observed high-error share per set (Bio-GO-SHIP / Tara / JGI other / EMO BON / Monterey): states 0.25 / 0.11 / 0.89 /
+0.92 / 1.00; states offset removed 0.25 / 0.28 / 0.56 / 0.94 / 0.24; KO 0.25 / 0.05 / 0.89 / 0.83 / 0.84; KO offset
+removed 0.25 / 0.05 / 0.78 / 0.77 / 0.18.
+
+**AUC, state error** (BGS = median within-cruise AUC, 10–11 cruises scored; JGI other n = 9 and Monterey before offset
+removal have too few of one class):
+
+| Features | BGS within cruise | Tara | EMO BON | Monterey | Pooled all | Pooled external | No fit, pooled |
+|---|---|---|---|---|---|---|---|
+| *raw error* | | | | | | | |
+| d_bio | 0.630 | 0.563 | 0.809 | – | 0.786 | 0.905 | 0.815 |
+| d_raw512 | 0.518 | 0.538 | 0.340 | – | 0.721 | 0.809 | 0.763 |
+| novelty | 0.603 | 0.594 | 0.278 | – | 0.747 | 0.828 | 0.781 |
+| d_bio + d_raw512 | 0.607 | 0.559 | 0.767 | – | 0.782 | 0.898 | |
+| all three | 0.630 | 0.586 | 0.667 | – | 0.788 | 0.893 | |
+| *offset removed* | | | | | | | |
+| d_bio | 0.652 | 0.604 | 0.504 | 0.525 | 0.722 | 0.682 | 0.741 |
+| d_raw512 | 0.579 | 0.550 | 0.565 | 0.598 | 0.691 | 0.730 | 0.713 |
+| novelty | 0.649 | 0.592 | 0.599 | 0.594 | 0.689 | 0.712 | 0.711 |
+| d_bio + d_raw512 | 0.638 | 0.584 | 0.500 | 0.544 | 0.724 | 0.691 | |
+| all three | 0.673 | 0.595 | 0.530 | 0.579 | 0.725 | 0.685 | |
+
+JGI other sites (offset removed, n = 9): d_bio 0.45, d_raw512 0.60, novelty 0.70, all three 0.40.
+Mean logistic coefficients (standardised log features), all three: raw states [d_bio 1.18, d_raw512 −0.26, novelty
+0.58]; offset removed [0.75, −0.07, 0.37].
+
+**AUC, KO error:**
+
+| Features | BGS within cruise | Tara | EMO BON | Monterey | Pooled all | Pooled external | No fit, pooled |
+|---|---|---|---|---|---|---|---|
+| *raw error* | | | | | | | |
+| d_bio | 0.613 | 0.760 | 0.606 | 0.404 | 0.713 | 0.864 | 0.730 |
+| d_raw512 | 0.521 | 0.847 | 0.499 | 0.747 | 0.606 | 0.798 | 0.649 |
+| novelty | 0.544 | 0.753 | 0.485 | 0.685 | 0.649 | 0.823 | 0.679 |
+| d_bio + d_raw512 | 0.605 | 0.720 | 0.597 | 0.326 | 0.706 | 0.855 | |
+| all three | 0.599 | 0.640 | 0.571 | 0.404 | 0.716 | 0.850 | |
+| *offset removed* | | | | | | | |
+| d_bio | 0.640 | 0.760 | 0.781 | 0.440 | 0.669 | 0.812 | 0.692 |
+| d_raw512 | 0.571 | 0.847 | 0.596 | 0.684 | 0.560 | 0.758 | 0.616 |
+| novelty | 0.576 | 0.753 | 0.548 | 0.694 | 0.572 | 0.731 | 0.621 |
+| d_bio + d_raw512 | 0.637 | 0.710 | 0.769 | 0.399 | 0.660 | 0.790 | |
+| all three | 0.646 | 0.660 | 0.772 | 0.454 | 0.659 | 0.779 | |
+
+Mean predicted P(high), "all three", vs observed share (BGS / Tara / JGI other / EMO BON / Monterey): states raw
+0.26 / 0.19 / 0.68 / 0.67 / 0.59 (observed 0.25 / 0.11 / 0.89 / 0.92 / 1.00); states offset removed 0.26 / 0.19 /
+0.56 / 0.54 / 0.54 (observed 0.25 / 0.28 / 0.56 / 0.94 / 0.24); KO raw 0.26 / 0.24 / 0.58 / 0.52 / 0.51; KO offset
+removed 0.25 / 0.22 / 0.48 / 0.41 / 0.47.
+
+Conclusions.
+- **Set level: yes.** With whole datasets held out, the classifier ranks external rows well before offset removal
+  (pooled external AUC 0.89–0.91 for states) and puts more risk on the unfamiliar sets (mean P(high) 0.54–0.68 vs 0.19
+  for Tara and 0.26 for Bio-GO-SHIP). It flags the right datasets but under-calls how bad they are (observed 0.89–1.00).
+- **Tile level, within one dataset: weak.** Within-cruise AUC 0.60–0.67; within external sets mostly 0.5–0.6 after
+  offset removal (EMO BON KO 0.78 with d_bio is the exception). Distance and novelty say which water is unfamiliar,
+  not which tile in a familiar set will be wrong.
+- **A classifier is not better than d_bio alone.** d_bio, unfitted, gives the best or near-best pooled AUC in every
+  version (states 0.815 raw, 0.741 offset removed). Combining features does not help (all three ≈ d_bio), and raw
+  distance gets a negative weight once d_bio is in. Novelty is the second-best single feature and the only one that
+  does not depend on the 8 states (relevant where new states exist), but within EMO BON it runs the wrong way for raw
+  state error (AUC 0.28).
+- **The classifier cannot tell Monterey from EMO BON.** After offset removal it gives both P(high) ≈ 0.54, but
+  Monterey's observed share is 0.24 and EMO BON's 0.94 (R107: Monterey's extra error is one constant, EMO BON's is per
+  station). Unfamiliarity in the embedding does not say whether one local calibration would fix the error.
+- For the coverage map: use d_bio (and novelty as a check for states not in the 8) as the score; a fitted error
+  classifier adds calibration (a probability) but not ranking. The domain classifier is the next test once X8 is back.

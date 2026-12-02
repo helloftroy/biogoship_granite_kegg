@@ -10489,3 +10489,21 @@ external pooled:
   in bio space, 20–50 clusters); per cluster, share of ocean area (cloud-corrected by each point's clear-overpass
   rate) vs share of Bio-GO-SHIP tiles; map undersampled clusters by place and month; and the per-point clear rate
   as a separate map of what the 80%-clear rule cannot see.
+
+**R106 addendum (2026-12-02): figure, same-distance comparison, correction on cruise ranking.**
+Figure `figures/output/coverage_error.png/pdf` (`scripts/coverage_error_figure.py`, not a paper figure): per-tile
+RMSE of the 8 state fractions, sqrt(Σ(obs − pred)² / 8), against (a) bio distance and (b) raw distance on the full
+standardised 512-d embedding; colour by dataset; black line = Bio-GO-SHIP median in 10 distance bins.
+- Spearman ρ, all 1,404 tiles pooled, RMSE vs distance: bio 0.609, raw512 0.503.
+- Bio-GO-SHIP median RMSE by distance quintile: bio 0.050, 0.055, 0.069, 0.097, 0.109; raw512 0.054, 0.059, 0.062,
+  0.098, 0.105.
+- **Dataset vs distance.** At the same distance the external sets sit above Bio-GO-SHIP. Bio distance 0.07–0.15,
+  median RMSE (n): Bio-GO-SHIP 0.105 (363), Tara 0.090 (8), EMO BON 0.197 (41), JGI other 0.208 (5), Monterey 0.277 (37).
+  Raw512 distance 9–14: Bio-GO-SHIP 0.104 (427), Tara 0.076 (18), EMO BON 0.190 (27), JGI other 0.208 (7), Monterey
+  0.290 (33). So distance explains part of the external error (they sit at the far end of the Bio-GO-SHIP trend), and
+  the rest (about 2–3× at equal distance) is the set-level offset of R95 / R103.
+- **Correction on cruise ranking.** The ρ over 13 cruise means (bio 0.82) mixes tiles at very different distances
+  within each cruise and is not a clean test; the user pointed this out. The tile-level and within-cruise numbers are
+  the ones to use. Within cruises (median over 13), states: bio 0.178 (positive in 13 of 13), raw512 0.258 (8 of 13),
+  raw32 0.241 (8 of 13); KO: bio 0.345 (11 of 13), raw512 0.081 (9 of 13). So within a cruise bio distance is the more
+  consistent predictor and much better for KOs; for states raw distance has the higher median but fails in 5 cruises.

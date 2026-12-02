@@ -9914,7 +9914,7 @@ depth effect, within-library depth, BGS platform effect, GC spline. "Unique" is 
 | JGI | oracle | 0.346 | 0.034 / 0.004 | 0.012 / 0.009 | 0.314 / 0.209 | 0.050 / 0.022 |
 
 **Reading.**
-- **Depth (with library yield) is the main technical cause for the Bio-GO-SHIP-like data.**
+- **Depth (with library yield) is the main technical cause for the Bio-GO-SHIP-like data.** (Overturned by the direct test, R103: matching depth removes at most 9% of the offsets.)
   - The within-library depth slopes predict 45% of Tara's offsets on the five Bio-GO-SHIP states, including the
     Prochlorococcus shortfall (−0.031 predicted vs −0.039 observed) and half the gyre shortfall.
   - At KO level, Bio-GO-SHIP's own depth effect alone accounts for 20% of Tara's offset vector and 27% of EMO BON's.
@@ -9942,7 +9942,7 @@ depth effect, within-library depth, BGS platform effect, GC spline. "Unique" is 
   - A direct test is possible on Morrill: re-map external subsamples at Bio-GO-SHIP-like depth (about 4 M pairs), and
     with reads trimmed to Bio-GO-SHIP-like lengths.
 
-## R99. Harmonization test: external reads made to look like Bio-GO-SHIP reads (2026-12-01; set up, not run)
+## R99. Harmonization test: external reads made to look like Bio-GO-SHIP reads (2026-12-01; results in R103)
 
 **Why.** R98 attributes much of Tara's offset to depth and library yield. Bio-GO-SHIP libraries lose 31% of pairs at
 trimming and yield fewer KO counts per read, consistent with short inserts. The direct test: degrade external reads to
@@ -10137,3 +10137,117 @@ Numbers in the legend, from numbers.txt:
   - nitrate 8: ureD +0.455, ureE +0.416, ureB +0.402, ureF +0.397, ureA +0.369, urtD +0.334, urtC +0.327, menC +0.230
   - phosphate 7: phoU +0.344, adeR +0.261, pstS +0.251, pstA +0.240, E3.1.3.70 +0.227, pstB +0.217, copB +0.202
   - oxygen 1: srlA +0.210
+
+## R103. Harmonization test results: matching read depth and length does not remove the external offsets (2026-12-02)
+
+Script: `scripts/harmonize_results.py` (design R99; cluster X7, all 80 runs × 3 variants mapped and counted).
+Outputs: `data/results/harmonize/{runs.csv, state_offsets.csv, ko_offsets.csv, run_changes.csv, summary.txt}`;
+`data/external/harmonize/{bgs_trimmed_lengths.tsv, harmonize_status.tsv}`.
+Check: projecting each original run's genus shares on the joint k = 8 model reproduces the fitted joint weights of
+its row (r median 1.000, n 80).
+
+**1. The length variant was a no-op.** After our trimmomatic rule, Bio-GO-SHIP reads keep their full length: in the
+first 1 M pairs of the 16 check libraries, 10,300,709 pairs survive (64%), with mean length 150.9 bp for both R1 and
+R2; 99.8% are 150 bp or longer, and 0.1% are shorter than 100 bp. Trimming drops whole pairs (both mates below 50 bp
+after adapter clipping, i.e. adapter dimers and very short inserts) rather than shortening the survivors. So
+`harmonize_dl` equals `harmonize_p` (bases per pair 300.0 in both; KO counts differ by < 0.1%), and R98's
+"short inserts shorten Bio-GO-SHIP reads" is wrong for the reads that are kept.
+
+**2. Reads and yield (medians over runs).**
+
+| Set | Version | Pairs after trim (M) | KO counts (M) | KO counts per pair | Mapped share |
+|---|---|---:|---:|---:|---:|
+| Tara Pacific | original | 19.896 | 18.838 | 0.947 | 0.820 |
+| Tara Pacific | d | 3.616 | 2.119 | 0.600 | 0.821 |
+| Tara Pacific | p | 9.620 | 8.021 | 0.837 | 0.820 |
+| Tara Pacific | dl | 9.620 | 8.019 | 0.836 | 0.820 |
+| EMO BON 0.2–3 | original | 19.868 | 18.433 | 0.938 | 0.816 |
+| EMO BON 0.2–3 | d | 3.651 | 2.441 | 0.625 | 0.816 |
+| EMO BON 0.2–3 | p | 9.607 | 7.995 | 0.832 | 0.816 |
+| EMO BON 0.2–3 | dl | 9.607 | 7.993 | 0.832 | 0.815 |
+| Monterey Bay | original | 19.115 | 18.216 | 0.934 | 0.840 |
+| Monterey Bay | d | 3.668 | 2.870 | 0.781 | 0.840 |
+| Monterey Bay | p | 9.244 | 8.219 | 0.885 | 0.840 |
+| Monterey Bay | dl | 9.244 | 8.217 | 0.885 | 0.840 |
+
+- KO counts per pair fall with depth (the cov50 filter passes fewer references at low coverage), so the d variant,
+  planned from the 20 M-pair yield, landed at 2.1–2.9 M KO counts rather than the Bio-GO-SHIP 3.42 M. It brackets
+  Bio-GO-SHIP from below, as p (8.0–8.2 M) does from above.
+- **The yield gap remains at equal depth and length.** At ~9.3–9.6 M pairs:
+
+  | | Pairs kept by trimming | Mapped | cov50 references per M pairs | KO counts per pair | KO counts per cov50 reference |
+  |---|---:|---:|---:|---:|---:|
+  | Bio-GO-SHIP check libraries (16; median 9.30 M pairs) | 0.687 | 0.765 | 54,031 | 0.475 | 9.18 |
+  | Tara p | 0.995 | 0.820 | 62,963 | 0.837 | 12.80 |
+  | EMO BON 0.2–3 p | 0.993 | 0.816 | 56,186 | 0.832 | 15.13 |
+  | Monterey p | 0.969 | 0.840 | 58,344 | 0.885 | 15.25 |
+
+  Bio-GO-SHIP pairs map nearly as often and pass the coverage filter on a similar number of references per pair; the
+  difference is that each passing reference carries fewer reads (9.2 vs 12.8–15.3). The cause (more diverse
+  communities spreading reads over more references, or something in library preparation) is not resolved here.
+
+**3. Offsets (observed − Granite-predicted mean, on these runs) and the share of the original offset removed.**
+Share removed = 1 − Σ offset² (version) / Σ offset² (original); negative = the offset grew.
+
+| Set | Version | Trop. surface | Prochloro. | Olig. gyre | ? | Cold prod. | Coastal Syn/Ostreo | Eur. coastal | Upwelling Roseo. | Removed, 8 states | Removed, 5 BGS states | Removed, KOs | KO offset r with original | KO offset RMS |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tara Pacific | original | 0.029 | -0.044 | -0.027 | 0.038 | 0.016 | 0.010 | -0.024 | -0.002 | 0 | 0 | 0 | 1 | 0.329 |
+| Tara Pacific | d | 0.031 | -0.050 | -0.002 | 0.034 | 0.007 | 0.017 | -0.036 | -0.005 | -0.072 | 0.094 | -0.777 | 0.692 | 0.438 |
+| Tara Pacific | p | 0.033 | -0.044 | -0.019 | 0.036 | 0.012 | 0.013 | -0.030 | -0.003 | -0.008 | 0.070 | -0.196 | 0.951 | 0.359 |
+| Tara Pacific | dl | 0.033 | -0.044 | -0.019 | 0.036 | 0.012 | 0.013 | -0.030 | -0.003 | -0.008 | 0.070 | -0.197 | 0.951 | 0.360 |
+| EMO BON 0.2–3 | original | -0.058 | -0.046 | 0.054 | -0.015 | -0.020 | -0.112 | 0.120 | 0.173 | 0 | 0 | 0 | 1 | 0.701 |
+| EMO BON 0.2–3 | d | -0.056 | -0.049 | 0.063 | -0.017 | -0.015 | -0.113 | 0.118 | 0.164 | 0.038 | -0.100 | -0.243 | 0.944 | 0.782 |
+| EMO BON 0.2–3 | p | -0.058 | -0.047 | 0.056 | -0.016 | -0.018 | -0.113 | 0.121 | 0.170 | 0.011 | -0.023 | -0.132 | 0.991 | 0.746 |
+| EMO BON 0.2–3 | dl | -0.058 | -0.047 | 0.056 | -0.016 | -0.018 | -0.113 | 0.121 | 0.170 | 0.012 | -0.022 | -0.132 | 0.991 | 0.746 |
+| Monterey Bay | original | -0.089 | -0.048 | -0.015 | -0.120 | -0.092 | -0.120 | -0.071 | 0.697 | 0 | 0 | 0 | 1 | 1.077 |
+| Monterey Bay | d | -0.088 | -0.048 | -0.017 | -0.125 | -0.109 | -0.129 | -0.072 | 0.729 | -0.098 | -0.132 | -0.329 | 0.981 | 1.242 |
+| Monterey Bay | p | -0.089 | -0.048 | -0.016 | -0.122 | -0.099 | -0.122 | -0.072 | 0.709 | -0.036 | -0.056 | -0.122 | 0.997 | 1.141 |
+| Monterey Bay | dl | -0.089 | -0.048 | -0.016 | -0.122 | -0.099 | -0.122 | -0.071 | 0.709 | -0.037 | -0.056 | -0.122 | 0.997 | 1.141 |
+
+**4. Within-run change from the original** (state: mean |Δ fraction| over runs and states, and that change relative to
+the between-run SD of each state, averaged over states; KO: RMS CLR change, and RMS of its mean over runs = the
+systematic part):
+
+| Set | Version | Mean abs. state change | / between-run SD | KO change RMS | KO systematic RMS |
+|---|---|---:|---:|---:|---:|
+| Tara Pacific | p | 0.0047 | 0.080 | 0.255 | 0.112 |
+| Tara Pacific | dl | 0.0047 | 0.080 | 0.256 | 0.112 |
+| Tara Pacific | d | 0.0117 | 0.191 | 0.633 | 0.318 |
+| EMO BON 0.2–3 | p | 0.0043 | 0.038 | 0.363 | 0.108 |
+| EMO BON 0.2–3 | dl | 0.0043 | 0.038 | 0.364 | 0.108 |
+| EMO BON 0.2–3 | d | 0.0114 | 0.101 | 0.684 | 0.260 |
+| Monterey Bay | p | 0.0035 | 0.123 | 0.286 | 0.110 |
+| Monterey Bay | dl | 0.0035 | 0.123 | 0.286 | 0.110 |
+| Monterey Bay | d | 0.0093 | 0.271 | 0.562 | 0.279 |
+
+**5. R98's depth slopes do not predict the direct depth effect.** Mean state change d − original against R98's
+within-library slope × Δ ln KO counts (Δ ln −2.06 Tara, −1.94 EMO BON, −1.72 Monterey):
+
+| Set | | Trop. surface | Prochloro. | Olig. gyre | ? | Cold prod. | Coastal Syn/Ostreo | Eur. coastal | Upwelling Roseo. |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tara | observed | 0.0021 | -0.0062 | 0.0256 | -0.0035 | -0.0094 | 0.0068 | -0.0119 | -0.0034 |
+| Tara | R98 predicted | -0.0017 | 0.0373 | 0.0181 | -0.0053 | 0.0082 | -0.0009 | -0.0416 | -0.0141 |
+| EMO BON 0.2–3 | observed | 0.0025 | -0.0028 | 0.0089 | -0.0020 | 0.0053 | -0.0006 | -0.0024 | -0.0089 |
+| EMO BON 0.2–3 | R98 predicted | -0.0016 | 0.0351 | 0.0170 | -0.0050 | 0.0077 | -0.0009 | -0.0392 | -0.0133 |
+| Monterey | observed | 0.0013 | -0.0005 | -0.0023 | -0.0050 | -0.0164 | -0.0086 | -0.0009 | 0.0324 |
+| Monterey | R98 predicted | -0.0014 | 0.0311 | 0.0151 | -0.0044 | 0.0068 | -0.0008 | -0.0347 | -0.0118 |
+
+The R98 within-library slopes came from team-processed full-depth vs our 20 M-pair re-processing, so they mixed
+processing with depth; the direct test isolates depth.
+
+**Reading.**
+- **Depth and read length are not the cause of the external offsets.** Cutting external runs to Bio-GO-SHIP pair
+  counts (p) or below Bio-GO-SHIP KO counts (d) moves state fractions by 0.004–0.012 on average (4–27% of the
+  between-run SD) and leaves the set offsets in place: at most 9% of Tara's offset on the five Bio-GO-SHIP states is
+  removed (d), and the eight-state offsets change by −10% to +4%. The Prochlorococcus shortfall in Tara (−0.044) does
+  not move (−0.050 at d), where R98 predicted it would close.
+- **At KO level harmonizing makes the offsets larger** (−12% to −78%), because shallower libraries add depth noise
+  to the CLRs. The KO offset vectors keep their shape (r 0.95–1.00 with the original at p).
+- **Read length cannot be harmonized because it does not differ:** kept Bio-GO-SHIP reads are full length.
+- **The yield gap is real but not a read-level property.** At equal pairs and lengths, Bio-GO-SHIP gives 0.475 KO
+  counts per pair against 0.83–0.89, through fewer reads per passing reference, not through mapping or trimming.
+- **R98's reading changes:** depth/library yield was not the main technical cause for Tara. What remains is biology
+  that the training data lack (new coastal states, R93/R95), the filter fraction (R98 B, EMO BON 3–200 µm), and
+  whatever in library preparation sets the yield gap. The practical route stays local calibration samples (R94).
+- **For Figure 4:** panel d uses the original (unharmonized) R94 curves, because harmonization does not reduce the
+  offsets the local samples have to calibrate.

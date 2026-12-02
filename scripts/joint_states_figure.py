@@ -119,22 +119,22 @@ def supp_harmonization():
     plt.close(fig)
 
 
-# c: KO R2 on the other samples against local samples added (R94, extended R105)
+# c: community-state (joint k = 8) R2 on the other samples against local samples added (R94, extended R105)
 CURVES = [("Tara Pacific", "Tara Pacific", "pooled x10 + offset", 60), ("EMO BON", "EMO BON", "pooled x10 + offset", 20),
           ("Monterey Bay", "Monterey Bay", "BGS + local ridge", 30)]  # fmt: skip
 METHODS = [("pooled x10 + offset", "Granite, refitted with the local samples", INK, "-"),
            ("BGS + local ridge", "Granite + local model of the residuals", "#0072B2", "-"),
            ("local mean (null)", "Mean of the local samples (no satellite)", "#8a8984", "--")]  # fmt: skip
-BGS_WITHIN = 0.139  # Bio-GO-SHIP leave-cruise-out KO R2 within cruises (R105)
+BGS_WITHIN = 0.516  # Bio-GO-SHIP leave-cruise-out state R2 within cruises, pooled over the 8 states (R105)
 
 
 def panel_c(fig):
     s = pd.read_csv(FS / "extended_summary.csv")
-    s = s[s["target"] == "KO"]
+    s = s[s["target"] == "states"]
     s0 = pd.read_csv(FS / "summary.csv")
     x0, gap, y0, h = 0.085, 0.012, 0.085, 0.27
     widths = [0.17, 0.105, 0.115]
-    lo, hi = -1.0, 0.3
+    lo, hi = -1.0, 0.65
     for j, (design, lab, _, nmax) in enumerate(CURVES):
         ax = fig.add_axes([x0 + sum(widths[:j]) + j * gap, y0, widths[j], h])
         ax.axhline(0, color=GREY, lw=0.8, zorder=1)
@@ -144,11 +144,11 @@ def panel_c(fig):
         for m, _, col, ls in METHODS:
             r = g[g["method"] == m].set_index("n_dates")["r2_raw"]
             ax.plot([ns.index(k) for k in r.index], r.to_numpy(), color=col, ls=ls, lw=1.2, marker="o", ms=2.4, zorder=3)
-        z = float(s0[(s0["design"] == f"{design}: n = 0") & (s0["target"] == "KO")]["r2_raw"].iloc[0])
+        z = float(s0[(s0["design"] == f"{design}: n = 0") & (s0["target"] == "states")]["r2_raw"].iloc[0])
         if z >= lo:
             ax.scatter(0, z, s=22, facecolor="white", edgecolor=INK, lw=0.8, zorder=4)
         else:
-            ax.annotate(f"{z:.1f}".replace("-", "−"), xy=(0, lo), xytext=(-0.25, lo + 0.2), ha="left", fontsize=6, color=INK,
+            ax.annotate(f"{z:.1f}".replace("-", "−"), xy=(0, lo), xytext=(-0.42, lo + 0.07), ha="left", va="bottom", fontsize=5.5, color=INK,
                         arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.7, mutation_scale=6))  # fmt: skip
         ax.set_ylim(lo, hi)
         ax.set_xlim(-0.5, len(ns) - 0.5)
@@ -156,10 +156,10 @@ def panel_c(fig):
         show = {0, 1, 5, 10, 20, 30, 40, 50, 60} if len(ns) > 9 else {0, 1, 5, 20, 30}
         ax.set_xticklabels([str(k) if k in show else "" for k in ns], fontsize=6)
         ax.tick_params(labelsize=6.5, length=2.5)
-        ax.set_yticks([-1, -0.5, 0])
+        ax.set_yticks([-1, -0.5, 0, 0.5])
         if j == 0:
-            ax.set_yticklabels(["−1", "−0.5", "0"])
-            ax.set_ylabel("Gene (KO) R² on the other samples", fontsize=7)
+            ax.set_yticklabels(["−1", "−0.5", "0", "0.5"])
+            ax.set_ylabel("Community-state R² on the other samples", fontsize=7)
         else:
             ax.set_yticklabels([])
         ax.set_title(lab, fontsize=7, color=INK, pad=3)

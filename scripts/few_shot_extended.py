@@ -69,6 +69,8 @@ def main():
         st_rows.append({"dataset": "Bio-GO-SHIP", "n_dates": 0, "method": "leave-cruise-out", "state": c,
                         "mean_fraction": Ys[:, j].mean(), "r2": r2col(Ys[:, [j]], P[:, [j]])[0],
                         "r": np.corrcoef(Ys[:, j], P[:, j])[0, 1], "r2_within_cruise": r2col(cen(Ys[:, [j]]), cen(P[:, [j]]))[0]})  # fmt: skip
+    say(f"Bio-GO-SHIP leave-cruise-out state R2 (pooled over the 8 states): {fs.r2(Ys, P):.3f}; "
+        f"within cruises: {fs.r2(cen(Ys), cen(P)):.3f}")
     ko_lco = np.zeros_like(Y["KO"])
     for c in np.unique(cr):
         te = cr == c

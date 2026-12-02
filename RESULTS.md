@@ -10345,3 +10345,29 @@ the panel shows no average. The same pooled (variance-weighted) R² over the 8 s
 fraction, R² 0.36; upwelling Roseobacter 0.264, R² 0.13), so it is positive even where small states score below zero.
 The Bio-GO-SHIP column is leave-cruise-out with no external samples in training; its states are the joint k = 8
 states (fitted on all four datasets), not the Bio-GO-SHIP-only states.
+
+**Figure 4c switched to community-state R² (2026-12-02).** At the user's request, panel c now shows R² pooled over the 8
+joint states (target "states" in extended_summary.csv) instead of KO R². Reference line: Bio-GO-SHIP leave-cruise-out
+state R² pooled over the 8 states, 0.566 overall and **0.516 within cruises** (each cruise's mean removed; the new line
+in few_shot_extended.py, computed separately with the same code). Medians over 50 draws:
+
+| n | Tara refitted | Tara residual model | Tara local mean | EMO BON refitted | EMO BON residual | EMO BON local mean | Monterey refitted | Monterey residual model | Monterey local mean |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 (Bio-GO-SHIP alone) | 0.264 | — | — | -1.150 | — | — | -19.817 | — | — |
+| 1 | 0.020 | — | -0.600 | -0.663 | — | -0.701 | -1.116 | — | -0.781 |
+| 5 | 0.282 | 0.279 | -0.142 | -0.018 | -0.401 | 0.048 | -0.470 | -0.552 | -0.133 |
+| 10 | 0.342 | 0.370 | -0.104 | 0.117 | -0.443 | 0.106 | -0.332 | -0.364 | -0.051 |
+| 20 | 0.377 | 0.402 | -0.046 | 0.187 | -0.641 | 0.107 | -0.235 | -0.090 | -0.061 |
+| 25 | | | | 0.178 | -0.612 | 0.063 | -0.169 | 0.056 | -0.085 |
+| 30 | 0.407 | 0.422 | -0.046 | | | | -0.375 | 0.188 | -0.109 |
+| 33 | | | | | | | -0.268 | 0.247 | -0.142 |
+| 40 | 0.435 | 0.468 | -0.055 | | | | | | |
+| 50 | 0.480 | 0.518 | -0.041 | | | | | | |
+| 60 | 0.514 | 0.563 | -0.039 | | | | | | |
+| leave-one-out (local ridge / residual model) | 0.480 / 0.528 | | | -1.362 / -1.338 | | | 0.288 / 0.270 | | |
+
+**Reading.** For the states, Tara does not plateau by 60: it climbs from 0.26 (Bio-GO-SHIP alone) to 0.51–0.56 and
+reaches Bio-GO-SHIP's own within-cruise level (0.52) at about 60. Monterey passes zero at about 25 with the residual
+model only and reaches its leave-one-out ceiling (0.27–0.29) by 33. EMO BON's refitted model reaches 0.19 at 20, above
+the local mean (0.11); the residual model fails there (-0.64), as do both leave-one-out fits (-1.3, with one held-out
+date at a time against that date's own mean).

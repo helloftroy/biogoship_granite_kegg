@@ -10391,3 +10391,101 @@ Synechococcus / Ostreococcus state, and 0.85 with their sum. Mean fraction 0.171
 The genus-profile cosine (0.91) compares the states' genus make-up, not how their fractions vary across tiles. Of the
 two halves, the Synechococcus / Ostreococcus half is predictable (0.32) and the Prochlorococcus_B half is not (-0.07).
 The other four states match closely (r 0.82–0.97) and score the same or better.
+
+## R106. Does prediction error grow with distance from the sampled embedding space? (2026-12-02; next-paper groundwork)
+
+**Question (user).** Bio-GO-SHIP samples cover only part of the ocean's Granite embedding space; does error grow with
+distance from what was sampled? If so, a coverage map of the ocean in embedding space is also a reliability map and
+says where to sample next. Part 1 (here) uses existing embeddings. Part 2 (ocean-wide reference draw) needs new tiles:
+CLUSTER.md X8, sites from `scripts/build_ocean_reference.py`.
+
+**Setup** (`scripts/coverage_error.py`; outputs `data/results/coverage/{tile_distance_error.csv, summary.txt}`).
+- Distance of a tile to the training set = mean Euclidean distance to its 5 nearest training tiles (k = 1 also run), in
+  three spaces: `raw32` (the 32 Granite PCs the models use), `raw512` (standardised 512-d embedding), and `bio` (the
+  predicted joint k = 8 state fractions, i.e. the PC directions the state ridge actually uses; fitted on the same
+  training set).
+- Error per tile: states = Σ over 8 states of (obs − pred)²; KO = mean over 3,933 KO CLR columns of (obs − pred)².
+- Bio-GO-SHIP: leave one cruise out (training = other 12 cruises). External sets: Bio-GO-SHIP model alone (n = 0),
+  training = all 1,215 Bio-GO-SHIP tiles.
+- Control for "far = merely unusual": partial Spearman of kNN distance vs error given the distance from the training
+  centroid in the same space.
+
+**Bio-GO-SHIP, leave one cruise out (1,215 tiles): Spearman ρ of distance vs error.**
+
+| Distance | Error | ρ pooled | ρ within cruise (median) | cruises with ρ > 0 | ρ over 13 cruise means |
+|---|---|---:|---:|---:|---:|
+| raw32 | states | 0.457 | 0.241 | 8 | 0.170 |
+| raw32 | KO | 0.258 | 0.085 | 9 | 0.044 |
+| raw512 | states | 0.460 | 0.258 | 8 | 0.253 |
+| raw512 | KO | 0.254 | 0.081 | 9 | 0.044 |
+| bio | states | 0.567 | 0.178 | 13 | 0.824 |
+| bio | KO | 0.410 | 0.345 | 11 | 0.632 |
+| raw32, k = 1 | states | 0.424 | 0.230 | 9 | 0.412 |
+| raw32, k = 1 | KO | 0.251 | 0.105 | 9 | 0.352 |
+| bio, k = 1 | states | 0.504 | 0.200 | 13 | 0.813 |
+| bio, k = 1 | KO | 0.370 | 0.314 | 12 | 0.676 |
+
+Median error by distance quintile (pooled Bio-GO-SHIP):
+
+| Quintile | raw32 distance | states err | KO err | bio distance | states err | KO err |
+|---|---:|---:|---:|---:|---:|---:|
+| Q1 | 4.574 | 0.0235 | 0.321 | 0.0313 | 0.0196 | 0.272 |
+| Q2 | 6.031 | 0.0277 | 0.394 | 0.0418 | 0.0240 | 0.338 |
+| Q3 | 7.449 | 0.0309 | 0.426 | 0.0540 | 0.0380 | 0.439 |
+| Q4 | 9.503 | 0.0722 | 0.519 | 0.0712 | 0.0746 | 0.558 |
+| Q5 | 12.304 | 0.0894 | 0.560 | 0.1043 | 0.0943 | 0.636 |
+
+Cruise means (distance to the other 12 cruises; raw32, bio, states err, KO err): I08S-2024 6.23, 0.051, 0.039, 0.318;
+P02-2022 6.59, 0.055, 0.062, 0.236; HLY2202-2022 6.87, 0.090, 0.107, 1.161; P18 6.95, 0.058, 0.058, 0.773; I07N 7.20,
+0.048, 0.040, 0.440; I09N 7.24, 0.049, 0.022, 0.761; AMT28 7.32, 0.056, 0.065, 0.432; C13.5/A13.5 7.33, 0.062, 0.046,
+0.533; A13.5-2024 7.44, 0.057, 0.038, 0.334; GOMECC4 9.22, 0.064, 0.064, 0.575; I09N-2025 9.31, 0.044, 0.021, 0.158;
+A16N-2023 9.64, 0.074, 0.103, 0.746; I05-2023 11.33, 0.082, 0.259, 0.649.
+
+**External sets (Bio-GO-SHIP model alone), medians:**
+
+| Set | n | raw32 | raw512 | bio | states err | KO err | % of BGS held-out tiles closer than the set's median (raw32 / bio) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Bio-GO-SHIP (cruise out) | 1,215 | 7.449 | 8.226 | 0.0540 | 0.042 | 0.456 | 50 / 50 |
+| Tara Pacific | 79 | 5.964 | 6.673 | 0.0421 | 0.040 | 0.309 | 29 / 30 |
+| JGI other sites | 9 | 9.508 | 11.469 | 0.1104 | 0.347 | 1.973 | 70 / 92 |
+| EMO BON | 63 | 12.371 | 14.376 | 0.1142 | 0.309 | 1.641 | 90 / 94 |
+| Monterey Bay | 38 | 9.529 | 10.620 | 0.1020 | 0.643 | 1.636 | 70 / 89 |
+
+External rows pooled (n = 189), ρ distance vs error (states / KO): raw32 0.518 / 0.667; raw512 0.515 / 0.664; bio
+0.638 / 0.699; raw32 k = 1 0.456 / 0.615; bio k = 1 0.570 / 0.637. Within a set (states/KO): raw32 EMO BON −0.02/0.18,
+JGI other 0.47/0.38, Monterey 0.54/0.62, Tara 0.02/0.45; bio EMO BON 0.10/0.16, JGI other 0.18/0.10, Monterey
+−0.23/−0.13, Tara 0.07/0.36.
+
+raw32 vs bio distance, Spearman ρ: Bio-GO-SHIP 0.688, external 0.777.
+
+**Coverage, not extremeness.** Partial ρ (kNN distance vs error | distance from training centroid), Bio-GO-SHIP |
+external pooled:
+
+| Space | Error | ρ(d, err) | ρ(centroid, err) | ρ(d, centroid) | partial (BGS) | partial (external) |
+|---|---|---:|---:|---:|---:|---:|
+| raw32 | states | 0.457 | 0.337 | 0.160 | 0.434 | 0.377 |
+| raw32 | KO | 0.258 | 0.318 | 0.160 | 0.222 | 0.587 |
+| bio | states | 0.567 | 0.056 | 0.047 | 0.565 | 0.624 |
+| bio | KO | 0.410 | 0.256 | 0.047 | 0.412 | 0.695 |
+
+**Reading.**
+- **The hypothesis holds.** Error rises steadily with distance to the nearest sampled tiles: in Bio-GO-SHIP the
+  farthest fifth of tiles has 3.8–4.8× the state error and 1.7–2.3× the KO error of the nearest fifth. It is a
+  coverage effect, not "far tiles are unusual": controlling for distance from the training centroid leaves the
+  partial ρ almost unchanged (bio, states: 0.567 → 0.565).
+- **The biology-weighted space is the better reliability measure.** Distance in the predicted-state space ranks
+  whole cruises by error (ρ 0.82 for states, 0.63 for KOs over 13 cruise means) where raw-embedding distance does not
+  (0.17–0.25 and 0.04). Example: I09N-2025 is far from the others in raw space (9.31, 3rd farthest) but close in bio
+  space (0.044) and has the lowest errors; HLY2202-2022 is the reverse (raw 6.87, bio 0.090; KO error 1.16, the
+  highest). So part of the raw-embedding spread is not biologically relevant, as cautioned; the bio space is the one
+  to use for sampling design.
+- **External sets fall where expected.** Tara Pacific sits inside the training cloud (its median tile is closer than
+  70% of Bio-GO-SHIP's own held-out tiles) and has Bio-GO-SHIP-level error; EMO BON, Monterey Bay and the other JGI
+  sites are beyond 89–94% of Bio-GO-SHIP held-out tiles in bio space and have 7–15× the state error.
+- **Caveat.** Within single external sets the bio-space relation is weak or negative (Monterey −0.23): their error is
+  dominated by a set-wide level offset (R95, R103), which distance cannot rank within a set. Across sets and across
+  Bio-GO-SHIP cruises it works.
+- **Next (part 2, needs X8):** embed the 6,000-point reference draw; cluster reference tiles (k-means on the 32 PCs and
+  in bio space, 20–50 clusters); per cluster, share of ocean area (cloud-corrected by each point's clear-overpass
+  rate) vs share of Bio-GO-SHIP tiles; map undersampled clusters by place and month; and the per-point clear rate
+  as a separate map of what the 80%-clear rule cannot see.

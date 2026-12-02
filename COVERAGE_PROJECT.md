@@ -34,8 +34,8 @@ The user's two cautions (keep both in every analysis):
 |---|---|
 | 3. Error vs distance (existing embeddings) | **done**: RESULTS.md R106 and its addendum |
 | 1. Reference draw: site list | **done**: 6,000 points, `scripts/build_ocean_reference.py`, committed in `data/external/ocean_reference/` |
-| 1. Reference draw: tiles and embeddings on Morrill | **job written, not yet run**: CLUSTER.md row X8. The user was about to `git pull` and submit (2026-12-02) |
-| 2. Partition, area vs sample share, cloud accounting, maps | **not started**: needs X8's output |
+| 1. Reference draw: tiles and embeddings on Morrill | **tiles job running** (submitted 2026-12-02; CLUSTER.md row X8). Embed job follows it |
+| 2. Partition, area vs sample share, cloud accounting | **script ready, tested on a mock**: `scripts/coverage_reference.py` (next steps 1-7 below). Run it once X8's files are back; maps and figure still to write |
 
 ## Definitions (exactly as implemented in `scripts/coverage_error.py`)
 
@@ -126,6 +126,23 @@ What to expect, from the clear-sky rates the same pipeline got on other sets:
 | best_cloudy_valid_fraction | clear fraction of the best cloudy scene |
 
 ## Next steps (part 2), once X8 is back
+
+`scripts/coverage_reference.py` implements steps 1-5 and 7, and the numeric part of 6 (2026-12-02). Run:
+`OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/coverage_reference.py` (about 2 s on the mock; outputs in
+`data/results/coverage_reference/ocean_reference/`). It unzips the embedding bundle itself if `tile_embeddings.npy` is
+missing. It was tested on a mock draw built from the Tara / JGI / EMO BON tiles plus 300 fake no-scene points
+(`--set mock_ref --root <folder>`); the mock numbers mean nothing and are not in RESULTS.md. Choices made in the
+script, to check against the real data:
+- Cloud cell = 10 deg latitude band x season (DJF/MAM/JJA/SON); falls back to the band alone when the cell has fewer
+  than 3 anchors among its imageable points (12 points per anchor are not independent). Monthly cells would hold
+  about 28 points (2-3 anchors) each, too few.
+- "Clear" = the point has an `is_best` tile with an embedding; "imageable" = n_scenes > 0 or clear.
+- Near land = within 50 km of a Natural Earth 110 m coast vertex (coarse); near ice = OSTIA centre < -1.5 C.
+- Expected RMSE = Bio-GO-SHIP leave-cruise-out median RMSE by d_bio decile, interpolated and held flat beyond the
+  last decile (about 0.11), so it understates error for far tiles. Rank by distance too, not only by this.
+- k-means is weighted by the cloud weight; main k = 30, k = 20 and 50 also written.
+- Still to write: the maps (reliability in geographic space, by season; clusters coloured by under-sampling) and the
+  raw-vs-bio driver check with sun/view angles (not in the tile files yet).
 
 1. **Load the reference embeddings and project them like Bio-GO-SHIP.** Use the same scaler, PCA and 32 PCs, fitted
    on the Bio-GO-SHIP tiles (as in `coverage_error.py`). Compute bio coordinates with the all-Bio-GO-SHIP state ridge.

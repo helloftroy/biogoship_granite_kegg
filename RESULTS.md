@@ -10126,3 +10126,14 @@ Numbers in the legend, from numbers.txt:
 - Panel c layout: gene rows now sit in a band above the histogram, each label right of its points.
 
 **Legends:** Figures 1–3 in PAPER_FIGURES.md are rewritten as running prose.
+
+## R102. Figure 1 panels equal height; supplementary legends as prose (2026-12-01)
+
+- **Figure 1:** panel b now spans the height of panel a, from the column headers to the colour key (axis 1.9 in wide).
+  Its legend sits in one line above the axis.
+- **Supplementary legends S1–S6** in PAPER_FIGURES.md are rewritten as prose. Numbers are unchanged from R63, R71, R75,
+  R78, R79, R86 and R100.
+- **S1a field block** (data/results/main_model/ko_heatmap_field_rows.csv): 16 of 96 shown.
+  - nitrate 8: ureD +0.455, ureE +0.416, ureB +0.402, ureF +0.397, ureA +0.369, urtD +0.334, urtC +0.327, menC +0.230
+  - phosphate 7: phoU +0.344, adeR +0.261, pstS +0.251, pstA +0.240, E3.1.3.70 +0.227, pstB +0.217, copB +0.202
+  - oxygen 1: srlA +0.210

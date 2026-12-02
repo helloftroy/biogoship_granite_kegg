@@ -164,10 +164,11 @@ def main() -> None:
         s.set_visible(False)
 
     # ---- b: BRITE level-B categories ----
-    bx0, bw = 6.2, 1.85
+    bx0, bw = 6.2, 1.9
     nb = len(rb)
-    bh = total * rh - 0.55
-    bx = fig.add_axes([bx0 / W, (H - top - bh) / H, bw / W, bh / H])
+    b_top, b_bottom = H - top + 0.4 * rh, 0.5  # b spans the full height of a (column headers to colour key)
+    bh = b_top - b_bottom
+    bx = fig.add_axes([bx0 / W, b_bottom / H, bw / W, bh / H])
     yy = np.arange(nb)
     lo, hi = -0.1, 0.6
     bx.hlines(yy, rb["q25"].clip(lo, hi), rb["q75"].clip(lo, hi), color=BLUE, alpha=0.3, lw=2.6, zorder=2)
@@ -187,9 +188,9 @@ def main() -> None:
         bx.spines[s].set_linewidth(0.5)
     bx.tick_params(length=2, width=0.5, labelsize=5.8, pad=1.5)
     bx.set_xlabel("Held-out R² as a share of the ceiling", fontsize=6, labelpad=2)
-    bx.legend(frameon=False, fontsize=5.8, loc="upper right", bbox_to_anchor=(1.0, -0.075), handletextpad=0.2,
-              borderaxespad=0, labelspacing=0.3)  # fmt: skip
-    fig.text(4.66 / W, (H - 0.36) / H, "b", ha="left", va="bottom", fontsize=9, fontweight="bold")
+    bx.legend(frameon=False, fontsize=5.8, loc="lower right", bbox_to_anchor=(1.0, 1.005), ncol=2, handletextpad=0.2,
+              borderaxespad=0.2, columnspacing=1.0)  # fmt: skip
+    fig.text(4.66 / W, (H - top + 2.2 * rh) / H, "b", ha="left", va="bottom", fontsize=9, fontweight="bold")
     OUT.mkdir(parents=True, exist_ok=True)
     for suf in ("png", "pdf"):
         fig.savefig(OUT / f"fig1_function.{suf}", dpi=300)

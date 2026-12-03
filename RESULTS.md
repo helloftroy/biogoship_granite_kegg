@@ -10743,3 +10743,29 @@ Conclusions.
   distances move by < 0.01, except EMO BON d_bio 0.114 → 0.124).
 - For the coverage analysis, use the all-OSTIA embeddings on both sides anyway (same SST source as the reference tiles,
   no cost). For future tile pulls, SLSTR downloads can be skipped.
+
+## R89 addendum (2026-12-03): Figure 3c redrawn as gene excess against phosphate (current paper)
+
+The user asked for a Figure 3c with fewer steps for the reader: the histogram of within-cruise ρ of the
+species-composition residual with phosphate (KO residual → correlation → null distribution) became a direct plot.
+- `scripts/pho_case.py` now also writes `data/results/pho_case/focal_residuals.csv`: per tile, the species residual of
+  each focal gene, in-situ phosphate and cruise. The rerun reproduced all_kos.csv exactly (max abs diff 0.0).
+- Panel (`scripts/case_study_figure.py`): tiles with in-situ phosphate in cruises with ≥ 10 such tiles (445 tiles,
+  10 cruises). x = fifth of phosphate ranked within cruise. y = mean species residual of the group's genes, in log2,
+  minus the cruise's mean; mean ± SE over tiles. The axis is labelled in % (2^y − 1).
+- Median phosphate by fifth (µmol/kg): 0.070, 0.078, 0.124, 0.144, 0.177.
+
+| Group (genes) | Lowest | 2 | 3 | 4 | Highest | SE range |
+|---|---:|---:|---:|---:|---:|---:|
+| Pho regulon (phoR, phoB, phoU, ompR) | +0.187 (+14%) | +0.053 (+4%) | +0.007 (0%) | −0.101 (−7%) | −0.122 (−8%) | 0.025–0.047 |
+| pst transport (pstS, C, A, B) | +0.210 (+16%) | +0.076 (+5%) | +0.069 (+5%) | −0.105 (−7%) | −0.220 (−14%) | 0.035–0.063 |
+| urease (ureAB) | +0.311 (+24%) | +0.255 (+19%) | +0.109 (+8%) | −0.211 (−14%) | −0.435 (−26%) | 0.059–0.128 |
+| phnCDE | +0.036 (+3%) | +0.029 (+2%) | +0.029 (+2%) | −0.021 (−1%) | −0.069 (−5%) | 0.032–0.047 |
+
+Checks:
+- **Without centring within cruise** (zero = the composition prediction exactly), the shape is the same but less
+  regular. Pho regulon by fifth: −0.008, −0.029, +0.017, −0.273, −0.210; urease: +0.165, +0.103, +0.082, −0.380, −0.539.
+  Ties at the 0.02 floor and unequal cruise sizes leak cruise-level offsets into the fifths, so the centred version
+  is used.
+- **Pooled absolute phosphate bins** (not used) were non-monotonic, and the high-phosphate bins held 8–21 tiles from
+  few cruises.

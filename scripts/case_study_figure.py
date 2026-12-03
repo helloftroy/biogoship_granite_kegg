@@ -7,15 +7,15 @@
      state fraction (R85), against the median over other prokaryotic KOs
   c  nutrient genes with a modelled field: held-out R2 of Granite PCs and of Granite PCs + PISCES nitrate (urease, urea
      transport) or + PISCES phosphate (pho regulon, pst) (R61/R71 added_fields.csv)
-  d  pho regulon beyond composition: within-cruise rank correlation of the species-composition residual with in-situ
-     phosphate (R87), against all core prokaryotic KOs
+  d  pho regulon beyond composition (Figure 3c): gene abundance relative to the species-composition expectation
+     (species residual, log2, cruise mean removed) by fifth of in-situ phosphate ranked within cruise (R87; R89 addendum)
   e  Synechococcus pigments: phycoerythrin : phycocyanin gene ratio against the blue : green reflectance ratio
      log(443/560), both centred within cruise (R83)
   f  patchy nitrogen genes: within-cruise presence AUC from technical, temperature, raw satellite and Granite models
      (R65/R75 focus models)
 
 Inputs: main_model/{ko_categories.csv, added_fields.csv}, ko_composition/nmf/{nmf_weights_hel_k5.csv,
-nmf_route_ko.csv}, pho_case/all_kos.csv, pigment_band_check/pe_pc_tiles.csv, hurdle/focus_models.csv
+nmf_route_ko.csv}, pho_case/focal_residuals.csv, pigment_band_check/pe_pc_tiles.csv, hurdle/focus_models.csv
 Outputs: figures/output/case_studies.png/pdf; data/results/case_studies/numbers.txt
 Usage: OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/case_study_figure.py
 """
@@ -142,27 +142,37 @@ def main():
     c.set_xlim(0, 0.75)
     c.set_xlabel("Held-out R²\n(open: Granite PCs; filled: + nutrient field)")
 
-    # d. pho regulon beyond composition
+    # d. pho regulon beyond composition, shown directly: gene residual after species composition (log2, centred within
+    # cruise) by fifth of in-situ phosphate within cruise (cruises with >= 10 tiles); mean +/- SE over tiles
     d_ = ax["c"]
-    pc = pd.read_csv(RES / "pho_case" / "all_kos.csv", index_col="ko")
-    nul = pc[pc["domain"] == "prokaryotic"]["rho_species_insitu"]
-    d_.hist(nul, bins=50, color="#d9d9d9", lw=0)
-    groups = [("pho regulon", ["K07636", "K07657", "K02039", "K07659"], "#b35806"),
-              ("pst transport", ["K02040", "K02037", "K02038", "K02036"], "#f1a340"),
-              ("urease (ureAB)", ["K14048"], "#1b7837"), ("phnCDE", ["K02041", "K02044", "K02042"], "#777777")]  # fmt: skip
-    top = d_.get_ylim()[1] * 1.75  # gene rows sit in a band above the histogram
-    d_.set_ylim(0, top)
-    for gi, (gname, kos, col) in enumerate(groups):
-        v = pc.loc[kos, "rho_species_insitu"]
-        yv = top * (0.94 - 0.075 * gi)
-        d_.scatter(v, [yv] * len(v), s=16, color=col, zorder=3, lw=0)
-        d_.text(v.max() + 0.035, yv, gname, color=col, fontsize=6.3, va="center", ha="left")
-        say(f"d: {gname}: " + ", ".join(f"{short(names.get(k))} {pc.loc[k, 'rho_species_insitu']:+.3f}" for k in kos))
-    d_.axvline(0, color="#999999", lw=0.5)
-    d_.set_xlim(-0.45, 0.45)
-    d_.set_xlabel("Within-cruise ρ with in-situ phosphate\n(KO residual after species composition)")
-    d_.set_ylabel("Prokaryotic KOs")
-    say(f"d: null (prokaryotic KOs) median {nul.median():+.3f}, 5th pct {nul.quantile(0.05):+.3f}")
+    fr = pd.read_csv(RES / "pho_case" / "focal_residuals.csv", index_col=0)
+    fr = fr[fr["phosphate_insitu"].notna()]
+    fr = fr[fr.groupby("cruise")["cruise"].transform("size") >= 10]
+    xb = pd.cut(fr.groupby("cruise")["phosphate_insitu"].rank(pct=True), np.linspace(0, 1, 6), labels=False)
+    groups = [("Pho regulon", ["K07636", "K07657", "K02039", "K07659"], "#b35806", "-"),
+              ("pst transport", ["K02040", "K02037", "K02038", "K02036"], "#f1a340", "-"),
+              ("urease (ureAB)", ["K14048"], "#1b7837", "-"),
+              ("phnCDE", ["K02041", "K02044", "K02042"], "#8a8984", "--")]  # fmt: skip
+    d_.axhline(0, color="#222222", lw=0.8, ls=":", zorder=1)
+    xs = np.arange(5)
+    for gname, kos, col, ls in groups:
+        v = fr[kos].mean(1) / np.log(2)
+        v = v - v.groupby(fr["cruise"]).transform("mean")
+        m, se = v.groupby(xb).mean(), v.groupby(xb).sem()
+        d_.errorbar(xs, m, yerr=se, color=col, ls=ls, lw=1.4, marker="o", ms=3.5, capsize=0, elinewidth=0.8, label=gname, zorder=3)
+        say(f"d: {gname}: log2 residual by phosphate fifth " + ", ".join(f"{a:+.3f}" for a in m) + "; SE " + ", ".join(f"{a:.3f}" for a in se)
+            + "; % " + ", ".join(f"{(2 ** a - 1) * 100:+.0f}" for a in m))  # fmt: skip
+    say(f"d: {len(fr)} tiles, {fr['cruise'].nunique()} cruises; median phosphate by fifth (umol/kg) "
+        + ", ".join(f"{a:.3f}" for a in fr["phosphate_insitu"].groupby(xb).median()))  # fmt: skip
+    pct = [30, 20, 10, 0, -10, -20, -30]
+    d_.set_yticks([np.log2(1 + q / 100) for q in pct], [f"+{q}%" if q > 0 else ("0" if q == 0 else f"\u2212{-q}%") for q in pct])
+    d_.set_ylim(np.log2(0.68), np.log2(1.33))
+    d_.set_xticks(xs, ["lowest", "", "", "", "highest"])
+    d_.set_xlim(-0.3, 4.3)
+    d_.set_xlabel("In-situ phosphate\n(fifths, ranked within each cruise)")
+    d_.set_ylabel("Gene abundance vs expected\nfrom the species present")
+    d_.text(4.25, 0.012, "as expected", fontsize=6.3, color="#222222", ha="right", va="bottom")
+    d_.legend(loc="upper right", fontsize=6.3, frameon=False, handlelength=1.8, handletextpad=0.4, borderaxespad=0.2)
 
     # e. Synechococcus pigments
     e = ax["a"]

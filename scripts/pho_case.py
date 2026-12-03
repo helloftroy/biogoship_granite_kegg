@@ -19,7 +19,8 @@ correlation of residual and phosphate, and partial on temperature rank. Null = t
 Granite on the residual: LOCO ridge (32 Granite PCs, cv penalty) predicting the states-residual; held-out R2 (all KOs,
 for the percentile).
 
-Outputs: data/results/pho_case/{pho_case.csv (focal genes), all_kos.csv (every KO: the statistics), summary.txt}
+Outputs: data/results/pho_case/{pho_case.csv (focal genes), all_kos.csv (every KO: the statistics), summary.txt,
+         focal_residuals.csv (per tile: species residual of each focal gene, in-situ phosphate, cruise)}
 Usage: OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/pho_case.py
 """
 
@@ -140,6 +141,11 @@ def main():
     p_pisces = np.log10(np.maximum(pis.to_numpy(float), 0.02))
     say(f"{len(u)} tiles; in-situ phosphate {np.isfinite(p_insitu).sum()}, PISCES {np.isfinite(p_pisces).sum()}; "
         f"PISCES vs in-situ (log, tiles with both) r {pd.Series(p_insitu).corr(pd.Series(p_pisces)):.3f}")  # fmt: skip
+    # per-tile species residuals of the focal genes, for the Figure 3c line plot
+    fk = [k for k in FOCAL if k in kos]
+    ix = [list(kos).index(k) for k in fk]
+    pd.DataFrame({"cruise": cr, "phosphate_insitu": u["phosphate_umol_kg"].to_numpy(float), "temperature": temp,
+                  **{k: res_species[:, i] for k, i in zip(fk, ix)}}, index=u.index).round(5).to_csv(OUT / "focal_residuals.csv")  # fmt: skip
     t = pd.DataFrame(index=pd.Index(kos, name="ko"))
     dom = pd.read_csv(REPO / "data/results/ko_domain/ko_domain_reads.csv", index_col="ko").reindex(kos)
     t["domain"] = np.select([dom["euk_read_share"] > 0.9, dom["euk_read_share"] <= 0.1], ["eukaryotic", "prokaryotic"], "mixed")

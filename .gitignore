@@ -79,3 +79,6 @@ data/external/*/mapping/
 data/external/*/ko_pipeline/
 data/external/targets/
 data/external/packs/
+
+# Tara Pacific environmental context (Zenodo 6299409; 45 MB; re-download, see scripts/external_env.py)
+data/external/tara_pacific/source/env_context/

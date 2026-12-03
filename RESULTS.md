@@ -11235,3 +11235,123 @@ Proposed names (suggestion; the user decides):
 | c7 | Coastal Syn. / Ostreo. | Temperate spring bloom |
 | c6 | European coastal | Nearshore coastal |
 | c8 | Upwelling Roseobacter | Cool temperate coastal |
+
+### R95 addendum, part 2 (2026-12-03): do environment names hold sample by sample? External metadata added
+
+The user asked:
+- whether the names hold for every sample a state dominates (≥ 0.5 of the row), and how many such samples there are;
+- what "stratified", "oligotrophic" and "gyre" rest on;
+- for a comprehensive table.
+
+External metadata:
+- **Tara Pacific:** environmental context v2 (Lombard et al. 2023; Zenodo 10.5281/zenodo.6299409, "mean" file). All
+  81 samples match through the ENA sample alias. Columns: TSG / CTD temperature and salinity at 2 m, discrete surface
+  nitrate and phosphate, ACS / satellite chlorophyll, and Copernicus MLD.
+- **EMO BON:** the observatories' `*_water_measured.csv` logsheets. All 122 samples match. Coverage: temperature 110,
+  salinity 99, chlorophyll 90, nitrate 52, phosphate 51.
+- **JGI:** no measured metadata (no biosample links; GOLD needs a login).
+- **Uniform GLORYS / PISCES values** for all three external sets come from `cluster/model_fields_external.sbatch`
+  (CLUSTER.md P1, ready, not yet run).
+
+Scripts and outputs:
+- `scripts/external_env.py` writes `data/external/targets/external_env_insitu.csv`.
+- `scripts/state_profiles.py` writes `data/results/joint_nmf/{row_environment.csv, state_profiles.csv, state_profiles.txt}`.
+
+Variables per row:
+- Bio-GO-SHIP: in-situ temperature, salinity, nitrate+nitrite and phosphate; PISCES chlorophyll (in-situ chlorophyll
+  exists for only 178 samples); GLORYS MLD.
+- External sets: as listed above.
+- All rows: |lat| and coast distance.
+
+Rows where a state is ≥ 0.5 (1,404 NMF rows):
+
+| State | Bio-GO-SHIP | EMO BON | JGI | Tara | All |
+|---|---:|---:|---:|---:|---:|
+| c4 Tropical surface | 334 | 0 | 0 | 18 | 352 |
+| c5 Prochlorococcus | 1 | 0 | 0 | 0 | 1 |
+| c1 Oligotrophic gyre | 147 | 2 | 0 | 2 | 151 |
+| c3 ? | 75 | 0 | 0 | 0 | 75 |
+| c2 Cold productive | 65 | 0 | 0 | 0 | 65 |
+| c7 Coastal Syn. / Ostreo. | 10 | 0 | 0 | 0 | 10 |
+| c6 European coastal | 3 | 18 | 1 | 1 | 23 |
+| c8 Upwelling Roseobacter | 0 | 10 | 42 | 0 | 52 |
+| none ≥ 0.5 (mixtures) | 580 | 33 | 4 | 58 | 675 |
+
+So 675 of 1,404 rows (48 %) are mixtures; a name describes a state's core, not every sample that contains it.
+
+Dominant rows: median [10th–90th percentile] (n with the variable):
+
+| State | Temp °C | Salinity | NO3 µmol/L | PO4 µmol/kg | Chl mg/m³ | MLD m | \|lat\| | Coast km |
+|---|---|---|---|---|---|---|---|---|
+| c4 | 29.06 [25.90–30.57] (349) | 35.03 [32.73–36.16] (342) | 0.010 [0.000–0.110] (126) | 0.112 [0.000–0.171] (234) | 0.089 [0.066–0.139] (352) | 18.3 [10.8–46.4] (351) | 9.9 [1.8–26.1] | 695 [225–1236] |
+| c5 | 29.86 (1) | 35.17 | 0.000 | 0.113 | 0.092 | 17.2 | 6.8 | 1249 |
+| c1 | 23.69 [21.13–25.75] (151) | 36.41 [34.85–37.06] (148) | 0.000 [0.000–0.043] (17) | 0.162 [0.000–0.243] (27) | 0.070 [0.051–0.096] (150) | 17.7 [10.5–52.5] (149) | 29.4 [21.6–31.0] | 1207 [974–2634] |
+| c3 | 16.69 [15.20–17.61] (75) | 35.52 [35.34–35.79] (75) | – | 0.170 [0.126–0.192] (19) | 0.188 [0.159–0.259] (75) | 79.6 [36.8–125.1] (75) | 34.0 [31.3–34.0] | 1628 [1154–2250] |
+| c2 | 5.15 [−0.24–9.25] (65) | 32.53 [26.80–34.31] (65) | 15.23 [0.20–25.21] (26) | 1.079 [0.368–1.669] (30) | 0.416 [0.287–2.158] (65) | 14.3 [10.5–55.6] (65) | 66.0 [46.5–77.6] | 429 [71–1967] |
+| c7 | 13.65 [12.18–14.49] (10) | 35.65 [35.36–35.83] (10) | – | 0.332 [0.241–0.418] (4) | 0.373 [0.313–0.401] (10) | 11.8 [10.8–13.1] (10) | 47.7 [43.9–53.0] | 807 [687–889] |
+| c6 | 23.26 [16.08–27.43] (20) | 37.24 [24.01–39.79] (18) | 1.07 [0.01–42.70] (13) | 0.090 [0.050–1.456] (13) | 0.271 [0.078–2.252] (19) | 20.7 (4) | 40.8 [26.7–45.3] | 16 [2–142] |
+| c8 | 16.09 [11.35–17.55] (10) | 35.08 [18.27–36.30] (10) | 0.23 (2) | 0.13 (2) | 0.526 [0.214–3.981] (10) | – | 36.8 [36.8–48.1] | 76 [41–76] |
+
+Size fraction:
+- c6: 15 of 23 rows are the 3–200 µm fraction, 3 are 0.2–3 µm, and the rest are Bio-GO-SHIP or JGI.
+- c8: 42 rows are JGI (Monterey Bay 36, one position), 6 are 3–200 µm and 4 are 0.2–3 µm.
+
+Candidate names as thresholds (dominant rows meeting each, among those with the variable measured):
+
+| State | Criterion | Met |
+|---|---|---|
+| c4 | temperature ≥ 25 °C | 321 / 349 (92.0 %) |
+| c4 | nitrate < 1 µmol/L | 124 / 126 (98.4 %) |
+| c4 | chl < 0.2 | 338 / 352 (96.0 %) |
+| c4 | \|lat\| < 30 | 343 / 352 (97.4 %) |
+| c1 | salinity ≥ 35.5 | 93 / 148 (62.8 %) |
+| c1 | chl < 0.1 | 138 / 150 (92.0 %) |
+| c1 | nitrate < 1 | 17 / 17 (100 %) |
+| c1 | 20 ≤ \|lat\| ≤ 35 | 141 / 151 (93.4 %) |
+| c1 | coast > 500 km | 149 / 151 (98.7 %) |
+| c3 | 14–19 °C | 75 / 75 (100 %) |
+| c3 | MLD ≥ 30 m | 71 / 75 (94.7 %) |
+| c3 | 30 ≤ \|lat\| ≤ 35 | 75 / 75 (100 %) |
+| c2 | temperature < 10.5 °C | 65 / 65 (100 %) |
+| c2 | phosphate ≥ 0.3 | 30 / 30 (100 %) |
+| c2 | nitrate ≥ 1 | 16 / 26 (61.5 %) |
+| c2 | chl ≥ 0.25 | 64 / 65 (98.5 %) |
+| c2 | \|lat\| ≥ 45 | 64 / 65 (98.5 %) |
+| c7 | 11–15 °C | 10 / 10 (100 %) |
+| c7 | MLD < 15 m | 10 / 10 (100 %) |
+| c7 | 40 ≤ \|lat\| ≤ 55 | 10 / 10 (100 %) |
+| c7 | coast > 500 km | 10 / 10 (100 %) |
+| c6 | coast < 50 km | 19 / 23 (82.6 %) |
+| c6 | size fraction 3–200 µm | 15 / 23 (65.2 %) |
+| c8 | coast < 100 km | 52 / 52 (100 %) |
+| c8 | 30 ≤ \|lat\| ≤ 55 | 52 / 52 (100 %) |
+| c8 | temperature < 21 °C | 10 / 10 (100 %) |
+
+Conclusions:
+- **"Stratified" (c4) is dropped.** The mixed layer is shallow (median 18 m), but c1 (17.7 m), c2 (14.3 m) and c7
+  (11.8 m) are as shallow, so it does not set c4 apart.
+- **"Salty" (c1) is dropped:** only 62.8 % of its rows reach 35.5.
+- **"Nutrient-rich" (c2) is dropped:** 38 % of its rows with nitrate are below 1 µmol/L. All 30 rows with phosphate
+  are ≥ 0.3.
+- **"Gyre" (c1) is inferred from position only:** 20–35° latitude and more than 500 km offshore. No gyre boundary
+  was tested.
+- **"Oligotrophic"** here means nitrate below 1 µmol/L where measured and low chlorophyll.
+- **c5:** one dominant row, so it can only be described through fraction-weighted means and within-cruise correlation
+  (R95 addendum part 1).
+- **c6:** the environment varies widely (salinity 5.4–40.8, nitrate 0.01–45). What its rows share is being near the
+  shore (median 16 km) and mostly the large size fraction.
+- **c3 and c7:** each comes from a single cruise (I05-2023 and A16N-2023).
+- **c8:** 36 of 52 rows are one Monterey Bay position.
+
+Revised proposal (display numbers 1–8):
+
+| # | State | Proposed name |
+|---|---|---|
+| 1 | c4 | Warm, nitrate-depleted low latitudes |
+| 2 | c5 | Prochlorococcus |
+| 3 | c1 | Subtropical open ocean, lowest chlorophyll |
+| 4 | c3 | Cool, deep-mixed subtropical |
+| 5 | c2 | Cold, phosphate-replete high latitudes |
+| 6 | c7 | Cool-temperate open ocean |
+| 7 | c6 | Nearshore, large size fraction |
+| 8 | c8 | Temperate coastal |

@@ -30,6 +30,21 @@ The user's two cautions (keep both in every analysis):
 
 ## Status
 
+### Decisions 2026-12-03 (user, after R111)
+- **More tiles first** (the slow step). Cloudy points get retried. **All seasons, cloud-free, beats all years**: per
+  anchor, one clear overpass in each of DJF / MAM / JJA / SON from any year 2019-2024. Summer and winter in one region
+  may need different sampling.
+- **Coasts before open ocean.** All coasts are expected to need more sampling than the open ocean, some coasts more than
+  others; not knowable until more data are in. Coastal stratum: 400 anchors 5-100 km offshore.
+- **Domain classifier dropped.**
+- **Model, next discussion:** PCA / clustering on the Granite embeddings themselves first (where the ocean's tiles
+  sit), rather than starting from distances to Bio-GO-SHIP.
+- Set up as CLUSTER.md X10 (`scripts/build_seasonal_reference.py`, `rank_seasonal_days.py`, `plan_seasonal_round.py`,
+  `search_seasonal_products.py`, `cluster/seasonal_tiles.sbatch`; points in `data/external/seasonal_reference/points.csv`).
+  Note: a tile must be >= 80% clear open water, so a coastal point's tile can move up to 20 km offshore
+  (MAX_OFFSET_KM); the nearshore band (< ~10 km) is reachable only where the window fits.
+
+
 All-OSTIA switch (2026-12-03): set `BGS_SST=ostia` to run any coverage script on the all-OSTIA Bio-GO-SHIP / external embeddings (`scripts/sst_variant.py`); outputs go to `*_ostia` folders. Default (unset) is the paper's sst_l4.
 
 | Step | State |
@@ -37,7 +52,7 @@ All-OSTIA switch (2026-12-03): set `BGS_SST=ostia` to run any coverage script on
 | 3. Error vs distance (existing embeddings) | **done**: RESULTS.md R106 and its addendum |
 | 3b. Offset check: is the extra external error the dataset offset? | **done**: R107 (`scripts/coverage_offset.py`, figure `coverage_error_offset.png`). Mostly a set-level constant, made of states missing from training (c8, c6), not shown to be technical; EMO BON's rest is per station |
 | 3c. Error classifier (logistic, leave one dataset out) | **done**: R108 (`scripts/coverage_error_classifier.py`). Flags unfamiliar sets (pooled external AUC 0.89-0.91) but no better than d_bio alone; weak within a dataset (AUC 0.5-0.67) |
-| 3d. Domain classifier, Bio-GO-SHIP vs reference tiles | **done**: R111 (`scripts/coverage_domain.py`, all-OSTIA). Domain AUC 0.56-0.59 (sampled and clear open ocean barely separable); ranks external errors worse than d_bio (AUC 0.50-0.74 vs 0.72-0.90). Use d_bio as the coverage score |
+| 3d. Domain classifier, Bio-GO-SHIP vs reference tiles | **dropped** (user, 2026-12-03); was: R111 (`scripts/coverage_domain.py`, all-OSTIA). Domain AUC 0.56-0.59 (sampled and clear open ocean barely separable); ranks external errors worse than d_bio (AUC 0.50-0.74 vs 0.72-0.90). Use d_bio as the coverage score |
 | 1. Reference draw: site list | **done**: 6,000 points, `scripts/build_ocean_reference.py`, committed in `data/external/ocean_reference/` |
 | 1. Reference draw: tiles and embeddings on Morrill | **switched to all-OSTIA SST, no SLSTR download** (user, 2026-12-02): cancel the running job, resubmit with `NO_SST=1 OSTIA_ONLY=1` (CLUSTER.md X8). Embed job follows it |
 | 1b. All-OSTIA control of Bio-GO-SHIP, FAIRe and external tiles | **done**: R110. Shift ~13% of the neighbour distance, undetectable (AUC 0.52-0.535), skill unchanged. Use `embeddings_sst_ostia` on both sides for the coverage runs |

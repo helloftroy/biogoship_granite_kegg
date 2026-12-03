@@ -10994,3 +10994,62 @@ reference −0.05, Bio-GO-SHIP (out of fold) −0.11.
   - But it answers a different question. "Where the satellite model is wrong, phosphate explains it" motivates the
     PISCES phosphate gain of Figure 3b. It does not show the response is beyond community composition, because Granite
     can also miss a community change.
+
+## R112. Method note: seasonal, cloud-free reference draw with a coastal stratum (CLUSTER.md X10; 2026-12-03; coverage project)
+
+**Why.** R111 showed the limits of X8:
+- one random day per anchor;
+- 61% of imageable points cloudy;
+- each anchor seen in one season;
+- 41 of 1,810 clear tiles within 50 km of the coast.
+
+**The user's decisions.**
+- More tiles first.
+- All seasons cloud-free rather than all years.
+- Coasts before open ocean.
+- Domain classifier dropped.
+- The model to be discussed next: PCA / clusters on the Granite embeddings themselves.
+
+**Points** (`scripts/build_seasonal_reference.py`, seed 1; `data/external/seasonal_reference/points.csv`): 7,800 points
+in 650 anchors, 12 points each (an anchor and 11 companions).
+
+| Stratum | Anchors | Points | Placement | Distance to coast, km (quartiles) |
+|---|---|---|---|---|
+| Coastal | 400 | 4,800 | Uniform by area 5–100 km from the Natural Earth 10 m coast, abs(lat) ≤ 70°, companions within 250 km in the same band | 25.3 / 47.9 / 73.4 |
+| Open | 250 | 3,000 | A random subset of the 500 X8 anchors, same points | 217.6 / 487.3 / 915.9 |
+
+Points by abs(lat) band:
+
+| abs(lat) band | Coastal | Open |
+|---|---|---|
+| 0–15° | 1,738 | 1,006 |
+| 15–30° | 1,246 | 708 |
+| 30–45° | 769 | 573 |
+| 45–60° | 557 | 377 |
+| 60–75° | 490 | 295 |
+| ≥ 75° | 0 | 41 |
+
+The coastal stratum leans tropical because archipelagos (Indonesia, the Philippines) hold much area within 100 km of a
+coast. Oceanic islands count as coastal by distance.
+
+**Choosing days.**
+- The tiled OL_2_WFR scenes carry no cloud attribute in the catalogue. The level-1 frame of the same overpass
+  (OL_1_EFR) carries `brightCover` (% bright pixels: cloud, ice, glint; frame ~1,200 km).
+- Per anchor: all EFR frames from 2019 to 2024 with brightCover ≤ 35. If a season has fewer than 10, the anchor is
+  re-queried with ≤ 70.
+- Per (anchor, season): the clearest frame first. Retries go on the next clearest, ≥ 10 days from earlier tries, while
+  fewer than 6 of 12 points have a clear tile, up to 3 tries.
+- Only that overpass is searched: OL_2_WFR frames from 4 min before to 4 min after the EFR frame, in the bounding box of
+  the anchor's points.
+- SST is all-OSTIA as in X8.
+
+**Live test on 4 anchors** (2 coastal, 2 open), from the Mac:
+- 15 of 16 anchor-seasons had candidates. One open-ocean anchor has none in one season, probably polar night or ice.
+- At ≤ 60: median 469 candidate frames per anchor-season (quartiles 450 / 469 / 487). At ≤ 35: quartiles 200.5 /
+  282.5 / 334.75.
+- brightCover of the clearest frame per anchor-season, quartiles: 3.5 / 6.0 / 9.5.
+- 1.27–1.33 WFR scenes per try (X8: 2.3 per anchor-day with a ±0.5-day window).
+- Catalogue time:
+  - ranking about 50 s per anchor serial, 12 s with 3 workers (about 2 h for 650 anchors);
+  - scene search about 5 s per try.
+- Round 1 plans up to 2,600 tries (650 anchors × 4 seasons), about 3,400 scenes against X8's 1,152.

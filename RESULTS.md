@@ -11136,3 +11136,102 @@ expected error per cluster (or per tile), not the ratio. Limits: error labels ex
 1,215 Bio-GO-SHIP tiles and 189 external tiles), so the error of an unsampled cluster must be predicted from its
 features. The reference here is open-ocean X8 only (41 coastal tiles), so the coastal end of the space is thin; redo
 with X10.
+
+## R95 addendum (2026-12-03): environment-based names for the joint k = 8 states (current paper)
+
+Request: name the states by their physical and oceanographic setting rather than by their taxa. Keep a taxon in the
+name only where one dominates. Script: `scripts/state_environment.py`; outputs
+`data/results/joint_nmf/state_environment.{csv,txt}` (gitignored).
+
+Variables:
+- In situ: temperature, phosphate and nitrate+nitrite.
+- GLORYS: salinity and mixed-layer depth (MLD).
+- PISCES: chlorophyll and NPP (mg C m⁻³ d⁻¹).
+- Position: |latitude| and distance to the nearest coast, from Natural Earth 110 m land. Small islands are missing, so
+  Tara distances are overstated.
+
+Model fields are available only for Bio-GO-SHIP. External rows are described by position only. A state "dominates" a
+tile when its fraction is ≥ 0.5.
+
+Bio-GO-SHIP, median over the tiles where the state dominates:
+
+| State | Current name | n dominant | SST °C | PO4 µmol/kg | NO3 µmol/L | Salinity | MLD m | Chl mg/m³ | NPP | \|lat\| | Coast km |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| c4 | Tropical surface | 334 | 29.09 | 0.115 | 0.007 | 35.09 | 18.2 | 0.089 | 1.80 | 10.0 | 696 |
+| c5 | Prochlorococcus | 1 | 29.86 | 0.113 | 0.000 | 34.82 | 17.2 | 0.092 | 2.85 | 6.8 | 1249 |
+| c1 | Oligotrophic gyre | 147 | 23.69 | 0.162 | 0.000 | 36.36 | 17.8 | 0.070 | 0.68 | 29.2 | 1207 |
+| c3 | ? | 75 | 16.69 | 0.170 | – | 35.63 | 79.6 | 0.188 | 3.47 | 34.0 | 1628 |
+| c2 | Cold productive | 65 | 5.15 | 1.079 | 15.23 | 33.08 | 14.3 | 0.416 | 5.50 | 66.0 | 429 |
+| c7 | Coastal Syn. / Ostreo. | 10 | 13.65 | 0.332 | – | 35.59 | 11.8 | 0.373 | 13.33 | 47.7 | 807 |
+| c6 | European coastal | 3 | 23.17 | 0.025 | 0.010 | 36.13 | 19.9 | 0.068 | 0.71 | 26.1 | 1151 |
+| c8 | Upwelling Roseobacter | 0 | – | – | – | – | – | – | – | – | – |
+
+Fraction-weighted means over all Bio-GO-SHIP tiles:
+
+| State | SST °C | PO4 | NO3 | Salinity | MLD m | Chl | NPP | \|lat\| |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| c4 | 27.04 | 0.123 | 0.666 | 35.16 | 24.2 | 0.126 | 3.77 | 15.7 |
+| c5 | 25.19 | 0.116 | 0.522 | 35.60 | 27.1 | 0.102 | 2.39 | 19.7 |
+| c1 | 23.44 | 0.130 | 0.735 | 35.88 | 27.8 | 0.105 | 2.19 | 26.0 |
+| c3 | 19.17 | 0.201 | 2.809 | 35.62 | 55.2 | 0.214 | 5.67 | 30.1 |
+| c2 | 10.52 | 0.708 | 9.243 | 33.29 | 25.5 | 0.580 | 8.47 | 52.0 |
+| c7 | 19.96 | 0.265 | 3.340 | 35.44 | 29.2 | 0.223 | 7.20 | 31.0 |
+| c6 | 23.62 | 0.229 | 3.119 | 35.15 | 23.8 | 0.218 | 6.19 | 24.9 |
+| c8 | 15.46 | 0.590 | 8.333 | 33.84 | 24.3 | 0.669 | 11.50 | 41.7 |
+
+Within-cruise Spearman correlation of the state fraction with each variable (median over cruises with ≥ 10 tiles):
+
+| State | SST | PO4 | NO3 | Salinity | MLD | Chl | NPP | \|lat\| | Coast |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| c4 | 0.66 | −0.50 | −0.14 | −0.05 | −0.23 | 0.03 | 0.09 | −0.59 | −0.26 |
+| c5 | 0.30 | −0.20 | −0.17 | 0.28 | 0.04 | −0.30 | −0.30 | −0.34 | 0.26 |
+| c1 | −0.07 | −0.34 | −0.21 | 0.39 | 0.33 | −0.56 | −0.53 | 0.08 | 0.39 |
+| c3 | −0.43 | 0.27 | 0.02 | 0.17 | 0.25 | 0.02 | 0.11 | 0.29 | 0.12 |
+| c2 | −0.63 | 0.42 | 0.02 | −0.33 | 0.05 | 0.22 | 0.14 | 0.62 | −0.21 |
+| c7 | −0.31 | 0.26 | 0.24 | −0.33 | −0.11 | 0.34 | 0.48 | 0.25 | −0.20 |
+| c6 | 0.20 | −0.04 | 0.23 | −0.07 | −0.32 | 0.26 | 0.24 | −0.04 | −0.34 |
+| c8 | −0.28 | 0.10 | 0.22 | −0.10 | 0.01 | 0.23 | 0.11 | 0.17 | −0.13 |
+
+Where each state dominates, and where it sits in the external rows (fraction-weighted |lat|; coast distance; share of
+weight within 50 km of a coast; top external sections by mean fraction):
+
+| State | Dominant Bio-GO-SHIP cruises | External \|lat\| / coast km / < 50 km share | Top external sections |
+|---|---|---|---|
+| c4 | I07N 128, I09N 49, C13.5/A13.5 44, GOMECC4 30, I09N-2025 28 | 15.7 / 1348 / 0.17 | Tara I22 0.64, I25 0.61, I31 0.61 |
+| c5 | I07N 1 | 13.7 / 1867 / 0.05 | Tara I15 0.28, I18 0.27, I14 0.26 |
+| c1 | C13.5/A13.5 60, P02-2022 44, P18 12, A16N-2023 10 | 22.2 / 1639 / 0.27 | EMO BON HCMR-1 0.43, Tara I08 0.42 |
+| c3 | I05-2023 75 (only cruise) | 19.0 / 1787 / 0.22 | Tara I13 0.27, I16 0.18 |
+| c2 | HLY2202 30, P18 15, A13.5-2024 9, I08S-2024 8 | 38.0 / 435 / 0.65 | JGI North Sea 0.36, JGI S Atlantic 0.36, EMO BON OSD74 0.26 |
+| c7 | A16N-2023 10 | 30.0 / 502 / 0.42 | Tara I32 0.27, I27 0.25 |
+| c6 | 3 tiles (A16N, GOMECC4, P02) | 38.0 / 112 / 0.90 | JGI Marineland (Florida) 0.80, Tara I28 0.74, EMO BON OSD74 0.55 |
+| c8 | none | 39.6 / 79 / 0.41 | JGI Monterey Bay 0.77, JGI North Sea 0.60, EMO BON EMT21 0.57 |
+
+Notes:
+- I05-2023 sampled 30.6–34.8 °S, 30–114 °E, from 2023-07-22 to 2023-09-10, in austral winter. c3 is therefore the
+  southern subtropical Indian Ocean in winter: cooler water (16.7 °C) and a mixed layer about 4× deeper than any other
+  state's (80 m against 12–20 m).
+- Within other cruises, c3 also rises toward colder water (ρ −0.43), higher latitude (+0.29) and a deeper mixed layer
+  (+0.25), so the pattern is not only one cruise. Its taxa are Prochlorococcus_B and _A with MGIIb.
+- Caveat: c3 dominates on a single cruise, so a cruise or batch effect cannot be excluded.
+- A16N-2023 sampled from 2023-03-07 to 2023-05-07. c7 dominates at about 48 °N in spring, in a shallow mixed layer
+  (12 m) with the highest NPP of any state (13.3). It is not coastal: the median distance from the coast is 807 km.
+- c6 is not European. Its strongest section is JGI Marineland (Florida, 0.80), and 90 % of its external weight is
+  within 50 km of a coast.
+- c8 dominates no Bio-GO-SHIP tile. It is coastal and cool-temperate (Monterey Bay, the North Sea, EMO BON). Only
+  Monterey Bay is an upwelling site.
+- c5 dominates only one tile and is a mixing component. It rises with SST (+0.30) and falls with chlorophyll (−0.30).
+  Prochlorococcus_A is 0.26 of its loading, the only single-taxon dominance among the eight states, so the taxon name
+  is kept.
+
+Proposed names (suggestion; the user decides):
+
+| State | Current | Proposed |
+|---|---|---|
+| c4 | Tropical surface | Warm stratified tropics |
+| c5 | Prochlorococcus | Warm oligotrophic (Prochlorococcus) |
+| c1 | Oligotrophic gyre | Salty subtropical gyre |
+| c3 | ? | Winter-mixed subtropical |
+| c2 | Cold productive | Cold, nutrient-rich high latitudes |
+| c7 | Coastal Syn. / Ostreo. | Temperate spring bloom |
+| c6 | European coastal | Nearshore coastal |
+| c8 | Upwelling Roseobacter | Cool temperate coastal |

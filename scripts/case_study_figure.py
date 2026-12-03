@@ -167,9 +167,12 @@ def main():
     pct = [30, 20, 10, 0, -10, -20, -30]
     d_.set_yticks([np.log2(1 + q / 100) for q in pct], [f"+{q}%" if q > 0 else ("0" if q == 0 else f"\u2212{-q}%") for q in pct])
     d_.set_ylim(np.log2(0.68), np.log2(1.33))
-    d_.set_xticks(xs, ["lowest", "", "", "", "highest"])
+    pmed = fr["phosphate_insitu"].groupby(xb).median()
+    d_.set_xticks(xs, [f"{v:.2f}" for v in pmed])
+    say("d: phosphate IQR by fifth (umol/kg) " + ", ".join(f"{a:.3f}-{b:.3f}" for a, b in zip(fr["phosphate_insitu"].groupby(xb).quantile(0.25),
+                                                                                     fr["phosphate_insitu"].groupby(xb).quantile(0.75))))  # fmt: skip
     d_.set_xlim(-0.3, 4.3)
-    d_.set_xlabel("In-situ phosphate\n(fifths, ranked within each cruise)")
+    d_.set_xlabel("In-situ phosphate (µmol/kg)\nmedian of each fifth within cruise")
     d_.set_ylabel("Gene abundance vs expected\nfrom the species present")
     d_.text(4.25, 0.012, "as expected", fontsize=6.3, color="#222222", ha="right", va="bottom")
     d_.legend(loc="upper right", fontsize=6.3, frameon=False, handlelength=1.8, handletextpad=0.4, borderaxespad=0.2)

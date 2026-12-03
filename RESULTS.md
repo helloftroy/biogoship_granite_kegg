@@ -10965,3 +10965,12 @@ reference −0.05, Bio-GO-SHIP (out of fold) −0.11.
   - Area never imaged (0.219: polar night, sea ice, 2016–18 swath gaps).
   - Persistently cloudy high latitudes, which rest on few clear tiles (P(clear | imageable) < 0.2 poleward of 50°).
   - A coastal reference draw is the needed next step for the sampling question where it matters most.
+- **Real units on the x-axis (2026-12-03, user request).** The ticks now give each fifth's median phosphate:
+  0.07, 0.08, 0.12, 0.14, 0.18 µmol/kg. Phosphate IQR by fifth: 0.037–0.100, 0.000–0.120, 0.029–0.138, 0.090–0.166,
+  0.159–0.472. The fifths are formed within cruises, so in absolute units they overlap.
+- **A true absolute axis was tested and not used.** Bins of absolute phosphate (edges 0.025, 0.05, 0.08, 0.12, 0.16,
+  0.25, 0.5; 32–92 tiles and 5–7 cruises per bin) are dominated by a few cruises each.
+  - With cruise centring, Pho regulon by bin: +0.12, +0.09, +0.25, −0.03, −0.08, −0.19, −0.15, +0.01. Urease is flat
+    until the top bin (−1.30).
+  - Without centring: Pho regulon +0.48, +0.44, +0.21, −0.34, −0.60, −0.51, +0.07, −0.19. phnCDE also falls (+0.28 →
+    −0.55), which marks cruise confounding: P18 and HLY2202-2022 hold most high-phosphate tiles.

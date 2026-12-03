@@ -35,9 +35,10 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 import few_shot_external as fs  # noqa: E402
 import main_model as mm  # noqa: E402
+import sst_variant as sv  # noqa: E402
 from water_mass_test import features  # noqa: E402
 
-OUT = REPO / "data" / "results" / "coverage"
+OUT = REPO / "data" / "results" / ("coverage" + sv.SUFFIX)
 EXT = REPO / "data" / "external"
 K = 5
 LOG: list = []
@@ -107,7 +108,7 @@ def main():
     bio_b = (xb - xm) @ B
     for st, lab in fs.SETS.items():
         D = fs.load_set(st, lab, kos, feat, W8)
-        E = np.load(EXT / st / "embeddings_sst_l4" / "tile_embeddings.npy")[D["meta"]["date"].astype(int).to_numpy()]
+        E = sv.ext_embeddings(EXT, st)[D["meta"]["date"].astype(int).to_numpy()]
         ps = fs.wridge(xb, Y["states"], D["x"], pen["states"])
         pk = fs.wridge(xb, Y["KO"], D["x"], pen["KO"])
         d32, d32_1 = knn_dist(xb, D["x"])

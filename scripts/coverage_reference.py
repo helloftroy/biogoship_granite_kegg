@@ -48,6 +48,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts"), str(REPO / "figures")]
 import few_shot_external as fs  # noqa: E402
 import main_model as mm  # noqa: E402
+import sst_variant as sv  # noqa: E402
 from coverage_error import knn_dist, state_coef  # noqa: E402
 from make_cruise_line import land_rings  # noqa: E402
 from offset_causes import NAMES  # noqa: E402
@@ -96,8 +97,9 @@ def bgs_setup():
         xm, _, B = state_coef(xb[tr], S[tr], pen)
         lco_dbio[te] = knn_dist((xb[tr] - xm) @ B, (xb[te] - xm) @ B)[0]
     xm, ym, B = state_coef(xb, S, pen)
-    raw = raw_features(unit["tile_path"], [REPO / "data" / "embeddings_sst_l4" / "tile_raw_features.csv",
-                                          REPO / "data" / "faire" / "embeddings_sst_l4" / "tile_raw_features.csv"])  # fmt: skip
+    tp = unit["tile_path"].str.replace("/tiles_sst_l4/", "/tiles_sst_ostia/", regex=False) if sv.SST == "ostia" else unit["tile_path"]
+    raw = raw_features(tp, [REPO / "data" / sv.EMB_DIR / "tile_raw_features.csv",
+                            REPO / "data" / "faire" / sv.EMB_DIR / "tile_raw_features.csv"])  # fmt: skip
     return dict(ks=ks, kos=d["kos"], W8=W8, feat=feat, xb=xb, bio_off=(xm, B), bio=(xb - xm) @ B, pred=ym + (xb - xm) @ B,
                 unit=unit, cr=cr, rmse=lco_rmse, dbio_lco=lco_dbio, raw=raw.reset_index(drop=True))  # fmt: skip
 
@@ -166,7 +168,7 @@ def main():
     ap.add_argument("--set", default="ocean_reference")
     ap.add_argument("--root", type=Path, default=EXT)
     a = ap.parse_args()
-    out = REPO / "data" / "results" / "coverage_reference" / a.set
+    out = REPO / "data" / "results" / "coverage_reference" / (a.set + sv.SUFFIX)
     out.mkdir(parents=True, exist_ok=True)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 40)

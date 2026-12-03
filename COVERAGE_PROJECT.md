@@ -30,16 +30,18 @@ The user's two cautions (keep both in every analysis):
 
 ## Status
 
+All-OSTIA switch (2026-12-03): set `BGS_SST=ostia` to run any coverage script on the all-OSTIA Bio-GO-SHIP / external embeddings (`scripts/sst_variant.py`); outputs go to `*_ostia` folders. Default (unset) is the paper's sst_l4.
+
 | Step | State |
 |---|---|
 | 3. Error vs distance (existing embeddings) | **done**: RESULTS.md R106 and its addendum |
 | 3b. Offset check: is the extra external error the dataset offset? | **done**: R107 (`scripts/coverage_offset.py`, figure `coverage_error_offset.png`). Mostly a set-level constant, made of states missing from training (c8, c6), not shown to be technical; EMO BON's rest is per station |
 | 3c. Error classifier (logistic, leave one dataset out) | **done**: R108 (`scripts/coverage_error_classifier.py`). Flags unfamiliar sets (pooled external AUC 0.89-0.91) but no better than d_bio alone; weak within a dataset (AUC 0.5-0.67) |
-| 3d. Domain classifier, Bio-GO-SHIP vs reference tiles | **script ready, tested on the mock**: `scripts/coverage_domain.py` (logistic, quadratic logistic, boosting; raw32 and bio space; out-of-fold by cruise / anchor; checks against external errors and d_bio). Needs X8 |
+| 3d. Domain classifier, Bio-GO-SHIP vs reference tiles | **done**: R111 (`scripts/coverage_domain.py`, all-OSTIA). Domain AUC 0.56-0.59 (sampled and clear open ocean barely separable); ranks external errors worse than d_bio (AUC 0.50-0.74 vs 0.72-0.90). Use d_bio as the coverage score |
 | 1. Reference draw: site list | **done**: 6,000 points, `scripts/build_ocean_reference.py`, committed in `data/external/ocean_reference/` |
 | 1. Reference draw: tiles and embeddings on Morrill | **switched to all-OSTIA SST, no SLSTR download** (user, 2026-12-02): cancel the running job, resubmit with `NO_SST=1 OSTIA_ONLY=1` (CLUSTER.md X8). Embed job follows it |
 | 1b. All-OSTIA control of Bio-GO-SHIP, FAIRe and external tiles | **done**: R110. Shift ~13% of the neighbour distance, undetectable (AUC 0.52-0.535), skill unchanged. Use `embeddings_sst_ostia` on both sides for the coverage runs |
-| 2. Partition, area vs sample share, cloud accounting | **script ready, tested on a mock**: `scripts/coverage_reference.py` (next steps 1-7 below). Run it once X8's files are back; maps and figure still to write |
+| 2. Partition, area vs sample share, cloud accounting | **done**: R111 (`scripts/coverage_reference.py`, map `figures/output/coverage_reference_map.png`, run with `BGS_SST=ostia`). Clear open ocean is covered like a held-out cruise (d_bio quartiles 0.041/0.056/0.081 vs 0.039/0.054/0.079); under-sampled regions: subantarctic Atlantic/Indian, eastern tropical Pacific, NW Atlantic slope, NE Pacific, winter subtropical NE Atlantic. Draw has almost no coastal tiles (41 within 50 km): a coastal reference draw is the next step |
 
 ## Definitions (exactly as implemented in `scripts/coverage_error.py`)
 

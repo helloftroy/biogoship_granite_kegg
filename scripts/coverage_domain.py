@@ -43,6 +43,7 @@ from sklearn.preprocessing import FunctionTransformer, StandardScaler
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 import few_shot_external as fs  # noqa: E402
+import sst_variant as sv  # noqa: E402
 from coverage_reference import EXT, bgs_setup, cloud_weights, load_reference  # noqa: E402
 
 LOG: list = []
@@ -79,7 +80,7 @@ def main():
     ap.add_argument("--set", default="ocean_reference")
     ap.add_argument("--root", type=Path, default=EXT)
     a = ap.parse_args()
-    out = REPO / "data" / "results" / "coverage_reference" / a.set
+    out = REPO / "data" / "results" / "coverage_reference" / (a.set + sv.SUFFIX)
     out.mkdir(parents=True, exist_ok=True)
 
     B = bgs_setup()
@@ -96,7 +97,7 @@ def main():
 
     # external rows, same order as data/results/coverage/tile_distance_error_offset.csv (R107)
     xe = np.vstack([fs.load_set(st, lab, B["kos"], B["feat"], B["W8"])["x"] for st, lab in fs.SETS.items()])
-    R = pd.read_csv(REPO / "data" / "results" / "coverage" / "tile_distance_error_offset.csv")
+    R = pd.read_csv(REPO / "data" / "results" / ("coverage" + sv.SUFFIX) / "tile_distance_error_offset.csv")
     Rb, Re = R[R["set"] == "Bio-GO-SHIP"].reset_index(drop=True), R[R["set"] != "Bio-GO-SHIP"].reset_index(drop=True)
     assert len(Re) == len(xe) and len(Rb) == nb
     ext_space = {"raw32": xe, "bio": (xe - xm) @ Bc}

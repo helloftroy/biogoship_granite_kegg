@@ -39,9 +39,10 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 import few_shot_external as fs  # noqa: E402
 import main_model as mm  # noqa: E402
+import sst_variant as sv  # noqa: E402
 from water_mass_test import features  # noqa: E402
 
-OUT = REPO / "data" / "results" / "coverage"
+OUT = REPO / "data" / "results" / ("coverage" + sv.SUFFIX)
 EXT = REPO / "data" / "external"
 ORDER = ["Bio-GO-SHIP", "Tara Pacific", "JGI other sites", "EMO BON", "Monterey Bay"]
 FEATS = {"d_bio": ["d_bio"], "d_raw512": ["d_raw512"], "recon": ["recon"], "d_bio + d_raw512": ["d_bio", "d_raw512"],
@@ -80,7 +81,7 @@ def main():
     recs = [rec]
     for st, lab in fs.SETS.items():
         D = fs.load_set(st, lab, d["kos"], feat, W8)
-        E = np.load(EXT / st / "embeddings_sst_l4" / "tile_embeddings.npy")[D["meta"]["date"].astype(int).to_numpy()]
+        E = sv.ext_embeddings(EXT, st)[D["meta"]["date"].astype(int).to_numpy()]
         recs.append(recon_error(emb, E))
     R = pd.read_csv(OUT / "tile_distance_error_offset.csv")
     R["recon"] = np.concatenate(recs)

@@ -46,6 +46,7 @@ from sklearn.preprocessing import StandardScaler
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 import main_model as mm  # noqa: E402
+import sst_variant as sv  # noqa: E402
 from water_mass_test import features  # noqa: E402
 
 EXT = REPO / "data" / "external"
@@ -101,7 +102,7 @@ def load_set(st, lab, kos, feat, W8):
     meta = pd.DataFrame({"section": smp.groupby(grp)["section"].first(), "fraction": frac.groupby(grp).first(),
                          "time": pd.to_datetime(smp["time_utc"]).groupby(grp).mean()}).loc[T.index]  # fmt: skip
     meta["date"] = T.index.str.split("|").str[0]  # one water sample = one tile row (both fractions share it)
-    E = np.load(EXT / st / "embeddings_sst_l4" / "tile_embeddings.npy")
+    E = sv.ext_embeddings(EXT, st)
     x = feat(E[meta["date"].astype(int).to_numpy()])
     S = W8.loc[[f"{lab}|{i}" for i in T.index]].to_numpy()
     return {"x": x, "KO": T.to_numpy(), "states": S, "meta": meta.reset_index(drop=True)}

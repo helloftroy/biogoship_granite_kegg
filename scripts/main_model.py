@@ -50,6 +50,7 @@ from sklearn.preprocessing import SplineTransformer
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 from domain_split_models import EMB, NOVASEQ_6000  # noqa: E402
+import sst_variant as sv  # noqa: E402
 from mld_platform_partition import replicate_noise  # noqa: E402
 from screen_ko_predictability import ALPHAS, metadata_features  # noqa: E402
 from tune_figure_kos import build, load, ridge_path  # noqa: E402
@@ -88,6 +89,7 @@ def setup(tname, fs, ks):
     path = TARGETS[tname]
     kos = pd.read_csv(path, nrows=0).columns.drop("sample_key").tolist()
     emb, temp, sat, y, cr, unit, rows = load(argparse.Namespace(targets=path, embeddings_dirs=EMB), kos, return_rows=True)
+    emb = sv.swap_bgs(emb, unit, EMB)  # BGS_SST=ostia: all-OSTIA embeddings of the same tiles (scripts/sst_variant.py)
     tile = lambda s: s.reindex(rows["sample_id"]).set_axis(rows.index).groupby(rows["tile_key"]).mean().reindex(unit.index)  # noqa: E731
     mld = tile(fs["mld_mean30"])
     mld = mld.fillna(mld.median()).to_numpy()[:, None]

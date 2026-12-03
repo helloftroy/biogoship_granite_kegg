@@ -30,10 +30,11 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 import few_shot_external as fs  # noqa: E402
 import main_model as mm  # noqa: E402
+import sst_variant as sv  # noqa: E402
 from coverage_error import knn_dist, state_coef  # noqa: E402
 from water_mass_test import features  # noqa: E402
 
-OUT = REPO / "data" / "results" / "coverage"
+OUT = REPO / "data" / "results" / ("coverage" + sv.SUFFIX)
 EXT = REPO / "data" / "external"
 LOG: list = []
 
@@ -91,7 +92,7 @@ def main():
     for st, lab in fs.SETS.items():
         D = fs.load_set(st, lab, kos, feat, W8)
         m = D["meta"]
-        E = np.load(EXT / st / "embeddings_sst_l4" / "tile_embeddings.npy")[m["date"].astype(int).to_numpy()]
+        E = sv.ext_embeddings(EXT, st)[m["date"].astype(int).to_numpy()]
         name = np.array([lab if st != "jgi_flinkstrom" else ("Monterey Bay" if s == "JGI_MontereyBay" else "JGI other sites") for s in m["section"]])
         grp = np.char.add(name.astype(str), ("|" + m["fraction"].astype(str)).to_numpy()) if st == "emo_bon" else name
         parts.append(dict(set=name, group=grp, section=m["section"].astype(str).to_numpy(), fraction=m["fraction"].astype(str).to_numpy(),

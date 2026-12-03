@@ -10769,3 +10769,199 @@ Checks:
   is used.
 - **Pooled absolute phosphate bins** (not used) were non-monotonic, and the high-phosphate bins held 8–21 tiles from
   few cruises.
+
+## R111. Ocean reference draw (X8): Bio-GO-SHIP covers the clear open ocean about as well as one cruise is covered by the other twelve (2026-12-03; coverage project)
+
+**Data.** X8 (CLUSTER.md) drew 6,000 random ocean points, area-weighted: 500 anchors at random days from 2016-06 to
+2025-06, each with 12 points that share the day. Tiles were cut with all-OSTIA SST (R109). The SST log confirms it:
+- All 2,044 tiles have `sst_source` none, 0 SLSTR pixels, offset kind `default` (−0.142 K).
+- 7 tiles have SST valid fraction < 0.5.
+- 1,810 points have a best clear tile with an embedding.
+
+**Points without a status row.** 1,316 points (58 whole anchors; 134 more anchors partly) have no row in
+site_tile_status, meaning no daytime OLCI scene on the day.
+- Share with a status row: 0.57 in 2016, 0.50 in 2017, 0.51 in 2018, then 0.85 to 0.98 from 2019 on.
+- This fits single-satellite (Sentinel-3A) swath gaps before Sentinel-3B was fully operational.
+- They count as not imageable.
+
+**Variant.** Bio-GO-SHIP and the external sets use their all-OSTIA embeddings (`BGS_SST=ostia`,
+`scripts/sst_variant.py`): the same tiles, rows checked by tile_id, so all three sides share one SST source.
+- R106–R108 were rerun in this variant: `scripts/coverage_{error,offset,error_classifier}.py` →
+  `data/results/coverage_ostia/`.
+- Reference and domain results: `scripts/coverage_reference.py` and `scripts/coverage_domain.py` →
+  `data/results/coverage_reference/ocean_reference_ostia/`.
+- Map: `scripts/coverage_reference_map.py` → `figures/output/coverage_reference_map.png/pdf`.
+- With the default (l4), `coverage_offset.py` reproduces `data/results/coverage/` byte for byte.
+
+**1. R106–R108 with all-OSTIA embeddings** (sst_l4 value in brackets):
+- Bio-GO-SHIP leave-cruise-out, d_bio vs state error:
+  - pooled ρ 0.579 (0.567);
+  - within-cruise median ρ 0.384 (0.178);
+  - cruise means ρ 0.863 (0.824), 13 of 13 cruises positive.
+- d_bio vs KO error: pooled ρ 0.415 (0.410), within-cruise median 0.320 (0.345).
+- d_raw512 vs state error: pooled ρ 0.468 (0.460), within-cruise median 0.311 (0.258).
+- External medians: state error (sum of squares) and d_bio:
+
+  | Set | n | State error | d_bio |
+  |---|---|---|---|
+  | Tara | 79 | 0.0347 | 0.0432 |
+  | JGI other | 9 | 0.3454 | 0.1076 |
+  | EMO BON | 63 | 0.3090 | 0.1240 |
+  | Monterey Bay | 38 | 0.6393 | 0.1003 |
+
+- External pooled ρ of d_bio vs error: states 0.630, KO 0.702.
+- Offset removed (R107). Median states RMSE, raw → offset removed:
+
+  | Set | Raw | Offset removed |
+  |---|---|---|
+  | Bio-GO-SHIP | 0.0724 | 0.0608 |
+  | Tara | 0.0658 | 0.0640 |
+  | JGI other | 0.2078 | 0.0831 |
+  | EMO BON | 0.1962 | 0.1325 |
+  | Monterey Bay | 0.2826 | 0.0645 |
+
+- Ratio to the Bio-GO-SHIP error expected at the same d_bio, offset removed: Tara 1.15, JGI other 1.04, EMO BON 1.56,
+  Monterey Bay 0.77.
+- EMO BON with an offset per station × fraction: median RMSE 0.0874 (60 of 63 rows).
+- Error classifier, rmse_states, pooled external AUC:
+
+  | Features | AUC |
+  |---|---|
+  | d_bio | 0.894 |
+  | d_raw512 | 0.799 |
+  | recon | 0.817 |
+  | all three | 0.887 |
+
+- With the offset removed: d_bio 0.681, all three 0.691.
+- These are the same conclusions as R106–R108.
+
+**2. Reference draw: cloud and daylight** (each point = equal ocean area):
+- Imageable: 4,684 (0.781). Never imageable: 0.219.
+- Clear: 1,810 (0.302). Clear share of imageable: 0.386.
+- Imageable but no clear tile in its cell or band: 0.015.
+- Imageable and cloudy (covered by the weighting): 0.464.
+- P(clear | imageable) by band:
+  - Southern Ocean: −70° band 0.062, −60° band 0.181, −50° band 0.271.
+  - Subtropics and tropics: 0.38 to 0.52.
+  - North: 50° band 0.181, 60° band 0.071, 70° band 0.091, 80° band 0.000.
+- Clear-tile weights range 1.65 to 56.87; effective n is 1,036 of 1,810.
+
+**3. Drift checks.**
+- Reference raw OLCI band means and SDs fall outside the Bio-GO-SHIP 1st–99th percentile for 1.5–3.3% of tiles.
+- SST_mean outside that range: 0.009.
+- Clear reference tiles within 50 km of a coast vertex (Natural Earth 110 m): 41. Near ice: 1.
+- Any predicted fraction outside [−0.05, 1.05]: 198 (0.109), against 84 of 1,215 Bio-GO-SHIP tiles in sample.
+- Median predicted fractions: c1 0.106, c2 0.024, c3 0.066, c4 0.356, c5 0.223, c6 0.047, c7 0.069, c8 0.009.
+- 99th percentiles of the coastal states: c6 0.084, c7 0.259, c8 0.090. The reference draw is open ocean.
+
+**4. Reliability** (d_bio of a reference tile = mean distance to its 5 nearest of the 1,215 Bio-GO-SHIP tiles):
+- Area-weighted quartiles 0.041 / 0.056 / 0.081, against Bio-GO-SHIP leave-cruise-out 0.039 / 0.054 / 0.079.
+- Area beyond the Bio-GO-SHIP leave-cruise-out 90th percentile (0.106): 0.110 (0.10 expected if the ocean looked
+  like a held-out cruise).
+- Area-weighted median expected state RMSE 0.071; Bio-GO-SHIP leave-cruise-out observed median 0.072.
+- Leave-cruise-out curve (d_bio decile median → median state RMSE):
+
+  | Decile | d_bio | State RMSE |
+  |---|---|---|
+  | 1 | 0.029 | 0.054 |
+  | 2 | 0.034 | 0.048 |
+  | 3 | 0.039 | 0.051 |
+  | 4 | 0.045 | 0.054 |
+  | 5 | 0.051 | 0.066 |
+  | 6 | 0.058 | 0.074 |
+  | 7 | 0.067 | 0.088 |
+  | 8 | 0.079 | 0.109 |
+  | 9 | 0.095 | 0.112 |
+  | 10 | 0.123 | 0.113 |
+
+**5. Partition** (weighted k-means on the clear reference tiles). Clusters with no Bio-GO-SHIP tile, and with
+under-sampling ratio > 2 (ratio = area share / Bio-GO-SHIP tile share):
+
+| Space | k | No-BGS clusters (area) | Ratio > 2 (area) | ρ(ratio, BGS LCO RMSE) |
+|---|---|---|---|---|
+| raw32 | 20 | 0 (0.000) | 4 (0.254) | 0.232 |
+| raw32 | 30 | 1 (0.006) | 8 (0.306) | 0.056 |
+| raw32 | 50 | 1 (0.004) | 14 (0.316) | 0.041 |
+| bio | 20 | 1 (0.008) | 7 (0.325) | −0.044 |
+| bio | 30 | 1 (0.006) | 10 (0.348) | 0.003 |
+| bio | 50 | 1 (0.006) | 17 (0.385) | −0.080 |
+
+**Raw vs bio** (k = 30): area in an under-sampled cluster:
+
+| Raw only | Bio only | Both | Neither |
+|---|---|---|---|
+| 0.064 | 0.106 | 0.242 | 0.588 |
+
+ρ of (raw percentile − bio percentile) with: |lat| −0.424, OSTIA SST 0.375, valid fraction −0.022, band mean −0.085,
+band SD 0.080, coast distance 0.064.
+
+**Under-sampled bio clusters** (k = 30, ratio > 2), ranked by area share × median expected RMSE:
+
+| Cluster | Area | n BGS | Ratio | Expected RMSE | Median lat, lon | Season | Dominant state |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.0814 | 26 | 3.80 | 0.068 | −55.5, −19.2 | SON | c2 |
+| 11 | 0.0721 | 37 | 2.37 | 0.063 | −4.4, −106.0 | JJA | c4 |
+| 3 | 0.0378 | 10 | 4.59 | 0.111 | −0.1, −99.0 | DJF | c4 |
+| 20 | 0.0311 | 7 | 5.39 | 0.103 | −49.9, 0.4 | SON | c2 |
+| 13 | 0.0381 | 16 | 2.89 | 0.081 | 46.3, −69.2 | MAM | c2 |
+| 26 | 0.0238 | 8 | 3.61 | 0.112 | −42.6, 111.1 | SON | c2 |
+| 9 | 0.0235 | 4 | 7.15 | 0.113 | 35.9, −22.2 | DJF | c3 |
+| 22 | 0.0197 | 7 | 3.43 | 0.112 | −2.8, −90.9 | JJA | c4 |
+| 19 | 0.0148 | 2 | 9.00 | 0.112 | 42.3, −127.9 | MAM | c2 |
+| 14 | 0.0058 | 0 | inf | 0.113 | −3.4, 48.9 | SON | c1 |
+
+In plain terms:
+- Subantarctic Atlantic and Indian sectors (clusters 0, 20, 26).
+- Eastern tropical Pacific and the equatorial cold tongue (clusters 11, 3, 22).
+- NW Atlantic slope / Gulf of Maine (13).
+- Subtropical NE Atlantic in winter (9).
+- NE Pacific off Oregon (19).
+- A small western Indian Ocean cluster (14).
+
+**6. Domain classifier** (Bio-GO-SHIP 1,215 vs 1,810 clear reference tiles; class totals equal; out of fold by cruise or
+anchor):
+
+| Space | Model | Domain AUC | Area with coverage < 0.1 | Area with coverage < 0.01 | BGS within-cruise ρ with RMSE | BGS pooled ρ |
+|---|---|---|---|---|---|---|
+| raw32 | logistic | 0.567 | 0.026 | 0.000 | 0.120 | 0.228 |
+| raw32 | quadratic | 0.593 | 0.060 | 0.010 | 0.110 | 0.191 |
+| raw32 | boosting | 0.580 | 0.050 | 0.000 | 0.023 | 0.208 |
+| bio | logistic | 0.576 | 0.006 | 0.000 | −0.041 | 0.184 |
+| bio | quadratic | 0.557 | 0.022 | 0.002 | 0.084 | 0.249 |
+| bio | boosting | 0.588 | 0.078 | 0.000 | 0.083 | 0.297 |
+
+External rows pooled, AUC for high error, domain novelty (best of the 6) vs d_bio:
+
+| Error | Novelty AUC | d_bio AUC |
+|---|---|---|
+| rmse_states | 0.736 | 0.899 |
+| rmse_states_off | 0.501 | 0.715 |
+| err_ko | 0.736 | 0.870 |
+| err_ko_off | 0.705 | 0.859 |
+
+Median novelty (−logit P), bio/logistic: EMO BON 0.30, JGI other 0.98, Monterey Bay 0.45, Tara −0.07,
+reference −0.05, Bio-GO-SHIP (out of fold) −0.11.
+
+**Conclusions.**
+- **In the clear open ocean, Bio-GO-SHIP is not thin overall.**
+  - A random clear ocean tile sits as far from the 1,215 Bio-GO-SHIP tiles as a held-out cruise tile sits from the
+    other 12 cruises: same d_bio quartiles, 11% of area beyond the 90th percentile, and expected RMSE 0.071 vs 0.072.
+  - A classifier barely tells them apart (AUC 0.56–0.59).
+- **Thin spots are regional, not a missing ocean type.**
+  - About a third of the area (0.35 at bio k = 30) is in clusters sampled at less than half their area share.
+  - Their Bio-GO-SHIP tiles are not worse predicted (ρ(ratio, RMSE) ≈ 0), so under-sampling alone does not mean high
+    error.
+  - Ranked by area × expected error, the priorities are:
+    - the subantarctic Atlantic and Indian sectors;
+    - the eastern tropical and equatorial Pacific;
+    - the NW Atlantic slope;
+    - the NE Pacific;
+    - the winter subtropical NE Atlantic.
+- **Use d_bio, not a domain classifier, as the coverage score.** The domain novelty ranks external errors worse than
+  d_bio (AUC 0.50–0.74 vs 0.72–0.90). It finds little to separate, so its probability is mostly noise.
+- **What the draw cannot see.**
+  - Coasts and shelves: 41 of 1,810 clear tiles lie within 50 km of the coast, and predicted c6–c8 stay below 0.1.
+    Yet the large external errors (EMO BON, Monterey Bay, JGI) are coastal (R107).
+  - Area never imaged (0.219: polar night, sea ice, 2016–18 swath gaps).
+  - Persistently cloudy high latitudes, which rest on few clear tiles (P(clear | imageable) < 0.2 poleward of 50°).
+  - A coastal reference draw is the needed next step for the sampling question where it matters most.

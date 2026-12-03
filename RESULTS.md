@@ -10692,3 +10692,54 @@ shifted embeddings (blank SST costs 0.15–0.2 R², R11/R12).
 - `cluster/external_tiles.sbatch` takes `NO_SST=1 OSTIA_ONLY=1` (X8 resubmission). Matching all-OSTIA control of the
   Bio-GO-SHIP, FAIRe and external tiles: CLUSTER.md X9a/X9b, so the coverage comparison has one SST source on both
   sides (otherwise smooth OSTIA texture could itself mark reference tiles as unfamiliar).
+
+## R110. All-OSTIA SST barely moves Granite embeddings and is undetectable (X9 control; 2026-12-02; coverage project)
+
+X9 re-embedded every Bio-GO-SHIP, FAIRe and external tile with SST = OSTIA − 0.142 K on every pixel, as the ocean
+reference tiles (R109). Cluster logs: offset kind `default` for all tiles (3,503 / 5,553 / 126 / 174 / 387), 0 tiles
+with SST gaps. Rows match the sst_l4 embeddings tile by tile, so the same tiles are compared and only the SST channel
+differs. Script `scripts/sst_ostia_shift.py`; results `data/results/coverage/{sst_ostia_shift.csv, summary_sst_ostia.txt}`.
+
+The 1,215 model tiles: 959 carry SLSTR pixels in sst_l4 (sst_source paired 928, filled 31), 256 were already OSTIA-only.
+
+**1. Shift** between a tile's sst_l4 and sst_ostia embedding, median, and as a ratio to the tile's own neighbour
+distance (nn5_all = mean distance to its 5 nearest other Bio-GO-SHIP tiles; lco = R106 leave-cruise-out 5-NN distance):
+
+| Tiles | n | shift 512-d | / nn5_all | / lco | shift 32 PCs | / nn5_all | shift bio | / nn5_all | / lco | state RMSE shift | 90th pct bio / lco |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1,215 | 0.635 | 0.112 | 0.082 | 0.538 | 0.109 | 0.008 | 0.198 | 0.147 | 0.003 | 0.697 |
+| SLSTR-carrying | 959 | 0.990 | 0.175 | 0.130 | 0.867 | 0.169 | 0.012 | 0.301 | 0.224 | 0.004 | 0.816 |
+| already OSTIA-only | 256 | 0.119 | 0.017 | 0.013 | 0.108 | 0.019 | 0.001 | 0.028 | 0.023 | 0.000 | 0.055 |
+
+(Already-OSTIA tiles move a little because their offset changed from the cruise median to −0.142 K.) Share of
+SLSTR-carrying tiles whose bio shift exceeds their leave-cruise-out bio distance: 0.067; in 512-d: 0.013. Mean change in
+predicted state fraction (ostia − l4), SLSTR-carrying tiles: c1 +0.0013, c2 −0.0022, c3 +0.0004, c4 +0.0015, c5 +0.0003,
+c6 +0.0000, c7 −0.0001, c8 −0.0002.
+
+**2. Detectability** (classifier sst_l4 vs sst_ostia embedding of the same tiles, out-of-fold AUC, 5 folds by cruise):
+all tiles logistic 0.523, boosting 0.527; SLSTR-carrying logistic 0.527, boosting 0.535; SLSTR-carrying in bio space
+(8 predicted fractions), boosting 0.530.
+
+**3. Leave-one-cruise-out skill:**
+
+| Train / test | State pooled R² | Median state RMSE | KO pooled R² | Within-cruise state R² |
+|---|---|---|---|---|
+| sst_l4 / sst_l4 (as now) | 0.5657 | 0.0725 | 0.1999 | 0.5160 |
+| sst_l4 / sst_ostia | 0.5687 | 0.0724 | 0.2008 | 0.5214 |
+| sst_ostia / sst_ostia | 0.5729 | 0.0724 | 0.2013 | 0.5219 |
+
+**4. External sets** (Bio-GO-SHIP model alone; median bio shift; state RMSE and d_bio with sst_l4 on both sides →
+sst_ostia on both sides): EMO BON (63) shift 0.0168, RMSE 0.1966 → 0.1965, d_bio 0.1142 → 0.1240; JGI other (9) 0.0157,
+0.2082 → 0.2078, 0.1104 → 0.1076; Monterey (38) 0.0173, 0.2835 → 0.2826, 0.1020 → 0.1003; Tara (79) 0.0100, 0.0705 →
+0.0658, 0.0421 → 0.0432 (Bio-GO-SHIP SLSTR tiles: 0.0116).
+
+Conclusions.
+- **Swapping SLSTR for OSTIA is safe.** A tile moves about 13% of its leave-cruise-out neighbour distance in the raw
+  embedding (22% in bio space); predicted states change by 0.004 RMSE; skill is unchanged or slightly higher (state
+  R² 0.566 → 0.573, KO 0.200 → 0.201). This is unlike blanking SST (R11/R12: −0.15 to −0.2 R²): OSTIA carries the
+  temperature Granite needs; the SLSTR fine texture adds nothing measurable.
+- **The SST source is invisible to a classifier** (AUC 0.52–0.535), so a domain classifier Bio-GO-SHIP vs reference
+  will not learn "smooth SST = reference". The R106–R108 findings hold with all-OSTIA embeddings (external errors and
+  distances move by < 0.01, except EMO BON d_bio 0.114 → 0.124).
+- For the coverage analysis, use the all-OSTIA embeddings on both sides anyway (same SST source as the reference tiles,
+  no cost). For future tile pulls, SLSTR downloads can be skipped.

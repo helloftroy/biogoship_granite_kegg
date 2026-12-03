@@ -38,7 +38,7 @@ The user's two cautions (keep both in every analysis):
 | 3d. Domain classifier, Bio-GO-SHIP vs reference tiles | **script ready, tested on the mock**: `scripts/coverage_domain.py` (logistic, quadratic logistic, boosting; raw32 and bio space; out-of-fold by cruise / anchor; checks against external errors and d_bio). Needs X8 |
 | 1. Reference draw: site list | **done**: 6,000 points, `scripts/build_ocean_reference.py`, committed in `data/external/ocean_reference/` |
 | 1. Reference draw: tiles and embeddings on Morrill | **switched to all-OSTIA SST, no SLSTR download** (user, 2026-12-02): cancel the running job, resubmit with `NO_SST=1 OSTIA_ONLY=1` (CLUSTER.md X8). Embed job follows it |
-| 1b. All-OSTIA control of Bio-GO-SHIP, FAIRe and external tiles | **jobs written**: CLUSTER.md X9a (fill) and X9b (embed) |
+| 1b. All-OSTIA control of Bio-GO-SHIP, FAIRe and external tiles | **done**: R110. Shift ~13% of the neighbour distance, undetectable (AUC 0.52-0.535), skill unchanged. Use `embeddings_sst_ostia` on both sides for the coverage runs |
 | 2. Partition, area vs sample share, cloud accounting | **script ready, tested on a mock**: `scripts/coverage_reference.py` (next steps 1-7 below). Run it once X8's files are back; maps and figure still to write |
 
 ## Definitions (exactly as implemented in `scripts/coverage_error.py`)
@@ -97,7 +97,7 @@ tested with stubbed OSTIA.
 Consequence for the analysis: Bio-GO-SHIP training tiles carry SLSTR SST (OSTIA only in gaps, 556 of 3,503 tiles
 OSTIA-only), the reference tiles carry smooth 5 km OSTIA everywhere. SST texture alone could make reference tiles look
 unfamiliar (raw distance, novelty, and above all the domain classifier, which would learn "smooth SST = reference").
-X9 builds the matching all-OSTIA Bio-GO-SHIP / external embeddings. When they are back:
+X9 built the matching all-OSTIA Bio-GO-SHIP / external embeddings (R110: the shift is small and a classifier cannot detect it, so the risk did not materialise). Still, for the coverage runs:
 1. Measure the shift: distance between each tile's sst_l4 and sst_ostia embedding, against its 5-NN distance.
 2. Run the coverage distances and the domain classifier with Bio-GO-SHIP (and external) all-OSTIA embeddings
    (set `mm.EMB` to the `embeddings_sst_ostia` dirs before `mm.setup`; check that the same 1,215 tiles come out, since

@@ -11053,3 +11053,86 @@ coast. Oceanic islands count as coastal by distance.
   - ranking about 50 s per anchor serial, 12 s with 3 workers (about 2 h for 650 anchors);
   - scene search about 5 s per try.
 - Round 1 plans up to 2,600 tries (650 anchors × 4 seasons), about 3,400 scenes against X8's 1,152.
+
+**Runtime estimate (added 2026-12-03).** X8 throughput on Morrill (`product_log.csv`, status done): 1,152 scenes,
+33.16 s per scene, 10.61 h. Round 1 of X10 (about 3,400 scenes) ≈ 31 h at that rate, more if the clearer days mean more
+band downloads per scene; with retry rounds the job will probably need one resubmit after 48 h (it resumes).
+
+## R113. Granite's own space: clustered, the external sets sit in few clusters, and clusters carry error, but the under-sampling ratio does not (2026-12-03; coverage project)
+
+Quick check before X10 returns, on data already in hand. Script `scripts/granite_cluster_check.py` (run with
+`BGS_SST=ostia`), figure `scripts/granite_cluster_figure.py` → `figures/output/granite_clusters.png/pdf`, outputs in
+`data/results/coverage_reference/granite_clusters_ostia/` (`summary.txt`, `tiles.csv`, `clusters_k12.csv`,
+`clusters_k30.csv`, `k_scan.csv`).
+
+**Space.** No state model: StandardScaler + PCA fitted on the 1,810 clear X8 reference tiles (all-OSTIA), 32 PCs.
+Variance explained by PC1–5: 0.342, 0.202, 0.132, 0.085, 0.036; by 32 PCs 0.976. Projected: Bio-GO-SHIP 1,215 tiles;
+external 189 (Tara Pacific 79, EMO BON 63, Monterey Bay 38, JGI other sites 9). Error labels as `coverage_error.py`:
+Bio-GO-SHIP leave-cruise-out state error, external zero-shot error of the Bio-GO-SHIP model (sum of squares over the 8
+states).
+
+**1. Is it clustered?** Yes, coarsely. k-means on the reference tiles vs a Gaussian null with the same covariance (5 draws):
+
+| k | silhouette | null silhouette (sd) | gap (sd) |
+|---|---|---|---|
+| 2 | 0.268 | 0.189 (0.006) | 0.051 (0.004) |
+| 3 | 0.335 | 0.149 (0.003) | 0.248 (0.007) |
+| 4 | 0.347 | 0.133 (0.002) | 0.347 (0.005) |
+| 5 | 0.346 | 0.126 (0.004) | 0.421 (0.005) |
+| 6 | 0.288 | 0.117 (0.001) | 0.464 (0.004) |
+| 8 | 0.291 | 0.109 (0.001) | 0.545 (0.006) |
+| 10 | 0.268 | 0.102 (0.003) | 0.629 (0.005) |
+| 12 | 0.270 | 0.100 (0.003) | 0.666 (0.006) |
+| 15 | 0.244 | 0.094 (0.003) | 0.721 (0.008) |
+| 20 | 0.228 | 0.086 (0.002) | 0.791 (0.004) |
+| 30 | 0.204 | 0.077 (0.003) | 0.878 (0.003) |
+| 40 | 0.193 | 0.074 (0.002) | 0.953 (0.004) |
+
+(Full scan k = 2–20, 25, 30, 35, 40 in `k_scan.csv`.) Silhouette peaks at k = 4–5 (0.347 / 0.346) and is 2.6× the null
+there; the gap rises with k without an elbow. Hopkins (PC1–5; 0.5 = uniform): reference 0.891, Gaussian null 0.713.
+Reading: a few broad regimes, continuous structure within them; no sharp clusters at k = 30.
+
+**2. Do the sampled sets group?** Every tile to the nearest reference centroid (weighted k-means, cloud-corrected area).
+Effective number of clusters (exp entropy) vs random area draws of the same size, mean (5th–95th pct):
+
+| set | n | k = 12: hit, effective, random | k = 30: hit, effective, random |
+|---|---|---|---|
+| Bio-GO-SHIP | 1,215 | 12, 10.05, 10.23 (10.00–10.44) | 29, 22.95, 24.63 (23.95–25.32) |
+| EMO BON | 63 | 7, 4.51, 9.36 (8.10–10.39) | 9, 7.18, 19.40 (16.85–22.25) |
+| JGI other sites | 9 | 3, 2.34, 5.63 (3.71–7.72) | 5, 4.33, 7.19 (5.35–9.00) |
+| Monterey Bay | 38 | 3, 2.28, 8.83 (7.25–10.03) | 2, 1.23, 16.42 (13.59–19.08) |
+| Tara Pacific | 79 | 9, 6.22, 9.55 (8.61–10.43) | 20, 13.62, 20.32 (17.47–22.98) |
+
+Bio-GO-SHIP spreads over the clusters almost like a random draw of ocean area; the coastal sets (EMO BON, Monterey Bay,
+JGI) sit in a few clusters, at the low-PC1 end of the space (figure panel a), where the reference has few tiles.
+Ocean area in clusters with no Bio-GO-SHIP tile: 0.000 (k = 12), 0.006 (k = 30); with under-sampling ratio > 2:
+0.256 (k = 12), 0.295 (k = 30).
+
+**3. Do clusters mark error?** Share of log10 state error variance between clusters (eta²), permutation p (1,000):
+
+| set | k = 12: eta² (perm. mean), p | k = 30: eta² (perm. mean), p | Spearman error vs d_granite |
+|---|---|---|---|
+| Bio-GO-SHIP (n 1,215) | 0.440 (0.009), 0.000 | 0.484 (0.023), 0.000 | 0.469 |
+| EMO BON (63) | 0.090 (0.097), 0.486 | 0.132 (0.128), 0.410 | 0.025 |
+| Monterey Bay (38) | 0.049 (0.054), 0.412 | 0.038 (0.029), 0.279 | 0.508 |
+| Tara Pacific (79) | 0.589 (0.103), 0.000 | 0.652 (0.245), 0.000 | 0.038 |
+| external, all (189) | 0.688 (0.052), 0.000 | 0.814 (0.139), 0.000 | 0.522 |
+
+d_granite = mean distance to the 5 nearest Bio-GO-SHIP tiles in this space (leave-cruise-out for Bio-GO-SHIP).
+Partly cruise / set effects, but not only. With cruise means (Bio-GO-SHIP) or set means (external) removed, permuting
+within cruise / set:
+- k = 12: Bio-GO-SHIP 0.138 (perm. 0.008); external 0.337 (0.061); both p 0.000.
+- k = 30: Bio-GO-SHIP 0.153 (0.021); external 0.416 (0.171); both p 0.000.
+
+**But under-sampling ratio does not track error.** Per cluster with ≥ 5 Bio-GO-SHIP tiles, Spearman of the ratio with
+the median Bio-GO-SHIP LCO error: k = 12, 0.301 (p 0.342, 12 clusters); k = 30, −0.041 (p 0.836, 28 clusters).
+External tiles, ratio of their cluster vs error: 0.128 (k = 12, n 189), −0.129 (k = 30, n 184). At k = 30, 5 external
+tiles fall in the cluster with no Bio-GO-SHIP tile (median error 0.2246 vs 0.1883 for the rest).
+
+**Conclusion.** Granite space has structure (a few broad regimes), and which cluster a tile is in says a lot about how
+well the Bio-GO-SHIP model predicts it, beyond cruise and dataset. How under-sampled a cluster is (area vs sample share)
+says nothing about its error. So, per the user's decision (COVERAGE_PROJECT.md, 2026-12-03), sampling need should be
+expected error per cluster (or per tile), not the ratio. Limits: error labels exist only where there are samples (the
+1,215 Bio-GO-SHIP tiles and 189 external tiles), so the error of an unsampled cluster must be predicted from its
+features. The reference here is open-ocean X8 only (41 coastal tiles), so the coastal end of the space is thin; redo
+with X10.

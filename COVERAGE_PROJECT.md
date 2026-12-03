@@ -43,6 +43,17 @@ The user's two cautions (keep both in every analysis):
   `search_seasonal_products.py`, `cluster/seasonal_tiles.sbatch`; points in `data/external/seasonal_reference/points.csv`).
   Note: a tile must be >= 80% clear open water, so a coastal point's tile can move up to 20 km offshore
   (MAX_OFFSET_KM); the nearshore band (< ~10 km) is reachable only where the window fits.
+- **Sampling need = expected error, not the under-sampling ratio** (user, 2026-12-03, after R111/R113). A region is
+  under-sampled when the model is expected to predict it badly; the area/sample ratio alone is not the target (R113: the
+  ratio does not track error, cluster membership does). Need is dynamic: it is re-estimated as samples are added.
+  Known catch: error labels exist only at sampled tiles, so the error of unsampled clusters has to be predicted (e.g.
+  from distance to samples, cluster features, coastal / season).
+- **Next analysis order** once X10 tiles are in: (1) Granite PCA + clustering on reference + Bio-GO-SHIP + external
+  tiles (R113 is the first pass on X8); (2) do clusters mark error; (3) expected error per cluster, by season and
+  coastal / open.
+- Cloudy targets leave no file on Morrill (download_tiles.py writes a tile only when it is clear and deletes the
+  product files after tiling); `tile_log.csv` is the record that stops re-downloads. Nothing to clean up beyond any
+  `work/` leftovers from killed jobs.
 
 
 All-OSTIA switch (2026-12-03): set `BGS_SST=ostia` to run any coverage script on the all-OSTIA Bio-GO-SHIP / external embeddings (`scripts/sst_variant.py`); outputs go to `*_ostia` folders. Default (unset) is the paper's sst_l4.
@@ -57,6 +68,7 @@ All-OSTIA switch (2026-12-03): set `BGS_SST=ostia` to run any coverage script on
 | 1. Reference draw: tiles and embeddings on Morrill | **switched to all-OSTIA SST, no SLSTR download** (user, 2026-12-02): cancel the running job, resubmit with `NO_SST=1 OSTIA_ONLY=1` (CLUSTER.md X8). Embed job follows it |
 | 1b. All-OSTIA control of Bio-GO-SHIP, FAIRe and external tiles | **done**: R110. Shift ~13% of the neighbour distance, undetectable (AUC 0.52-0.535), skill unchanged. Use `embeddings_sst_ostia` on both sides for the coverage runs |
 | 2. Partition, area vs sample share, cloud accounting | **done**: R111 (`scripts/coverage_reference.py`, map `figures/output/coverage_reference_map.png`, run with `BGS_SST=ostia`). Clear open ocean is covered like a held-out cruise (d_bio quartiles 0.041/0.056/0.081 vs 0.039/0.054/0.079); under-sampled regions: subantarctic Atlantic/Indian, eastern tropical Pacific, NW Atlantic slope, NE Pacific, winter subtropical NE Atlantic. Draw has almost no coastal tiles (41 within 50 km): a coastal reference draw is the next step |
+| 2b. Granite PCA + clustering, unsupervised | **first pass done** on X8: R113 (`scripts/granite_cluster_check.py`, figure `granite_clusters.png`). Coarsely clustered (silhouette 0.35 at k = 4-5 vs null 0.13); coastal external sets sit in few clusters; clusters carry error (eta² 0.44-0.48 for Bio-GO-SHIP, 0.14-0.15 within cruise), under-sampling ratio does not (rho -0.04 to 0.30, ns). Redo with X10 |
 
 ## Definitions (exactly as implemented in `scripts/coverage_error.py`)
 

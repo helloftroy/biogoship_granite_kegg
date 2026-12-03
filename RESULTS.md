@@ -10974,3 +10974,23 @@ reference −0.05, Bio-GO-SHIP (out of fold) −0.11.
     until the top bin (−1.30).
   - Without centring: Pho regulon +0.48, +0.44, +0.21, −0.34, −0.60, −0.51, +0.07, −0.19. phnCDE also falls (+0.28 →
     −0.55), which marks cruise confounding: P18 and HLY2202-2022 hold most high-phosphate tiles.
+- **Simpler histogram versions (2026-12-03, user question).** `scripts/pho_error.py` computes the within-cruise rank
+  correlation with in-situ phosphate (same test, 445 tiles, 10 cruises) of (a) the gene itself and (b) Granite's
+  held-out prediction error (observed − predicted; 32 PCs, ridge, cruise held out). It writes
+  `data/results/pho_case/error_rho.csv`. Preview figure: `figures/output/pho_hist_versions.png`
+  (`scripts/pho_error_preview.py`; not a paper figure). Percentile among the 3,179 core prokaryotic KOs in brackets.
+
+  | Version | Null median / 5th / 95th pct | Pho regulon (phoR, phoB, phoU, ompR) | pst (S, C, A, B) | ureAB | phnC, D, E |
+  |---|---|---|---|---|---|
+  | gene itself | −0.124 / −0.337 / +0.187 | −0.400 (0.9), −0.559 (0.0), −0.535 (0.1), −0.470 (0.1) | −0.455 (0.2), −0.438 (0.3), −0.442 (0.2), −0.431 (0.4) | −0.401 (0.9) | −0.274 (14.7), −0.269 (16.0), −0.318 (7.1) |
+  | Granite error | −0.061 / −0.213 / +0.118 | −0.329 (0.1), −0.387 (0.0), −0.276 (0.6), −0.272 (0.8) | −0.276 (0.6), −0.232 (2.7), −0.185 (9.3), −0.211 (5.3) | −0.242 (2.0) | −0.016 (66.0), −0.023 (63.9), −0.052 (53.6) |
+  | species residual (current) | +0.024 / −0.159 / +0.193 | −0.252 (0.8), −0.325 (0.1), −0.342 (0.1), −0.251 (0.9) | −0.216 (1.8), −0.261 (0.6), −0.293 (0.2), −0.275 (0.4) | −0.246 (0.9) | +0.023 (49.8), −0.092 (13.3), −0.093 (13.2) |
+
+  **Reading.**
+  - The gene itself does not separate the groups. Most genes fall with phosphate (null median −0.12, because
+    communities change with phosphate), and phnCDE also sit in the tail (7–16th percentile).
+  - Granite's error separates them as well as the residual does: Pho regulon 0.0–0.8th percentile, phnCDE at the
+    null (54–66th). pst is weaker (0.6–9.3th).
+  - But it answers a different question. "Where the satellite model is wrong, phosphate explains it" motivates the
+    PISCES phosphate gain of Figure 3b. It does not show the response is beyond community composition, because Granite
+    can also miss a community change.

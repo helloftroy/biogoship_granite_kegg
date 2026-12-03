@@ -10675,3 +10675,20 @@ Conclusions.
   station). Unfamiliarity in the embedding does not say whether one local calibration would fix the error.
 - For the coverage map: use d_bio (and novelty as a check for states not in the 8) as the score; a fitted error
   classifier adds calibration (a probability) but not ranking. The domain classifier is the next test once X8 is back.
+
+## R109. Method note: ocean reference tiles switch to all-OSTIA SST, no SLSTR download (2026-12-02; coverage project)
+
+The user's instruction: SLSTR SST takes long to download and is often missing, so the reference draw (X8) skips it and
+fills SST from OSTIA, as in prior work; SST must never be left empty, because Granite without temperature gives badly
+shifted embeddings (blank SST costs 0.15–0.2 R², R11/R12).
+- `fill_sst_l4.py --ostia-only`: every pixel = OSTIA L4 + −0.142 K (`--default-offset-k`). The offset is the median
+  daytime SLSTR − OSTIA over paired tiles: Bio-GO-SHIP original cruises −0.142 K (2,642 paired tiles, IQR −0.35 to
+  0.05), FAIRe cruises −0.142 (4,001; −0.37 to 0.06), Tara −0.074 (143), EMO BON −0.168 (329), JGI +0.145 (89).
+  With SST normalised by several kelvin, the spread of these offsets is small next to the signal.
+- Two bugs fixed that would have hit an SLSTR-free run: the fallback offset was the median over paired tiles, NaN when
+  there are none, which would have left the SST channel empty; and the offset summary print crashed on an empty
+  table. Tested with stubbed OSTIA on two Bio-GO-SHIP tiles (one as cut with `--no-sst`): normal mode unchanged; a
+  manifest with no SLSTR now gets the default offset; `--ostia-only` gives every tile OSTIA − 0.142 K, no NaN.
+- `cluster/external_tiles.sbatch` takes `NO_SST=1 OSTIA_ONLY=1` (X8 resubmission). Matching all-OSTIA control of the
+  Bio-GO-SHIP, FAIRe and external tiles: CLUSTER.md X9a/X9b, so the coverage comparison has one SST source on both
+  sides (otherwise smooth OSTIA texture could itself mark reference tiles as unfamiliar).

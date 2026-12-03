@@ -37,7 +37,8 @@ The user's two cautions (keep both in every analysis):
 | 3c. Error classifier (logistic, leave one dataset out) | **done**: R108 (`scripts/coverage_error_classifier.py`). Flags unfamiliar sets (pooled external AUC 0.89-0.91) but no better than d_bio alone; weak within a dataset (AUC 0.5-0.67) |
 | 3d. Domain classifier, Bio-GO-SHIP vs reference tiles | **script ready, tested on the mock**: `scripts/coverage_domain.py` (logistic, quadratic logistic, boosting; raw32 and bio space; out-of-fold by cruise / anchor; checks against external errors and d_bio). Needs X8 |
 | 1. Reference draw: site list | **done**: 6,000 points, `scripts/build_ocean_reference.py`, committed in `data/external/ocean_reference/` |
-| 1. Reference draw: tiles and embeddings on Morrill | **tiles job running** (submitted 2026-12-02; CLUSTER.md row X8). Embed job follows it |
+| 1. Reference draw: tiles and embeddings on Morrill | **switched to all-OSTIA SST, no SLSTR download** (user, 2026-12-02): cancel the running job, resubmit with `NO_SST=1 OSTIA_ONLY=1` (CLUSTER.md X8). Embed job follows it |
+| 1b. All-OSTIA control of Bio-GO-SHIP, FAIRe and external tiles | **jobs written**: CLUSTER.md X9a (fill) and X9b (embed) |
 | 2. Partition, area vs sample share, cloud accounting | **script ready, tested on a mock**: `scripts/coverage_reference.py` (next steps 1-7 below). Run it once X8's files are back; maps and figure still to write |
 
 ## Definitions (exactly as implemented in `scripts/coverage_error.py`)
@@ -84,6 +85,24 @@ The user's two cautions (keep both in every analysis):
 - **Figure:** `figures/output/coverage_error.png/pdf` (`scripts/coverage_error_figure.py`).
 
 ## The reference draw (X8)
+
+**SST (changed 2026-12-02, the user's instruction).** SLSTR SST takes long to download and is often missing, so the
+reference tiles skip it (`download_tiles.py --no-sst`) and every pixel's SST is OSTIA L4 − 0.142 K
+(`fill_sst_l4.py --ostia-only`; −0.142 K is the median daytime SLSTR − OSTIA over the Bio-GO-SHIP paired tiles). The SST
+channel must never be left empty: Granite without temperature gives badly shifted embeddings (R11/R12: blank SST costs
+0.15–0.2 R²). Before this change `fill_sst_l4.py` would have left the channel NaN when no tile had SLSTR (the
+fallback offset was a median over paired tiles), and its summary print crashed on an empty table; both fixed and
+tested with stubbed OSTIA.
+
+Consequence for the analysis: Bio-GO-SHIP training tiles carry SLSTR SST (OSTIA only in gaps, 556 of 3,503 tiles
+OSTIA-only), the reference tiles carry smooth 5 km OSTIA everywhere. SST texture alone could make reference tiles look
+unfamiliar (raw distance, novelty, and above all the domain classifier, which would learn "smooth SST = reference").
+X9 builds the matching all-OSTIA Bio-GO-SHIP / external embeddings. When they are back:
+1. Measure the shift: distance between each tile's sst_l4 and sst_ostia embedding, against its 5-NN distance.
+2. Run the coverage distances and the domain classifier with Bio-GO-SHIP (and external) all-OSTIA embeddings
+   (set `mm.EMB` to the `embeddings_sst_ostia` dirs before `mm.setup`; check that the same 1,215 tiles come out, since
+   `best_tile="prefer-sst"` may now pick a different overpass), keeping the state model fitted as before if the shift
+   is small, or refitting on the OSTIA embeddings if not.
 
 `scripts/build_ocean_reference.py` (seed 0) builds the site list:
 - 500 anchors: a uniform random point on the sphere (rejected on land, Natural Earth 110 m; 0.711 of draws landed on

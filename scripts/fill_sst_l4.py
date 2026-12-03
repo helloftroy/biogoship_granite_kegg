@@ -14,6 +14,14 @@ daytime SLSTR skin SST that the rest of the tiles carry. It is shifted toward th
            cruises in the manifest.
 
 Every pixel without SLSTR SST then gets OSTIA + offset; SLSTR pixels are kept.
+
+If no tile in the manifest has paired SLSTR (e.g. tiles cut with download_tiles.py --no-sst), the offset is
+--default-offset-k (-0.142 K: the median SLSTR - OSTIA over the Bio-GO-SHIP paired tiles; FAIRe cruises give the
+same, the external sets -0.17 to +0.15), so the channel is never left empty.
+
+--ostia-only: ignore any SLSTR pixels and give every pixel OSTIA + --default-offset-k, the same for every tile
+(offset kind "default"). Used where SLSTR is not downloaded at all (the ocean reference draw, CLUSTER.md X8) and for
+the matching all-OSTIA control of the Bio-GO-SHIP tiles (X9), so both sides carry the same SST source.
 OSTIA is interpolated linearly in time (between daily fields) and space onto the
 tile's pixels. Tiles store only their centre, so the pixel grid is placed north-up
 at the nominal 300 m spacing around it; at OSTIA's 5 km grid (and a smoother
@@ -92,29 +100,35 @@ def main() -> None:
     # Cruise offsets from paired tiles; the fallback is over all of them.
     paired = log[(log["sst_source"] == "paired") & log["local_offset_k"].notna()]
     cruise_offset = paired.groupby("section")["local_offset_k"].median()
-    overall = float(paired["local_offset_k"].median())
-    print(f"\nSLSTR (daytime skin) - OSTIA, per tile with paired SST; median offset applied where a tile has too little SLSTR:")
-    print(paired.groupby("section")["local_offset_k"].describe(percentiles=[0.25, 0.5, 0.75])[["count", "25%", "50%", "75%"]]
-          .round(2).to_string())  # fmt: skip
-    print(f"All cruises: {overall:+.2f} K")
-    check = paired.assign(pred=paired["l4_centre_k"] + paired["section"].map(cruise_offset), raw=paired["l4_centre_k"])
-    for column, label in (("raw", "OSTIA"), ("pred", "OSTIA + cruise offset")):
-        err = check[column] - check["slstr_mean_k"]
-        print(f"Check on paired tiles, {label} vs tile SLSTR mean: bias {err.mean():+.2f} K, RMSE {np.sqrt((err ** 2).mean()):.2f} K")
+    overall = float(paired["local_offset_k"].median()) if len(paired) else args.default_offset_k
+    if len(paired):
+        print(f"\nSLSTR (daytime skin) - OSTIA, per tile with paired SST; median offset applied where a tile has too little SLSTR:")
+        print(paired.groupby("section")["local_offset_k"].describe(percentiles=[0.25, 0.5, 0.75])[["count", "25%", "50%", "75%"]]
+              .round(2).to_string())  # fmt: skip
+        print(f"All cruises: {overall:+.2f} K")
+        check = paired.assign(pred=paired["l4_centre_k"] + paired["section"].map(cruise_offset), raw=paired["l4_centre_k"])
+        check["default"] = paired["l4_centre_k"] + args.default_offset_k
+        for column, label in (("raw", "OSTIA"), ("pred", "OSTIA + cruise offset"), ("default", "OSTIA + default offset (--ostia-only)")):
+            err = check[column] - check["slstr_mean_k"]
+            print(f"Check on paired tiles, {label} vs tile SLSTR mean: bias {err.mean():+.2f} K, RMSE {np.sqrt((err ** 2).mean()):.2f} K")
+    else:
+        print(f"\nNo tile has paired SLSTR SST: offset {args.default_offset_k:+.3f} K (--default-offset-k) everywhere")
 
     # Pass 2: fill and write.
     out_rows, written = {}, 0
     for path in tile_table.index:
         row = log.loc[path]
         fallback = float(cruise_offset.get(row["section"], overall))
-        if np.isfinite(row["local_offset_k"]) and abs(row["local_offset_k"] - fallback) <= args.max_offset_departure:
+        if args.ostia_only:
+            offset, kind = args.default_offset_k, "default"
+        elif np.isfinite(row["local_offset_k"]) and abs(row["local_offset_k"] - fallback) <= args.max_offset_departure:
             offset, kind = row["local_offset_k"], "tile"
         elif np.isfinite(row["local_offset_k"]):  # e.g. cloud-contaminated SLSTR at a cloud edge
             offset, kind = fallback, "cruise (tile offset rejected)"
         else:
-            offset, kind = fallback, "cruise" if row["section"] in cruise_offset.index else "all"
+            offset, kind = fallback, "cruise" if row["section"] in cruise_offset.index else ("all" if len(paired) else "default")
         slstr, l4 = slstr_fields[path], l4_fields[path]
-        gap = ~np.isfinite(slstr)
+        gap = np.ones(slstr.shape, bool) if args.ostia_only else ~np.isfinite(slstr)
         filled = np.where(gap, l4 + offset, slstr).astype(np.float32)
         total = filled.size
         info = {"sst_slstr_fraction": round(float((~gap).sum()) / total, 4),
@@ -279,6 +293,10 @@ def parse_args() -> argparse.Namespace:
                         help="SLSTR pixels a tile needs for its own offset (of 1,764). Default 200.")
     parser.add_argument("--max-offset-departure", type=float, default=2.0,
                         help="A tile's own offset further than this (K) from its cruise's is not trusted. Default 2.")
+    parser.add_argument("--default-offset-k", type=float, default=-0.142,
+                        help="Offset (K) when no tile has paired SLSTR, and for every tile with --ostia-only. Default -0.142.")
+    parser.add_argument("--ostia-only", action="store_true",
+                        help="Ignore SLSTR pixels: every pixel is OSTIA + --default-offset-k.")
     parser.add_argument("--overwrite", action="store_true", help="Rewrite tiles that already exist under --out-root.")
     parser.add_argument("--dry-run", action="store_true", help="Print the OSTIA subsets; download and write nothing.")
     return parser.parse_args()

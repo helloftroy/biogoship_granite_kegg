@@ -19,6 +19,11 @@
 #   sbatch --account=191001-364393 --export=ALL,SETS="tara_pacific" cluster/external_tiles.sbatch
 #
 # Overrides: SETS, MAX_DAYS=3, PAUSE=2, MIN_VALID=0.8, MAX_OFFSET_KM=20.
+#   NO_SST=1      do not download SLSTR SST (slow, often missing): tiles get an empty SST channel ...
+#   OSTIA_ONLY=1  ... and the fill gives every pixel of every tile OSTIA + a fixed offset (-0.142 K), rewriting
+#                 tiles_sst_l4 (tiles cut earlier with SLSTR are made all-OSTIA too, so the set is uniform).
+#   Use both for the ocean reference draw (CLUSTER.md X8). Paths stay *_sst_l4, so external_embed.sbatch is unchanged.
+#   Never NO_SST=1 without OSTIA_ONLY=1 or a fill: Granite without temperature gives badly shifted embeddings.
 
 set -euo pipefail
 export BGS_CONDA_ENV="${BGS_CONDA_ENV:-/scratch/morrill/users/${USER}/conda_envs/biogoship}"
@@ -42,7 +47,10 @@ export COPERNICUSMARINE_CREDENTIALS_DIRECTORY="${REPO_ROOT}/.cache/copernicusmar
 export COPERNICUSMARINE_CACHE_DIRECTORY="${REPO_ROOT}/.cache/copernicusmarine"
 mkdir -p "${COPERNICUSMARINE_CREDENTIALS_DIRECTORY}"
 
-echo "Job started: $(date)"
+NO_SST_ARG=""; OSTIA_ARG=""
+[ "${NO_SST:-0}" = "1" ] && NO_SST_ARG="--no-sst"
+[ "${OSTIA_ONLY:-0}" = "1" ] && OSTIA_ARG="--ostia-only --overwrite"
+echo "Job started: $(date); SLSTR download: ${NO_SST_ARG:-on}; fill: ${OSTIA_ARG:-SLSTR + OSTIA gaps}"
 for name in ${SETS:-jgi_flinkstrom tara_pacific emo_bon}; do
   root="data/external/${name}"
   dir="${root}/manifests"
@@ -55,13 +63,13 @@ for name in ${SETS:-jgi_flinkstrom tara_pacific emo_bon}; do
     --max-days "${MAX_DAYS:-3}" --workers 1 --pause "${PAUSE:-2}"
   python scripts/download_tiles.py --manifest-dir "${dir}" --data-dir "${root}" --products-dir data/products \
     --positions fixed --min-valid "${MIN_VALID:-0.8}" --max-offset-km "${MAX_OFFSET_KM:-20}" \
-    --download-mode files --connections 4
+    --download-mode files --connections 4 ${NO_SST_ARG}
   python scripts/build_tile_manifest.py --manifest-dir "${dir}" --tile-log "${root}/tile_log.csv" \
     --out-csv "${dir}/biogoship_tile_manifest.csv"
   python scripts/fill_sst_l4.py --manifest-csv "${dir}/biogoship_tile_manifest.csv" \
     --tiles-root "${root}/tiles" --out-root "${root}/tiles_sst_l4" \
     --out-manifest "${dir}/biogoship_tile_manifest_sst_l4.csv" --log-csv "${root}/sst_l4_log.csv" \
-    --l4-dir "${root}/sst_l4" --split-gap-days 5
+    --l4-dir "${root}/sst_l4" --split-gap-days 5 ${OSTIA_ARG}
   mkdir -p "${root}/embeddings_sst_l4"
   python scripts/pool_tile_features.py --manifest-csv "${dir}/biogoship_tile_manifest_sst_l4.csv" \
     --out-csv "${root}/embeddings_sst_l4/tile_raw_features.csv"

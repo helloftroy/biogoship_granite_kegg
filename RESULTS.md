@@ -11355,3 +11355,60 @@ Revised proposal (display numbers 1–8):
 | 6 | c7 | Cool-temperate open ocean |
 | 7 | c6 | Nearshore, large size fraction |
 | 8 | c8 | Temperate coastal |
+
+### R95 addendum, part 3 (2026-12-04): GLORYS / PISCES at the external samples (P1); mixed-layer depth explained
+
+P1 ran as job 92768 and covered 470 external samples (EMO BON 295, JGI 90, Tara 85). Files are in
+`data/model_fields_external/`. Data sources:
+- **Physics (GLORYS12 multi-year reanalysis):** values for all samples.
+- **PISCES chl, no3, po4, si, o2, nppv (multi-year):** 454 found.
+- **dissic, fe, ph, phyc, spco2, talk:** only from the analysis/forecast system (192 found).
+
+`scripts/state_profiles.py` now adds model values for every row: GLORYS temperature, salinity and MLD, and PISCES
+nitrate, phosphate and chlorophyll. MLD is now GLORYS for every dataset; for Tara this replaces the Copernicus value
+supplied with its environmental context.
+
+**What "mixed-layer depth" means here.** All samples are surface water. The MLD is not measured from the sample. It
+is the GLORYS12 reanalysis's depth of the well-mixed surface layer at the sample's position and day, in the water
+column the sample was taken from. GLORYS `mlotst` is the depth where density first exceeds the density at 10 m by
+0.03 kg m⁻³. With a 10 m reference, values cannot fall much below about 10 m: the minimum is 10.4 m for Bio-GO-SHIP,
+and 17 % of Bio-GO-SHIP samples are below 11 m. MLDs of 10–13 m therefore mean "10 m or shallower" and cannot be told
+apart further. A deep mixed layer (c3, median 80 m) means the surface water is being stirred with water from tens of
+metres down. That brings up nutrients and lowers the average light a cell receives.
+
+Measured against model at the same rows (Pearson r; median measured − model; n):
+
+| Variable | Bio-GO-SHIP | Tara Pacific | EMO BON |
+|---|---|---|---|
+| Temperature | 1.00; +0.116; 1215 | 0.99; −0.094; 74 | 0.94; −0.271; 57 |
+| Salinity | 0.97; −0.016; 1197 | 0.97; −0.031; 74 | 0.49; −0.070; 51 |
+| Nitrate | 0.94; −0.001; 231 | 0.94; +0.031; 79 | 0.19; +0.837; 27 |
+| Phosphate | 0.92; +0.032; 451 | 0.84; −0.043; 79 | 0.18; −0.005; 27 |
+| Chlorophyll | (Bio-GO-SHIP chl is the model value) | 0.59; −0.043; 77 | −0.28; +0.144; 41 |
+
+The model agrees with measurements in the open ocean but not for coastal nutrients and chlorophyll (EMO BON). Model
+nutrients for c6 and c8 are indicative only.
+
+Model values in dominant rows, median [10th–90th percentile] (n = all dominant rows):
+
+| State | Temp °C | Salinity | NO3 | PO4 | Chl | MLD m |
+|---|---|---|---|---|---|---|
+| c4 | 29.08 [25.71–30.35] | 35.05 [32.81–36.09] | 0.002 [0.000–0.972] | 0.007 [0.000–0.072] | 0.089 [0.066–0.168] | 18.1 [10.8–46.4] |
+| c5 | 29.96 | 34.82 | 0.002 | 0.020 | 0.092 | 17.2 |
+| c1 | 23.71 [21.31–25.51] | 36.36 [34.87–37.14] | 0.001 [0.000–0.006] | 0.030 [0.003–0.193] | 0.071 [0.051–0.097] | 17.4 [10.5–52.4] |
+| c3 | 16.58 [15.30–17.70] | 35.63 [35.47–35.80] | 3.705 [2.356–5.937] | 0.351 [0.254–0.530] | 0.188 [0.159–0.259] | 79.6 [36.8–125.1] |
+| c2 | 4.65 [−1.19–9.00] | 33.08 [28.65–34.18] | 6.426 [3.526–24.201] | 0.971 [0.676–1.784] | 0.416 [0.287–2.158] | 14.3 [10.5–55.6] |
+| c7 | 13.38 [11.82–14.39] | 35.59 [35.35–35.72] | 1.724 [1.341–3.321] | 0.206 [0.167–0.328] | 0.373 [0.313–0.401] | 11.8 [10.8–13.1] |
+| c6 | 22.60 [15.23–26.58] | 36.13 [33.80–39.38] | 0.267 [0.022–1.677] | 0.032 [0.000–0.240] | 0.365 [0.088–1.693] | 11.7 [8.4–73.4] |
+| c8 | 14.88 [12.26–16.41] | 32.79 [32.54–34.99] | 4.324 [0.752–9.449] | 0.805 [0.007–1.205] | 0.793 [0.369–3.477] | 10.5 [10.4–11.4] |
+
+c8 thresholds: model temperature < 21 °C in 51 / 52 rows (98.1 %). c8 has measured values only for its 10 EMO BON rows.
+
+c3's model nitrate (3.7 µmol/L) fits winter mixing bringing nutrients up. The model's phosphate (0.351) is about
+twice the measured value (0.170, n = 19), however, so the model's nutrient level there is high.
+
+User's draft table (paper), with edits:
+- Row 1: "Tara 180" should be "Tara 18".
+- Rows 4, 6 and 8: model values marked "(model)".
+- Rows 6 and 8: mixed layer given as "≤ ~12 m" because of the 10 m floor.
+- Row 8: now has model physics for the Monterey Bay rows.

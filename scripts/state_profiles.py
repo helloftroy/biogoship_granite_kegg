@@ -9,8 +9,8 @@ One row per NMF row (weights_k8.csv). Variables, measured where available:
   phosphate    Bio-GO-SHIP in-situ; Tara discrete; EMO BON logsheet
   chlorophyll  Bio-GO-SHIP PISCES model (in-situ chl exists for only 178 samples); Tara underway ACS / satellite;
                EMO BON logsheet (extracted fluorometric)
-  MLD          Bio-GO-SHIP GLORYS12; Tara Copernicus model value supplied with the Tara environmental context;
-               EMO BON and JGI: none until cluster/model_fields_external.sbatch (CLUSTER.md P1) is back
+  MLD          GLORYS12 mixed-layer depth (mlotst) at the sample's position and day, every dataset (P1 for the external sets)
+  m_*          GLORYS12 / PISCES temperature, salinity, nitrate, phosphate, chlorophyll at the sample, every dataset
   |latitude|, distance to the nearest coast (Natural Earth 110 m land; small islands missing), size fraction
 External sets: scripts/external_env.py (data/external/targets/external_env_insitu.csv). JGI has position only.
 Sample values are averaged into the NMF row they belong to (as the genus shares were, scripts/joint_nmf.py).
@@ -36,7 +36,12 @@ from water_mass_test import features  # noqa: E402
 OUT = REPO / "data" / "results" / "joint_nmf"
 EXT = REPO / "data" / "external"
 SETS = {"emo_bon": "EMO BON", "jgi_flinkstrom": "JGI", "tara_pacific": "Tara Pacific"}
-VARS = ["temperature_c", "salinity", "nitrate_umol_l", "phosphate_umol_l", "chl_mg_m3", "mld_m", "abs_lat", "coast_km"]
+VARS = ["temperature_c", "salinity", "nitrate_umol_l", "phosphate_umol_l", "chl_mg_m3", "mld_m", "abs_lat", "coast_km",
+        "m_temperature_c", "m_salinity", "m_nitrate", "m_phosphate", "m_chl"]
+# model values (GLORYS12 / PISCES at the sample's position, day and depth), same extractor for every dataset:
+# Bio-GO-SHIP data/model_fields/, external sets data/model_fields_external/ (CLUSTER.md P1)
+MODEL = {"glorys_thetao": "m_temperature_c", "glorys_so": "m_salinity", "pisces_no3": "m_nitrate", "pisces_po4": "m_phosphate",
+         "pisces_chl": "m_chl", "glorys_mlotst": "mld_m"}
 LOG: list = []
 
 
@@ -61,10 +66,14 @@ def bgs_rows():
     s["no3_unit"] = u["nitrate_nitrite_umol_l"].reindex(s["tile_key"]).to_numpy(float)
     mf = pd.read_csv(REPO / "data" / "model_fields" / "sample_model_fields.csv", index_col="sample_id")
     s["chl_mg_m3"] = mf["pisces_chl"].reindex(s["sample_id"]).to_numpy()
-    s["mld_m"] = mf["glorys_mlotst"].reindex(s["sample_id"]).to_numpy()
+    for a, b_ in MODEL.items():
+        s[b_] = mf[a].reindex(s["sample_id"]).to_numpy()
     s["row"] = "BGS|" + s["tile_key"].astype(str)
     s["frac"] = "0.2+"
     return s
+
+
+MF = pd.read_csv(REPO / "data" / "model_fields_external" / "sample_model_fields.csv", index_col="sample_id")
 
 
 def ext_rows():
@@ -78,8 +87,10 @@ def ext_rows():
         k = smp.index[smp.index.isin(e.index)]
         s = pd.DataFrame({"sample_id": k, "lat": smp.loc[k, "lat"].to_numpy(float), "lon": smp.loc[k, "lon"].to_numpy(float),
                           "row": [f"{lab}|{e[x]}|{frac.get(x, '')}" for x in k], "frac": frac.reindex(k).to_numpy()})  # fmt: skip
-        for v in ("temperature_c", "salinity", "nitrate_umol_l", "phosphate_umol_l", "chl_mg_m3", "mld_m"):
+        for v in ("temperature_c", "salinity", "nitrate_umol_l", "phosphate_umol_l", "chl_mg_m3"):
             s[v] = env[v].reindex(k).to_numpy() if v in env else np.nan
+        for a, b_ in MODEL.items():
+            s[b_] = MF[a].reindex(k).to_numpy()
         out.append(s)
     return pd.concat(out, ignore_index=True)
 
@@ -146,7 +157,17 @@ def main():
                    ("40 <= |lat| <= 55", "abs_lat", lambda x: (x >= 40) & (x <= 55)), ("coast > 500 km", "coast_km", lambda x: x > 500)],
             "c6": [("coast < 50 km", "coast_km", lambda x: x < 50), ("size fraction 3-200 um", "frac", lambda x: x == "3-200")],
             "c8": [("coast < 100 km", "coast_km", lambda x: x < 100), ("30 <= |lat| <= 55", "abs_lat", lambda x: (x >= 30) & (x <= 55)),
-                   ("temperature < 21 C", "temperature_c", lambda x: x < 21)]}  # fmt: skip
+                   ("temperature < 21 C", "temperature_c", lambda x: x < 21), ("model temperature < 21 C", "m_temperature_c", lambda x: x < 21)]}  # fmt: skip
+    say("Measured vs model at the same rows (Pearson r, median measured - model, n):")
+    for a, b_ in (("temperature_c", "m_temperature_c"), ("salinity", "m_salinity"), ("nitrate_umol_l", "m_nitrate"),
+                  ("phosphate_umol_l", "m_phosphate"), ("chl_mg_m3", "m_chl")):  # fmt: skip
+        for st in ("Bio-GO-SHIP", "Tara Pacific", "EMO BON"):
+            x = R.loc[R["set"] == st, [a, b_]].dropna()
+            if a == "chl_mg_m3" and st == "Bio-GO-SHIP":
+                continue  # Bio-GO-SHIP chl_mg_m3 is the model value itself
+            if len(x) > 5:
+                say(f"   {a:17s} {st:13s} r {x[a].corr(x[b_]):.2f}  median diff {(x[a] - x[b_]).median():+.3f}  n {len(x)}")
+    say()
     say("Candidate names as thresholds: dominant rows meeting each (with that variable measured)")
     for c, cl in crit.items():
         g = R[R["dominant"] == c]

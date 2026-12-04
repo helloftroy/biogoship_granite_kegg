@@ -11412,3 +11412,103 @@ User's draft table (paper), with edits:
 - Rows 4, 6 and 8: model values marked "(model)".
 - Rows 6 and 8: mixed layer given as "≤ ~12 m" because of the 10 m floor.
 - Row 8: now has model physics for the Monterey Bay rows.
+
+### R95 addendum, part 4 (2026-12-04): more variables per state; how cleanly each separates the states; model vs measured nutrients
+
+Added to `scripts/state_profiles.py` (outputs `state_separation.csv`, `state_profiles.txt`):
+- **All datasets:** PISCES silicate, oxygen and NPP; GLORYS sea-surface height and surface current speed.
+- **Fewer samples:** PISCES iron, pH and pCO₂ come from the analysis/forecast system only, so they cover 1,138 of
+  2,014 Bio-GO-SHIP and 192 of 470 external samples.
+- **Bio-GO-SHIP only:** the R27 history fields (max MLD over the 30 days before sampling, SST change over 14 days,
+  14-day mean wind, SSH gradient, 30-day EKE).
+
+Units:
+- Chlorophyll: mg m⁻³ (= µg/L), measured and PISCES.
+- Nutrients: µmol/L. PISCES gives mmol m⁻³, and Bio-GO-SHIP phosphate is µmol/kg (≈ µmol/L × 1.025).
+- Iron: nmol/L (converted from mmol m⁻³).
+- NPP: mg C m⁻³ d⁻¹. Oxygen: mmol m⁻³. pCO₂: Pa. SSH: m. Current: m s⁻¹. EKE: m² s⁻². Wind: m s⁻¹.
+
+Separation: rank η² (Kruskal–Wallis, (H − k + 1)/(n − k)) over the dominant rows of states with ≥ 10 rows. Per-state
+medians, with n in parentheses:
+
+| Variable | η² | c4 | c1 | c3 | c2 | c7 | c6 | c8 |
+|---|---:|---|---|---|---|---|---|---|
+| model oxygen | 0.831 | 201 (352) | 220 (151) | 248 (75) | 332 (65) | 271 (10) | 240 (20) | 258 (52) |
+| model temperature | 0.822 | 29.1 | 23.7 | 16.6 | 4.65 | 13.4 | 22.6 | 14.9 |
+| \|lat\| | 0.791 | 9.86 | 29.4 | 34 | 66 | 47.7 | 40.8 | 36.8 |
+| measured temperature | 0.788 | 29.1 (349) | 23.7 | 16.7 | 5.15 | 13.6 | 23.3 (20) | 16.1 (10) |
+| model chl | 0.642 | 0.0892 | 0.0714 | 0.188 | 0.416 | 0.373 | 0.365 (20) | 0.793 |
+| model pH | 0.610 | 8.01 (61) | 8.04 (71) | 8.09 | 8.09 (50) | 8.08 | – | – |
+| model pCO₂ | 0.607 | 42.1 (61) | 40.4 (71) | 35.0 | 33.4 (50) | 36.0 | – | – |
+| model nitrate | 0.595 | 0.00165 | 0.00117 | 3.71 | 6.43 | 1.72 | 0.267 (20) | 4.32 |
+| measured chl | 0.580 | 0.089 | 0.0704 (150) | 0.188 | 0.416 | 0.373 | 0.271 (19) | 0.526 (10) |
+| model iron | 0.571 | 0.154 (61) | 0.0684 (71) | 0.0274 | 0.789 (50) | 0.188 | – | – |
+| model phosphate | 0.563 | 0.00684 | 0.0298 | 0.351 | 0.971 | 0.206 | 0.0325 (20) | 0.805 |
+| model NPP | 0.528 | 1.82 | 0.699 | 3.47 | 5.5 | 13.3 | 17.9 (20) | 37.8 |
+| coast km | 0.491 | 695 | 1207 | 1628 | 429 | 807 | 15.9 | 76.4 |
+| measured nitrate | 0.415 | 0.01 (126) | 0 (17) | – | 15.2 (26) | – | 1.07 (13) | – |
+| max MLD, 30 d before | 0.413 | 25 (334) | 40.6 (147) | 113 | 17.3 | 233 | – | – |
+| model salinity | 0.406 | 35.0 | 36.4 | 35.6 | 33.1 | 35.6 | 36.1 | 32.8 |
+| model SSH | 0.369 | 0.403 | 0.269 | 0.358 | −0.363 | −0.294 | −0.307 | 0.146 |
+| model silicate | 0.360 | 1.81 | 1.73 | 2.37 | 13.7 | 1.74 | 2.69 (20) | 3.39 |
+| MLD (sampling day) | 0.354 | 18.1 | 17.4 | 79.6 | 14.3 | 11.8 | 11.7 | 10.5 |
+| measured salinity | 0.341 | 35.0 (342) | 36.4 (148) | 35.5 | 32.5 | 35.6 | 37.2 (18) | 35.1 (10) |
+| measured phosphate | 0.281 | 0.112 (234) | 0.162 (27) | 0.17 (19) | 1.08 (30) | – | 0.09 (13) | – |
+| model current speed | 0.237 | 0.226 | 0.107 | 0.12 | 0.101 | 0.106 | 0.0462 | 0.0677 |
+| EKE 30 d | 0.229 | 0.016 (334) | 0.00766 (147) | 0.00546 | 0.00363 | 0.00791 | – | – |
+| wind 14 d mean | 0.215 | 5.39 | 6.27 | 7.76 | 7.00 | 8.25 | – | – |
+| SSH gradient | 0.165 | 0.0411 | 0.0725 | 0.0823 | 0.131 | 0.122 | – | – |
+| SST change 14 d | 0.151 | −0.061 | +0.149 | −0.149 | +0.092 | +0.589 | – | – |
+
+Notes:
+- **Oxygen tracks temperature.** Its separation is mostly solubility (cold water holds more), not a separate
+  property.
+- **Temperature is the strongest independent variable.** The model matches the measured value (η² 0.822 vs 0.788).
+- **c7: newly restratified water.** Its mixed layer on the sampling day is ≤ ~12 m, but in the 30 days before
+  sampling it reached 233 m (median), and SST rose 0.59 °C over 14 days. This is restratification after deep winter
+  mixing (A16N, March–May, 43–53 °N).
+- **c3** had a 30-day maximum MLD of 113 m: winter mixing still under way.
+- **c4** sits in the fastest currents (0.23 m s⁻¹) with the highest EKE, i.e. equatorial current systems.
+- **c2** has the highest model silicate (13.7) and iron (0.79 nmol/L).
+- **c3** has the lowest model iron (0.027).
+- Iron, pH and pCO₂ cover only five states.
+
+Paired measured vs model in each state's dominant rows (same rows; median measured, median model, median of the
+differences, n):
+
+| Variable | State | Measured | Model | Diff | n |
+|---|---|---:|---:|---:|---:|
+| phosphate | c4 | 0.112 | 0.008 | +0.068 | 234 |
+| phosphate | c1 | 0.162 | 0.104 | +0.021 | 27 |
+| phosphate | c3 | 0.170 | 0.319 | −0.170 | 19 |
+| phosphate | c2 | 1.079 | 1.302 | −0.187 | 30 |
+| phosphate | c7 | 0.332 | 0.213 | +0.104 | 4 |
+| phosphate | c6 | 0.090 | 0.085 | +0.048 | 13 |
+| nitrate | c4 | 0.010 | 0.003 | −0.001 | 126 |
+| nitrate | c1 | 0.000 | 0.001 | −0.000 | 17 |
+| nitrate | c2 | 15.230 | 16.945 | −1.701 | 26 |
+| nitrate | c6 | 1.070 | 0.315 | +0.325 | 13 |
+| chl (external only) | c4 (Tara) | 0.108 | 0.173 | −0.053 | 18 |
+| chl (external only) | c6 | 1.660 | 0.422 | +1.094 | 13 |
+| chl (external only) | c8 | 0.526 | 0.474 | −0.239 | 10 |
+| temperature | c4 / c1 / c3 / c2 / c7 / c6 / c8 | | | +0.101 / +0.057 / −0.050 / +0.386 / +0.165 / +0.194 / −0.592 | |
+
+By dataset (all rows with both values; then low-nutrient rows only: phosphate < 0.2 or nitrate < 1, as measured):
+- **Bio-GO-SHIP phosphate:** n 451, measured 0.12 vs model 0.022. Low rows: n 365, 0.096 vs 0.013.
+- **Bio-GO-SHIP nitrate:** n 231, 0.01 vs 0.006. Low rows: n 190, 0.006 vs 0.0034.
+- **Tara phosphate:** n 79, 0.133 vs 0.183. Low rows: n 65, 0.112 vs 0.138.
+- **Tara nitrate:** n 79, 0.045 vs 0.001. Low rows: n 74, 0.038 vs 0.0012.
+- **EMO BON phosphate:** n 27, 0.10 vs 0.164. Low rows: n 19, 0.09 vs 0.125.
+- **EMO BON nitrate:** n 27, 1.08 vs 0.721. Low rows: n 11, 0.08 vs 0.273.
+
+Conclusions:
+- Model temperature matches measured temperature in every state (median differences −0.59 to +0.39 °C).
+- Model nutrients are well correlated with measurements across the open ocean (r 0.92–0.94), but they are biased at
+  the low end, which is where most states sit.
+  - In c4 (warm, nitrate-depleted), PISCES phosphate is 0.008 against 0.112 measured, about 14× lower.
+  - In the deep-mixed (c3) and cold (c2) states it is higher than measured (0.319 vs 0.170; 1.302 vs 1.079).
+  - Tara nitrate is 0.001 in the model against 0.045 measured.
+  - At the coast the model misses measured chlorophyll (c6: 1.66 measured vs 0.42 model).
+- Model nutrient values therefore describe states only relatively: their ranking across states is sound, but their
+  absolute values are not.
+- This bears on Figure 3b, which uses PISCES phosphate.

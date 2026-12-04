@@ -41,7 +41,12 @@ VARS = ["temperature_c", "salinity", "nitrate_umol_l", "phosphate_umol_l", "chl_
 # model values (GLORYS12 / PISCES at the sample's position, day and depth), same extractor for every dataset:
 # Bio-GO-SHIP data/model_fields/, external sets data/model_fields_external/ (CLUSTER.md P1)
 MODEL = {"glorys_thetao": "m_temperature_c", "glorys_so": "m_salinity", "pisces_no3": "m_nitrate", "pisces_po4": "m_phosphate",
-         "pisces_chl": "m_chl", "glorys_mlotst": "mld_m"}
+         "pisces_chl": "m_chl", "glorys_mlotst": "mld_m", "pisces_si": "m_silicate", "pisces_o2": "m_oxygen",
+         "pisces_nppv": "m_npp", "glorys_zos": "m_ssh", "pisces_fe": "m_iron", "pisces_ph": "m_ph", "pisces_spco2": "m_pco2",
+         "glorys_uo": "_uo", "glorys_vo": "_vo"}
+# Bio-GO-SHIP only (scripts/extract_history_fields.py, R27): recent history around the sample
+HIST = ["mld_max30", "sst_change14", "wind_mean14", "ssh_gradient", "eke30"]
+EXTRA = ["m_silicate", "m_oxygen", "m_npp", "m_ssh", "m_current", "m_iron", "m_ph", "m_pco2"] + HIST
 LOG: list = []
 
 
@@ -68,6 +73,9 @@ def bgs_rows():
     s["chl_mg_m3"] = mf["pisces_chl"].reindex(s["sample_id"]).to_numpy()
     for a, b_ in MODEL.items():
         s[b_] = mf[a].reindex(s["sample_id"]).to_numpy()
+    h = pd.read_csv(REPO / "data" / "model_fields" / "sample_history_fields.csv", index_col="sample_id")
+    for v in HIST:
+        s[v] = h[v].reindex(s["sample_id"]).to_numpy()
     s["row"] = "BGS|" + s["tile_key"].astype(str)
     s["frac"] = "0.2+"
     return s
@@ -105,9 +113,11 @@ def main():
     # use the tile-level in-situ values the models use (unit), which are in umol/kg and umol/L
     b["phosphate_umol_l"], b["nitrate_umol_l"] = b["po4_unit"], b["no3_unit"]
     S = pd.concat([b.drop(columns=["po4_unit", "no3_unit", "tile_key"]), ext_rows()], ignore_index=True)
+    S["m_current"] = np.hypot(S["_uo"], S["_vo"])
+    S["m_iron"] = S["m_iron"] * 1e3  # mmol m-3 -> nmol/L
     S["abs_lat"] = S["lat"].abs()
     S["coast_km"] = coast_km(S["lat"].to_numpy(float), S["lon"].to_numpy(float), tree)
-    R = S.groupby("row")[VARS].mean()
+    R = S.groupby("row")[VARS + EXTRA].mean()
     R["frac"] = S.groupby("row")["frac"].first()
     R = W.join(R, how="left")
     F = R[ORDER]
@@ -179,6 +189,36 @@ def main():
             vv = g[v]
             both &= (~vv.notna() | f(vv.where(vv.notna(), 0) if v != "frac" else vv.fillna(""))).to_numpy() if v != "frac" else f(vv.fillna("")).to_numpy()
         say(f"   {c} all criteria (missing counts as met): {both.sum()} / {len(g)}")
+    # how cleanly each variable separates the states: rank eta^2 (Kruskal-Wallis) over dominant rows of the seven states
+    # with >= 10 dominant rows (c5 has 1), and the per-state medians
+    from scipy.stats import kruskal
+
+    say()
+    say("Separation of the states by each variable (dominant rows, states with >= 10 rows with the variable): "
+        "rank eta^2 = (H - k + 1) / (n - k); per-state median (n)")
+    sep = []
+    for v in VARS + EXTRA:
+        groups = {c: R.loc[R["dominant"] == c, v].dropna() for c in ORDER}
+        groups = {c: g for c, g in groups.items() if len(g) >= 10}
+        if len(groups) < 3:
+            continue
+        H, _ = kruskal(*groups.values())
+        n, k = sum(len(g) for g in groups.values()), len(groups)
+        sep.append({"variable": v, "eta2": (H - k + 1) / (n - k), "states": k, "n": n,
+                    **{c: f"{g.median():.3g} ({len(g)})" for c, g in groups.items()}})  # fmt: skip
+    say("Paired measured vs model in each state's dominant rows (same rows; median measured, median model, median ratio, n):")
+    for a, b_ in (("phosphate_umol_l", "m_phosphate"), ("nitrate_umol_l", "m_nitrate"), ("chl_mg_m3", "m_chl"), ("temperature_c", "m_temperature_c")):
+        for c in ORDER:
+            x = R.loc[R["dominant"] == c, [a, b_, "set"]].dropna()
+            if a == "chl_mg_m3":
+                x = x[x["set"] != "Bio-GO-SHIP"]
+            if len(x) >= 4:
+                say(f"   {a:17s} {c} {NAMES[c]:24s} measured {x[a].median():8.3f}  model {x[b_].median():8.3f}  "
+                    f"diff {(x[a] - x[b_]).median():+8.3f}  n {len(x)}")
+    say()
+    sep = pd.DataFrame(sep).sort_values("eta2", ascending=False)
+    sep.round(3).to_csv(OUT / "state_separation.csv", index=False)
+    say(sep.round(3).to_string(index=False))
     (OUT / "state_profiles.txt").write_text("\n".join(LOG) + "\n")
 
 

@@ -11512,3 +11512,31 @@ Conclusions:
 - Model nutrient values therefore describe states only relatively: their ranking across states is sound, but their
   absolute values are not.
 - This bears on Figure 3b, which uses PISCES phosphate.
+
+### R95 addendum, part 5 (2026-12-04): names applied to the figures
+
+Names live in `scripts/state_names.py`, used by Figure 2 (`nmf_figure.py`), Figure 3 (`case_study_figure.py`; names
+not drawn) and Figure 4 / S7 (`joint_states_figure.py`).
+
+The k = 5 → k = 8 match (correlation of fractions over 1,215 tiles):
+
+| k = 5 state | Matching k = 8 state | r |
+|---|---|---:|
+| Tropical | c4 | 0.88 |
+| Prochlorococcus | c5 | 0.82 |
+| Gyre | c1 | 0.96 |
+| ? | c3 | 0.75 (also c7, 0.55) |
+| Cold | c2 | 0.97 |
+
+The k = 5 "?" state dominates 137 tiles: 96 from I05-2023, plus C13.5/A13.5 15, AMT28 10 and A16N-2023 8. Its medians
+are 17.0 °C, MLD 40 m, 30-day maximum MLD 102 m, chl 0.25 and |lat| 33.5, so "Cool, deep-mixed subtropical" fits it
+too.
+
+Layout changes:
+- **Figure 2c:** names on two lines; genus column moved right (labels at 0.68, bars at 0.69, width 0.22).
+- **Figure 2d:** cold-state label placed at (−38° N, 0.50); warm-state label at the top right; y-axis to 1.05.
+- **Figure 4a:** legend in three columns at full width.
+- **Figure 4d and S7:** two-line row labels at 6 pt.
+
+PAPER_FIGURES.md: legends for Figures 2 and 4 rewritten with the new names, and Table 1 added (the user's draft with
+the agreed edits).

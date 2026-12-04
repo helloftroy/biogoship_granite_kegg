@@ -31,6 +31,7 @@ from sklearn.preprocessing import SplineTransformer
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 from ko_composition_figure import within_auc  # noqa: E402
+from state_names import WRAP_K5  # noqa: E402
 
 SRC = REPO / "data" / "results" / "ko_composition"
 OUT = SRC / "nmf"
@@ -41,8 +42,9 @@ K = 5
 TRANSECT = "A13.5-2024"  # best-tracked long meridional section (R86 addendum); A16N-2023 was the first draft
 UREASE = "K14048"
 # states ordered warm -> cold (R85 all-tile labels c1..c5)
-STATES = [("c4", "Tropical surface", "#D55E00"), ("c1", "Prochlorococcus", "#E69F00"), ("c3", "Oligotrophic gyre", "#CC79A7"),
-          ("c2", "?", "#56B4E9"), ("c5", "Cold productive", "#0072B2")]  # fmt: skip
+# names: scripts/state_names.py (R95 addendum); R85 labels c1..c5 = *_all keys there
+STATES = [(c, WRAP_K5[f"{c}_all"], col) for c, col in
+          (("c4", "#D55E00"), ("c1", "#E69F00"), ("c3", "#CC79A7"), ("c2", "#56B4E9"), ("c5", "#0072B2"))]  # fmt: skip
 COVLAB = {"temperature": "temperature", "abs_lat": "|latitude|", "nitrate": "nitrate", "phosphate": "phosphate",
           "euk_share": "eukaryote share"}  # fmt: skip
 
@@ -220,20 +222,20 @@ def panel_c(ax, plt):
         rhos = {k: r[f"rho_{k}"] for k in COVLAB}
         best = max(rhos, key=lambda k: abs(rhos[k]))
         ax.add_patch(plt.Rectangle((0.0, y0 + 0.12 * rowh), 0.015, 0.76 * rowh, color=col, transform=ax.transAxes, clip_on=False))
-        ax.text(0.03, y0 + 0.78 * rowh, name, transform=ax.transAxes, fontsize=7, fontweight="bold", va="center")
-        ax.text(0.03, y0 + 0.50 * rowh, f"Granite R² {r['granite_r2']:.2f}", transform=ax.transAxes, fontsize=7, va="center")
-        ax.text(0.03, y0 + 0.24 * rowh, f"ρ {rhos[best]:+.2f} with {COVLAB[best]}", transform=ax.transAxes, fontsize=6.3, va="center",
+        ax.text(0.03, y0 + 0.88 * rowh, name, transform=ax.transAxes, fontsize=6.8, fontweight="bold", va="top", linespacing=0.95)
+        ax.text(0.03, y0 + (0.38 if "\n" in name else 0.53) * rowh, f"Granite R² {r['granite_r2']:.2f}", transform=ax.transAxes, fontsize=6.5, va="center")
+        ax.text(0.03, y0 + (0.17 if "\n" in name else 0.30) * rowh, f"ρ {rhos[best]:+.2f} with {COVLAB[best]}", transform=ax.transAxes, fontsize=6.3, va="center",
                 color="#444444")  # fmt: skip
         g = kg[c]
         xmax = g.max()  # bars scaled within each state; values printed
         bh = 0.76 * rowh / len(g)
         for j, (gen, v) in enumerate(g.items()):
             yy = y0 + 0.88 * rowh - (j + 0.5) * bh
-            w = 0.26 * v / xmax
-            ax.add_patch(plt.Rectangle((0.64, yy - bh * 0.36), w, bh * 0.72, color=col, transform=ax.transAxes, lw=0))
-            ax.text(0.63, yy, gen.split(";")[-1], transform=ax.transAxes, fontsize=6.3, va="center", ha="right", style="italic")
-            ax.text(0.64 + w + 0.01, yy, f"{100 * v:.1f}", transform=ax.transAxes, fontsize=5.8, va="center", color="#555555")
-    ax.text(0.64, 1.01, "Key genera, excess share (%)", transform=ax.transAxes, fontsize=6.5, color="#444444", va="bottom")
+            w = 0.22 * v / xmax
+            ax.add_patch(plt.Rectangle((0.69, yy - bh * 0.36), w, bh * 0.72, color=col, transform=ax.transAxes, lw=0))
+            ax.text(0.68, yy, gen.split(";")[-1], transform=ax.transAxes, fontsize=6.3, va="center", ha="right", style="italic")
+            ax.text(0.69 + w + 0.01, yy, f"{100 * v:.1f}", transform=ax.transAxes, fontsize=5.8, va="center", color="#555555")
+    ax.text(0.69, 1.01, "Key genera, excess share (%)", transform=ax.transAxes, fontsize=6.5, color="#444444", va="bottom")
 
 
 def panel_d(ax, plt):
@@ -246,9 +248,10 @@ def panel_d(ax, plt):
         g = s.groupby(bins)[[f"{c}_obs_fold", f"{c}_granite"]].mean()
         ax.plot(g.index, g[f"{c}_obs_fold"], color=col, lw=1.5)
         ax.plot(g.index, g[f"{c}_granite"], color=col, lw=1.5, ls=(0, (3, 1.5)))
-        top = g[f"{c}_obs_fold"].idxmax()
-        ax.text(np.clip(top, s["lat"].min() + 12, s["lat"].max() - 10), g[f"{c}_obs_fold"].max() + 0.08, name, color=col,
-                fontsize=7, fontweight="bold", ha="center")  # fmt: skip
+        left = g[f"{c}_obs_fold"].idxmax() < s["lat"].median()  
+        # cold label in the empty band right of its descent, warm label top right above its curve
+        ax.text(-38 if left else s["lat"].max() + 1, 0.50 if left else 0.80, name, color=col, fontsize=6.8, fontweight="bold",
+                ha="left" if left else "right", va="bottom", linespacing=0.95)  # fmt: skip
         r = np.corrcoef(s[f"{c}_obs_fold"], s[f"{c}_granite"])[0, 1]
         print(f"  {TRANSECT} {name}: r obs vs Granite {r:.3f}")
     ax.axhline(0, color="#bbbbbb", lw=0.5)
@@ -257,7 +260,7 @@ def panel_d(ax, plt):
     ax.legend(handles=[plt.Line2D([], [], color="#444444", lw=1.5, label="observed"),
                        plt.Line2D([], [], color="#444444", lw=1.5, ls=(0, (3, 1.5)), label="Granite-predicted")],
               frameon=False, fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, 1.02), ncol=2, handlelength=2.2)
-    ax.set_ylim(-0.08, 0.9)
+    ax.set_ylim(-0.08, 1.05)
 
 
 def figure():

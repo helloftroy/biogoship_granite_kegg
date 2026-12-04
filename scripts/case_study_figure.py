@@ -32,8 +32,11 @@ sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 RES = REPO / "data" / "results"
 OUT = RES / "case_studies"
 FIG = REPO / "figures" / "output"
-STATES = [("c4_all", "Tropical\nsurface", "#D55E00"), ("c1_all", "Prochloro-\ncoccus", "#E69F00"),
-          ("c3_all", "Oligotrophic\ngyre", "#CC79A7"), ("c2_all", "?", "#56B4E9"), ("c5_all", "Cold\nproductive", "#0072B2")]  # fmt: skip
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from state_names import WRAP_K5  # noqa: E402
+
+STATES = [(c, WRAP_K5[c], col) for c, col in (("c4_all", "#D55E00"), ("c1_all", "#E69F00"), ("c3_all", "#CC79A7"),
+                                               ("c2_all", "#56B4E9"), ("c5_all", "#0072B2"))]  # fmt: skip
 LOG: list = []
 
 

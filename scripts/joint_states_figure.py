@@ -27,16 +27,17 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(REPO / "figures")]
+sys.path[:0] = [str(REPO / "figures"), str(REPO / "scripts")]
 from make_cruise_line import LAND_FILL, land_rings  # noqa: E402
+from state_names import NAME_K8, WRAP_K8  # noqa: E402
 
 RES = REPO / "data" / "results" / "joint_nmf"
 OUT = REPO / "figures" / "output"
 INK, MUTED, GREY = "#222222", "#666666", "#c9c8c3"
 # the five Bio-GO-SHIP states (colours as community_states), then the three new coastal states
-STATES = [("c4", "Tropical surface", "#D55E00"), ("c5", "Prochlorococcus", "#E69F00"), ("c1", "Oligotrophic gyre", "#CC79A7"),
-          ("c3", "?", "#56B4E9"), ("c2", "Cold productive", "#0072B2"), ("c7", "Coastal Synechococcus / Ostreococcus", "#009E73"),
-          ("c6", "European coastal", "#AA9A1E"), ("c8", "Upwelling Roseobacter", "#8C510A")]  # fmt: skip
+COLS = {"c4": "#D55E00", "c5": "#E69F00", "c1": "#CC79A7", "c3": "#56B4E9", "c2": "#0072B2", "c7": "#009E73", "c6": "#AA9A1E",
+        "c8": "#8C510A"}  # fmt: skip
+STATES = [(c, NAME_K8[c], col) for c, col in COLS.items()]  # names: scripts/state_names.py (R95 addendum)
 DATASETS = [("Bio-GO-SHIP", "Bio-GO-SHIP"), ("Tara Pacific", "Tara Pacific"), ("EMO BON", "EMO BON"),
             ("Monterey Bay", "JGI Monterey Bay"), ("JGI other sites", "JGI other sites")]  # fmt: skip
 # map markers per dataset: shape, size, colour (dataset identity; shapes keep them apart from the state colours in a)
@@ -47,7 +48,7 @@ MARK = {"Tara Pacific": ("^", 9, "#6A3D9A"), "EMO BON": ("s", 8, "#E31A1C"), "Mo
 HARM = [("Tara Pacific", "Tara Pacific", (-0.07, 0.07), [-0.05, 0, 0.05]),
         ("EMO BON 0.2-3", "EMO BON 0.2–3 µm", (-0.16, 0.2), [-0.1, 0, 0.1]),
         ("Monterey Bay", "Monterey Bay", (-0.16, 0.76), [0, 0.3, 0.6])]  # fmt: skip
-SHORT = {"c7": "Coastal Syn. / Ostreo.", "c8": "Upwelling Roseobacter"}
+SHORT = WRAP_K8  # two-line names for the tight panels (d, S7)
 FS = REPO / "data" / "results" / "few_shot"
 
 
@@ -68,7 +69,8 @@ def supp_harmonization():
             ax.scatter(off.loc[(key, "p"), c], y, s=58, facecolor="none", edgecolor=INK, lw=0.7, zorder=4)
             ax.scatter(off.loc[(key, "d"), c], y, s=26, marker="x", color=INK, lw=0.7, zorder=5)
             if j == 0:
-                ax.text(lim[0] - 0.012 * (lim[1] - lim[0]) - 0.01, y, SHORT.get(c, name), ha="right", va="center", fontsize=6.5, color=INK)
+                ax.text(lim[0] - 0.012 * (lim[1] - lim[0]) - 0.01, y, SHORT[c], ha="right", va="center", fontsize=6, color=INK,
+                        linespacing=0.95)  # fmt: skip
         ax.set_xlim(*lim)
         ax.set_ylim(-0.6, n - 0.4)
         ax.set_yticks([])
@@ -200,7 +202,7 @@ def panel_d(fig):
             ax.text(j, y, t.replace("-", "−"), ha="center", va="center", fontsize=6, color="white" if v > 0.45 else INK)
     for i, (c, name, col) in enumerate(STATES):
         y = n - 1 - i
-        ax.text(-0.68, y, SHORT.get(c, name), ha="right", va="center", fontsize=6.5, color=INK)
+        ax.text(-0.68, y, SHORT[c], ha="right", va="center", fontsize=6, color=INK, linespacing=0.95)
         ax.add_patch(plt.Rectangle((-0.6, y - 0.32), 0.08, 0.64, color=col, clip_on=False))
     ax.set_xlim(-0.6, len(STATE_SETS) - 0.5)
     ax.set_ylim(-0.5, n - 0.5)

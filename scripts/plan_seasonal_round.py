@@ -5,7 +5,8 @@ State per (anchor, season), from what earlier rounds planned (manifests/plan.csv
 (tile_log.csv, status 'valid' = clear tile):
   satisfied  >= MIN_CLEAR of the anchor's points have a clear tile in this season (any try)
   pending    a planned try is not searched yet (manifests/search_cache_seasonal.jsonl), or has scenes found
-             (manifests/site_products.csv) that are not in tile_log yet: wait
+             (manifests/site_products.csv) that are not in tile_log yet: wait (scenes logged in product_log.csv as
+             missing a file are skipped: the archive is incomplete, retrying cannot help)
   exhausted  MAX_TRIES tries made, or no candidate frame left
   to plan    otherwise: the next try = the candidate EFR frame (manifests/candidates.csv) of this season with the
              lowest brightCover that is at least MIN_GAP_DAYS from every earlier try (independent weather)
@@ -33,6 +34,13 @@ ROOT = Path(__file__).resolve().parents[1] / "data" / "external" / "seasonal_ref
 SEASONS = ["DJF", "MAM", "JJA", "SON"]
 
 
+def days(t) -> np.ndarray:
+    """UTC time strings -> days since 1970, independent of the datetime resolution pandas picks (ns in 1.x/2.x,
+    us for parsed strings in 3.x: astype("int64") / 86400e9 was 1,000x off there, so no retry passed the gap test)."""
+    ts = pd.to_datetime(pd.Series(t), utc=True)
+    return ((ts - pd.Timestamp("1970-01-01", tz="UTC")) / pd.Timedelta(days=1)).to_numpy(float)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=ROOT)
@@ -45,7 +53,7 @@ def main():
     m = a.root / "manifests"
     P = pd.read_csv(a.root / "points.csv")
     C = pd.read_csv(m / "candidates.csv")
-    C["t"] = pd.to_datetime(C["start_utc"], utc=True).astype("int64") / 86400e9  # days
+    C["t"] = days(C["start_utc"])
     plan_path = m / "plan.csv"
     plan = pd.read_csv(plan_path) if plan_path.exists() else pd.DataFrame(
         columns=["anchor", "season", "try", "efr_name", "start_utc", "end_utc", "bright_cover", "round"])
@@ -60,7 +68,13 @@ def main():
     sp = pd.read_csv(sp_path) if sp_path.exists() else pd.DataFrame(columns=["site_id", "product_id"])
     clear_sites = set(log.loc[log["status"] == "valid", "site_id"])
     logged = set(zip(log["site_id"], log["product_id"]))
-    pend_sites = {s for s, p in zip(sp["site_id"], sp["product_id"]) if (s, p) not in logged}
+    # scenes that can never be tiled (the archive lacks a file, e.g. geo_coordinates.nc) do not keep a try pending
+    pl_path = a.root / "product_log.csv"
+    broken = set()
+    if pl_path.exists():
+        pl = pd.read_csv(pl_path, dtype=str).fillna("")
+        broken = set(pl.loc[(pl["status"] == "error") & pl["message"].str.contains("has no file", regex=False), "product_id"])
+    pend_sites = {s for s, p in zip(sp["site_id"], sp["product_id"]) if (s, p) not in logged and p not in broken}
     searched = set()  # tries whose scene search is cached (scripts/search_seasonal_products.py)
     cache_path = m / "search_cache_seasonal.jsonl"
     if cache_path.exists():
@@ -97,7 +111,7 @@ def main():
             else:
                 c = C[(C["anchor"] == anc) & (C["season"] == s)]
                 if len(tried):
-                    tt = (pd.to_datetime(tried["start_utc"], utc=True).astype("int64") / 86400e9).to_numpy()
+                    tt = days(tried["start_utc"])
                     gap = np.abs(c["t"].to_numpy()[:, None] - tt[None, :]).min(1)
                     c = c[gap >= a.min_gap_days]
                 if not len(c):

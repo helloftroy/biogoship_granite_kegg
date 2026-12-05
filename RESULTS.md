@@ -11540,3 +11540,26 @@ Layout changes:
 
 PAPER_FIGURES.md: legends for Figures 2 and 4 rewritten with the new names, and Table 1 added (the user's draft with
 the agreed edits).
+
+## R114. X10 round 1 on Morrill (job 92765; 2026-12-04; coverage project)
+
+Round 1 (one try per anchor-season, clearest overpass by brightCover), from the job's .out:
+- Tries searched: 2,536; tries with no WFR scene: 19; 2,368 OLCI scenes (0.94 per try; 1.10 TB as full archives).
+- Sites: 30,432; with at least one clear tile: 20,586 (0.676). Site status: 20,586 ok, 2,968 cloudy or outside,
+  2,747 all cloudy, 3,831 outside every scene.
+- State per anchor-season after round 1:
+
+| stratum | satisfied (≥ 6 of 12 clear) | exhausted | no candidate | pending |
+|---|---|---|---|---|
+| coastal | 1,218 | 343 | 35 | 4 |
+| open | 702 | 267 | 29 | 2 |
+
+- Median clear points per anchor-season (of 12): coastal DJF 9, MAM 9, JJA 10, SON 10; open DJF 8, MAM 8, JJA 7, SON 7.
+- X8's random days left 0.386 of imageable points clear; the clearest-overpass choice gives 0.676 of sites.
+
+**Bug: no retries were planned.** The 610 "exhausted" anchor-seasons had one try each. `plan_seasonal_round.py`
+converted times to days with `astype("int64") / 86400e9`, which assumes nanosecond timestamps. pandas 3 parses these
+strings at microsecond resolution, so every gap was 1,000× too small and no candidate passed the ≥ 10-day test. Fixed
+(resolution-independent conversion; tested on a mock round). Two scenes lack `geo_coordinates.nc` in the archive
+(S3A 20240419T115543, S3B 20240419T230939); they no longer hold their tries pending (the 6 pending anchor-seasons).
+Rounds 2–3 (up to 610 retries, about 575 scenes, about 5 h each at 33 s/scene) follow on resubmission.

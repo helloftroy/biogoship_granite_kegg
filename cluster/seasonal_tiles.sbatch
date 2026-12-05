@@ -77,7 +77,7 @@ echo; echo "===== 3. all-OSTIA SST fill: $(date)"
 python scripts/fill_sst_l4.py --manifest-csv "${dir}/biogoship_tile_manifest.csv" \
   --tiles-root "${root}/tiles" --out-root "${root}/tiles_sst_l4" \
   --out-manifest "${dir}/biogoship_tile_manifest_sst_l4.csv" --log-csv "${root}/sst_l4_log.csv" \
-  --l4-dir "${root}/sst_l4" --split-gap-days 5 --ostia-only --overwrite
+  --l4-dir "${root}/sst_l4" --split-gap-days 5 --ostia-only
 mkdir -p "${root}/embeddings_sst_l4"
 python scripts/pool_tile_features.py --manifest-csv "${dir}/biogoship_tile_manifest_sst_l4.csv" \
   --out-csv "${root}/embeddings_sst_l4/tile_raw_features.csv"

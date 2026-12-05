@@ -11563,3 +11563,9 @@ strings at microsecond resolution, so every gap was 1,000× too small and no can
 (resolution-independent conversion; tested on a mock round). Two scenes lack `geo_coordinates.nc` in the archive
 (S3A 20240419T115543, S3B 20240419T230939); they no longer hold their tries pending (the 6 pending anchor-seasons).
 Rounds 2–3 (up to 610 retries, about 575 scenes, about 5 h each at 33 s/scene) follow on resubmission.
+
+**Addendum (2026-12-05).** Job 92765 did not finish: in round 2 its only scenes were the 2 broken ones, both failed, and
+`download_tiles.py` exits non-zero when every scene of a run fails (`set -e` stopped the job before SST fill and
+pooling; the embed job then skipped the set for lack of an SST manifest). `download_tiles.py` now skips scenes logged
+in product_log.csv as missing a file. The resubmitted tiles job planned 608 round-2 retries (plan.csv: 2,536 round-1
+and 608 round-2 tries).

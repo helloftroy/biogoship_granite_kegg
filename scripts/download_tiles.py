@@ -39,6 +39,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import shutil
 import sys
 import time
@@ -92,6 +93,16 @@ def main() -> None:
     logged = {}
     if tile_log.exists():
         logged = {(r["site_id"], r["product_id"], r["position"]): r["status"] for r in latest_tile_log_rows(read_tile_log(tile_log))}
+    # scenes whose archive lacks a needed file (e.g. geo_coordinates.nc) fail the same way every time: skip them, so a
+    # re-run whose only remaining scenes are broken does not end in "Every scene failed"
+    broken = set()
+    if product_log.exists():
+        with product_log.open() as f:
+            broken = {r["product_id"] for r in csv.DictReader(f) if r.get("status") == "error" and "has no file" in (r.get("message") or "")}
+    skipped = sum(1 for p in products if p["product_id"] in broken)
+    products = [p for p in products if p["product_id"] not in broken]
+    if skipped:
+        print(f"Skipping {skipped:,} scenes logged as missing a file in the archive ({product_log.name}).")
     todo = []
     for product in products:
         product_sites = [(sites[link["site_id"]], link) for link in links[product["product_id"]]]

@@ -48,6 +48,11 @@ The user's two cautions (keep both in every analysis):
   ratio does not track error, cluster membership does). Need is dynamic: it is re-estimated as samples are added.
   Known catch: error labels exist only at sampled tiles, so the error of unsampled clusters has to be predicted (e.g.
   from distance to samples, cluster features, coastal / season).
+- **Clusters dropped** (user, 2026-12-05, after R115): silhouette 0.37 = broad regimes, not distinct states; cluster
+  under-sampling does not track Bio-GO-SHIP's own error. Use the continuous Granite distance to Bio-GO-SHIP throughout,
+  calibrated to expected error (`scripts/coverage_distance.py`, R116). Summary quantity for maps: share of tiles beyond
+  the Bio-GO-SHIP leave-cruise-out 90th percentile. Known limit: the Bio-GO-SHIP calibration understates external error
+  2.5-fold (dataset offset, R107), so expected error is a lower bound off the Bio-GO-SHIP domain.
 - **Next analysis order** once X10 tiles are in: (1) Granite PCA + clustering on reference + Bio-GO-SHIP + external
   tiles (R113 is the first pass on X8); (2) do clusters mark error; (3) expected error per cluster, by season and
   coastal / open.
@@ -70,6 +75,7 @@ All-OSTIA switch (2026-12-03): set `BGS_SST=ostia` to run any coverage script on
 | 2. Partition, area vs sample share, cloud accounting | **done**: R111 (`scripts/coverage_reference.py`, map `figures/output/coverage_reference_map.png`, run with `BGS_SST=ostia`). Clear open ocean is covered like a held-out cruise (d_bio quartiles 0.041/0.056/0.081 vs 0.039/0.054/0.079); under-sampled regions: subantarctic Atlantic/Indian, eastern tropical Pacific, NW Atlantic slope, NE Pacific, winter subtropical NE Atlantic. Draw has almost no coastal tiles (41 within 50 km): a coastal reference draw is the next step |
 | 2b. Granite PCA + clustering, unsupervised | **first pass done** on X8: R113 (`scripts/granite_cluster_check.py`, figure `granite_clusters.png`). Coarsely clustered (silhouette 0.35 at k = 4-5 vs null 0.13); coastal external sets sit in few clusters; clusters carry error (eta² 0.44-0.48 for Bio-GO-SHIP, 0.14-0.15 within cruise), under-sampling ratio does not (rho -0.04 to 0.30, ns). Redo with X10 |
 | 2c. Same on X10 round 1 (seasonal, coastal) | **done**: R115 (`granite_cluster_check.py --ref x10`, figure `x10_coverage.png`). 20,574 tiles. Coasts far from Bio-GO-SHIP (0-10 km: 37% beyond the BGS 90th pct vs 3.5-5% offshore); seasons change a point's cluster more than 250 km does; NH mid-lat summer and S tropics JJA/SON farthest. Cluster under-sampling now tracks external error (rho 0.62-0.66, few clusters). Redo after rounds 2-3 |
+| 2d. Continuous distance, calibrated (clusters dropped) | **done**: R116 (`scripts/coverage_distance.py`, figure `x10_coverage.png`). Beyond the BGS p90: 0-10 km from coast 0.371, > 1,000 km 0.035; coastal 0.14 vs open 0.05-0.07 in every season. Distance ranks external error (rho 0.61) but BGS calibration understates its level 2.5x. Redo after rounds 2-3 |
 
 ## Definitions (exactly as implemented in `scripts/coverage_error.py`)
 

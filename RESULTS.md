@@ -11585,8 +11585,8 @@ and 608 round-2 tries).
 |lat| ≤ 70) has area share f = 0.103 (share of the 3,000 open-stratum points inside it). Within band and offshore
 groups, seasons weigh equally. Tiles per group and season: band DJF 3,384, MAM 3,394, JJA 3,667, SON 3,716; offshore
 1,678 / 1,637 / 1,529 / 1,569. Variance explained by PC1–5: 0.292, 0.231, 0.161, 0.072, 0.050; 32 PCs 0.976.
-Outputs `data/results/coverage_reference/granite_clusters_x10_ostia/`; figure `scripts/x10_coverage_figure.py` →
-`figures/output/x10_coverage.png/pdf`.
+Outputs `data/results/coverage_reference/granite_clusters_x10_ostia/`; figure `scripts/x10_coverage_figure_r115.py` →
+`figures/output/x10_coverage_r115.png/pdf` (renamed 2026-12-05; superseded by the R116 figure).
 
 **1. Clustered, slightly more than X8.** Silhouette (sample of 5,000) vs Gaussian null: k = 2 0.265 / 0.166; 3 0.303 / 0.147;
 4 0.350 / 0.127; 5 0.363 / 0.125; **6 0.371 / 0.119**; 7 0.343 / 0.116; 8 0.301 / 0.110; 10 0.286 / 0.100; 12 0.283 / 0.096;
@@ -11651,3 +11651,51 @@ Northern mid-latitudes in summer (JJA 8.36 vs DJF 6.70) and southern tropics in 
 southern 40–70° in DJF/SON (when the Bio-GO-SHIP Southern Ocean lines were sampled) are closest. (3) With coastal
 tiles in the reference, cluster under-sampling starts to track external error (0.62–0.66), though Bio-GO-SHIP's own
 held-out error still does not. Expected error per cluster remains the target (R113).
+
+## R116. Continuous Granite distance, calibrated to expected error; clusters dropped (2026-12-05; coverage project)
+
+**Decision (user, after R115).** Clusters dropped: a silhouette of 0.37 means broad regimes, not distinct states, and
+cluster under-sampling does not track Bio-GO-SHIP's own held-out error. Coverage is measured throughout by one continuous
+quantity, the Granite distance to Bio-GO-SHIP, calibrated to expected error.
+
+**Method.** `scripts/coverage_distance.py` (BGS_SST=ostia). Granite space as R115 (StandardScaler + PCA on the 20,574 X10
+round-1 tiles, 32 PCs). d = mean distance to the 5 nearest Bio-GO-SHIP tiles; Bio-GO-SHIP itself leave-cruise-out.
+p90 = 90th percentile of Bio-GO-SHIP's leave-cruise-out d = 11.565 (quartiles 5.182 / 6.937 / 9.335). Expected error =
+isotonic fit of log10 state error (sum of squares over the 8 states) on d, Bio-GO-SHIP leave-cruise-out tiles, held flat
+beyond. Outputs `data/results/coverage_reference/distance_x10_ostia/{tiles.csv, calibration.csv, summary.txt}`; figure
+`scripts/x10_coverage_figure.py` → `figures/output/x10_coverage.png/pdf`.
+
+**Calibration.** Expected error at the Bio-GO-SHIP median d 0.0296, at p90 0.0931; the curve is flat from just below p90
+to the Bio-GO-SHIP maximum d (42.34), 0.0931. Observed Bio-GO-SHIP median error 0.0420. Bio-GO-SHIP: Spearman d vs error
+0.461; median error beyond p90 0.0683, within 0.0390.
+
+**Check on the external sets (zero-shot):**
+
+| set | n | median d | beyond p90 | median error, observed | expected | observed / expected | Spearman(d, error) |
+|---|---|---|---|---|---|---|---|
+| EMO BON | 63 | 12.18 | 0.635 | 0.3090 | 0.0931 | 3.32 | 0.034 |
+| JGI other sites | 9 | 9.75 | 0.111 | 0.3454 | 0.0931 | 3.71 | 0.600 |
+| Monterey Bay | 38 | 9.12 | 0.000 | 0.6393 | 0.0814 | 7.86 | 0.503 |
+| Tara Pacific | 79 | 5.42 | 0.063 | 0.0347 | 0.0244 | 1.42 | 0.026 |
+| all external | 189 | 9.12 | 0.243 | 0.2002 | 0.0814 | 2.46 | 0.536 |
+
+All external: Spearman expected vs observed 0.610; median error beyond p90 0.3117 (n 46) vs within 0.0963 (n 143).
+Reading: d ranks reliability across sets, but the Bio-GO-SHIP calibration understates the level of external error
+2.5-fold (Monterey Bay 7.9-fold, at a distance inside the Bio-GO-SHIP range): the dataset offset of R107 (states missing
+from training). Expected error from d is a lower bound off the Bio-GO-SHIP domain; the curve also cannot rise past
+Bio-GO-SHIP's own range.
+
+**X10 tiles.** Beyond p90: 0.112 of tiles, area-weighted 0.057; area-weighted median expected error 0.0296.
+- Coastal: beyond p90 0.143, median d 7.591, median expected error 0.0382. Open: 0.057, 6.582, 0.0296.
+- By distance to the coast (tiles, beyond p90, median expected error): 0–10 km 937, 0.3714, 0.0931; 10–25 km 2,543,
+  0.2367, 0.0676; 25–50 km 3,878, 0.1338, 0.0382; 50–100 km 6,868, 0.0818, 0.0376; 100–300 km 1,628, 0.0516, 0.0296;
+  300–1,000 km 3,206, 0.0449, 0.0296; > 1,000 km 1,514, 0.0350, 0.0296.
+- Beyond p90 by stratum and season (DJF / MAM / JJA / SON): coastal 0.140 / 0.137 / 0.159 / 0.135; open 0.073 / 0.048 /
+  0.055 / 0.049.
+- By latitude band and season (DJF / MAM / JJA / SON): 0–23.5° N 0.129 / 0.110 / 0.085 / 0.076; 0–23.5° S 0.117 / 0.095 /
+  0.163 / 0.136; 23.5–40° N 0.151 / 0.160 / 0.135 / 0.147; 23.5–40° S 0.095 / 0.125 / 0.111 / 0.086; 40–70° N 0.125 / 0.081
+  / 0.132 / 0.132; 40–70° S 0.026 / 0.043 / 0.096 / 0.030; 70–90° N 0.000 / 0.000 / 0.000 / 0.125; 70–90° S 0.000 / 0.000 /
+  – / –.
+- Map (figure panel a): 773 cells of 5° with ≥ 5 tiles. High shares sit along coasts: Gulf of Mexico, Caribbean and
+  northern South America, Amazon and Congo outflows, North and Baltic Seas, Red Sea and Persian Gulf, Bay of Bengal,
+  East and South China Seas, Indonesia, northern Australia, Patagonian shelf.

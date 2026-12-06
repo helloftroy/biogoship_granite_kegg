@@ -11696,6 +11696,11 @@ Bio-GO-SHIP's own range.
   0.163 / 0.136; 23.5–40° N 0.151 / 0.160 / 0.135 / 0.147; 23.5–40° S 0.095 / 0.125 / 0.111 / 0.086; 40–70° N 0.125 / 0.081
   / 0.132 / 0.132; 40–70° S 0.026 / 0.043 / 0.096 / 0.030; 70–90° N 0.000 / 0.000 / 0.000 / 0.125; 70–90° S 0.000 / 0.000 /
   – / –.
-- Map (figure panel a): 773 cells of 5° with ≥ 5 tiles. High shares sit along coasts: Gulf of Mexico, Caribbean and
-  northern South America, Amazon and Congo outflows, North and Baltic Seas, Red Sea and Persian Gulf, Bay of Bengal,
-  East and South China Seas, Indonesia, northern Australia, Patagonian shelf.
+- Map (figure panel a): 773 cells of 5° with ≥ 5 tiles; 54 have a share ≥ 0.4 (listed by cell, lower-left corner, in
+  the R116 commit's check). They are almost all coastal or shelf seas: Gulf of Mexico and Caribbean, Hudson Bay, Guianas
+  and the Amazon outflow, southern Brazil and Patagonian shelves, NW Africa off Senegal (143 tiles, 0.573), English
+  Channel / southern North Sea, central Mediterranean, White Sea, East Africa and Mozambique Channel, Gulf of Aden,
+  Bay of Bengal, Java Sea and Sumatra, South China Sea and Gulf of Tonkin, East China and Yellow Seas, NW and northern
+  Australia incl. the Gulf of Carpentaria (135° E, 20° S: 70 tiles, 0.943), Great Australian Bight, Gulf of Alaska and
+  Kamchatka. The open-ocean exception is the eastern equatorial Pacific (95° W, 5° S: 24 tiles, 0.708; 130° W, 5° S:
+  14 tiles, 0.500).

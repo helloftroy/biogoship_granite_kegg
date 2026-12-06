@@ -19,11 +19,22 @@ Run with BGS_SST=ostia so every set has the same SST source.
     the under-sampling ratio; and, for comparison, Spearman of error with the distance to the 5 nearest Bio-GO-SHIP
     tiles in this Granite space (leave-cruise-out for Bio-GO-SHIP).
 
-Outputs: data/results/coverage_reference/granite_clusters<SUFFIX>/{summary.txt, tiles.csv, clusters_k<K>.csv, k_scan.csv}
-Usage: BGS_SST=ostia OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/granite_cluster_check.py
+--ref x10 (R115): the reference is the seasonal draw (CLUSTER.md X10; round-1 tiles so far) instead of X8. One tile per
+point and season (tiles shared by two points counted once; tiles without SST dropped). Area weights: the coastal
+stratum carries the 5-100 km band (|lat| <= 70), whose area share f = share of the open-stratum points (uniform by
+area) that fall in it; open tiles outside the band carry 1 - f; open tiles inside the band join the band. Within each,
+the four seasons weigh the same and tiles within a season equally (no cloud correction: each try is the clearest
+overpass). The k scan is unweighted (structure of the imaged tiles); partitions are area-weighted, as for X8. Extra:
+ 4. Clusters by stratum and season; seasonal switching: for points clear in two seasons, share of season pairs in the
+    same cluster, vs pairs of points of the same anchor and season (spatial neighbours <= 250 km apart).
+
+Outputs: data/results/coverage_reference/granite_clusters[_x10]<SUFFIX>/{summary.txt, tiles.csv, clusters_k<K>.csv, k_scan.csv}
+Usage: BGS_SST=ostia OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/granite_cluster_check.py [--ref x8|x10]
 """
 
+import argparse
 import sys
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -45,9 +56,9 @@ from coverage_reference import unzip_bundle  # noqa: E402
 from water_mass_test import features  # noqa: E402
 
 EXT = REPO / "data" / "external"
-OUT = REPO / "data" / "results" / "coverage_reference" / ("granite_clusters" + sv.SUFFIX)
 N_PC = 32
 KS = list(range(2, 21)) + [25, 30, 35, 40]
+SEASONS = ["DJF", "MAM", "JJA", "SON"]
 K_MAIN = (12, 30)
 LOG: list = []
 
@@ -72,7 +83,46 @@ def eta2(y, g):
     return ((m - y.mean()) ** 2).sum() / ((y - y.mean()) ** 2).sum()
 
 
+def load_x8():
+    ref_dir = EXT / "ocean_reference" / "embeddings_sst_l4"  # X8: all-OSTIA SST already
+    unzip_bundle(ref_dir)
+    R = pd.read_csv(REPO / "data" / "results" / "coverage_reference" / "ocean_reference_ostia" / "reference_tiles.csv")
+    R = R[R["clear"]].copy()
+    se = pd.read_csv(ref_dir / "sample_embeddings.csv")
+    se = se[se["is_best"] == 1].drop_duplicates("sample_id").set_index("sample_id")
+    R["embedding_row"] = R["sample_id"].map(se["embedding_row"]).astype(int)
+    R["stratum"], R["point_id"] = "open", R["sample_id"]
+    return R, np.load(ref_dir / "tile_embeddings.npy")[R["embedding_row"].to_numpy()], R["w"].to_numpy()
+
+
+def load_x10():
+    base = EXT / "seasonal_reference"
+    ref_dir = base / "embeddings_sst_l4"
+    unzip_bundle(ref_dir)
+    P = pd.read_csv(base / "points.csv").set_index("point_id")
+    se = pd.read_csv(ref_dir / "sample_embeddings.csv")
+    se = se[(se["is_best"] == 1) & (se["sst_valid_fraction"] > 0)].drop_duplicates("sample_id")
+    se = se.drop_duplicates("embedding_row")  # two nearby points moved to the same clear window: one tile
+    se["point_id"] = se["sample_id"].str.rsplit("_", n=1).str[0]
+    se["season"] = se["sample_id"].str.rsplit("_", n=1).str[1].str[:3]
+    R = se[["sample_id", "point_id", "season", "embedding_row"]].join(P[["anchor", "stratum", "lat", "lon", "coast_km"]], on="point_id")
+    op = P[P["stratum"] == "open"]
+    band = lambda d: (d["coast_km"] >= 5) & (d["coast_km"] <= 100) & (d["lat"].abs() <= 70)  # noqa: E731
+    f = band(op).mean()
+    R["group"] = np.where((R["stratum"] == "coastal") | band(R), "band", "offshore")
+    n = R.groupby(["group", "season"])["sample_id"].transform("size")
+    R["w"] = np.where(R["group"] == "band", f, 1 - f) / 4 / n
+    say(f"X10 reference: {len(R)} tiles (coastal {(R['stratum'] == 'coastal').sum()}, open {(R['stratum'] == 'open').sum()}); "
+        f"coastal band area share f = {f:.3f} (open-stratum points in the band, of {len(op)}); tiles per group and season:")
+    say(R.groupby(["group", "season"]).size().unstack()[SEASONS].to_string())
+    return R.reset_index(drop=True), np.load(ref_dir / "tile_embeddings.npy")[R["embedding_row"].to_numpy()], R["w"].to_numpy()
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ref", choices=["x8", "x10"], default="x8")
+    a = ap.parse_args()
+    OUT = REPO / "data" / "results" / "coverage_reference" / ("granite_clusters" + ("_x10" if a.ref == "x10" else "") + sv.SUFFIX)
     OUT.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)
     pd.set_option("display.width", 250)
@@ -102,15 +152,8 @@ def main():
         ext.append(pd.DataFrame({"set": nm, "group": D["meta"]["section"], "err": e, "_E": list(E)}))
     ext = pd.concat(ext, ignore_index=True)
 
-    ref_dir = EXT / "ocean_reference" / "embeddings_sst_l4"  # X8: all-OSTIA SST already
-    unzip_bundle(ref_dir)
-    R = pd.read_csv(REPO / "data" / "results" / "coverage_reference" / "ocean_reference_ostia" / "reference_tiles.csv")
-    R = R[R["clear"]].copy()
-    se = pd.read_csv(ref_dir / "sample_embeddings.csv")
-    se = se[se["is_best"] == 1].drop_duplicates("sample_id").set_index("sample_id")
-    R["embedding_row"] = R["sample_id"].map(se["embedding_row"]).astype(int)
-    ER = np.load(ref_dir / "tile_embeddings.npy")[R["embedding_row"].to_numpy()]
-    w = R["w"].to_numpy() / R["w"].sum()
+    R, ER, w = load_x10() if a.ref == "x10" else load_x8()
+    w = w / w.sum()
 
     # --- Granite space, fitted on the ocean
     sc = StandardScaler().fit(ER)
@@ -118,7 +161,7 @@ def main():
     g = lambda e: pca.transform(sc.transform(e))[:, :N_PC]  # noqa: E731
     xr, xb, xe = g(ER), g(emb), g(np.vstack(ext["_E"].to_numpy()))
     ev = pca.explained_variance_ratio_
-    say(f"Granite space: StandardScaler + PCA on {len(xr)} clear X8 reference tiles (SST variant {sv.SST}); "
+    say(f"Granite space: StandardScaler + PCA on {len(xr)} clear {a.ref.upper()} reference tiles (SST variant {sv.SST}); "
         f"variance explained by PC1-5 {np.round(ev[:5], 3).tolist()}, by {N_PC} PCs {ev[:N_PC].sum():.3f}")
     say(f"Projected: Bio-GO-SHIP {len(xb)} tiles, external {len(xe)} ({ext['set'].value_counts().to_dict()})")
 
@@ -128,12 +171,12 @@ def main():
     rows = []
     for k in KS:
         km = KMeans(k, n_init=10, random_state=0).fit(xr)
-        sil = silhouette_score(xr, km.labels_, random_state=0)
+        sil = silhouette_score(xr, km.labels_, sample_size=min(len(xr), 5000), random_state=0)
         wn, sn = [], []
         for Z in nulls:
             kz = KMeans(k, n_init=10, random_state=0).fit(Z)
             wn.append(np.log(kz.inertia_))
-            sn.append(silhouette_score(Z, kz.labels_, random_state=0))
+            sn.append(silhouette_score(Z, kz.labels_, sample_size=min(len(Z), 5000), random_state=0))
         rows.append({"k": k, "silhouette": sil, "silhouette_null": np.mean(sn), "silhouette_null_sd": np.std(sn),
                      "gap": np.mean(wn) - np.log(km.inertia_), "gap_sd": np.std(wn)})  # fmt: skip
     K = pd.DataFrame(rows)
@@ -146,7 +189,9 @@ def main():
 
     # --- 2 and 3 per k
     T = pd.concat([
-        pd.DataFrame({"set": "reference", "group": R["anchor"].astype(str).to_numpy(), "lat": R["lat"], "lon": R["lon"], "w": w, "err": np.nan}),
+        pd.DataFrame({"set": "reference", "group": R["anchor"].astype(str).to_numpy(), "lat": R["lat"], "lon": R["lon"], "w": w, "err": np.nan,
+                      "stratum": R["stratum"].to_numpy(), "season": R.get("season", pd.Series("", index=R.index)).to_numpy(),
+                      "point_id": R["point_id"].to_numpy()}),
         pd.DataFrame({"set": "Bio-GO-SHIP", "group": cr, "lat": unit["sample_lat"].to_numpy(), "lon": unit["sample_lon"].to_numpy(), "w": np.nan, "err": err_b}),
         ext[["set", "group", "err"]].assign(lat=np.nan, lon=np.nan, w=np.nan),
     ], ignore_index=True)  # fmt: skip
@@ -198,6 +243,38 @@ def main():
                 sims.append(np.exp(-(q[q > 0] * np.log(q[q > 0])).sum()))
             say(f"    {s:16s} n {n:5d}: hit {int((p > 0).sum()):2d} of {k}; effective {eff:5.2f}; "
                 f"random {np.mean(sims):5.2f} ({np.percentile(sims, 5):.2f}-{np.percentile(sims, 95):.2f})")
+        if a.ref == "x10":
+            r = T[T["set"] == "reference"]
+            say(f"  X10: area share by cluster within stratum (coastal / open tiles, area-weighted within each), and the season mix")
+            cs = r.groupby([f"cl_k{k}", "stratum"])["w"].sum().unstack(fill_value=0)
+            cs = cs / cs.sum()
+            sm = r.groupby([f"cl_k{k}", "season"])["w"].sum().unstack(fill_value=0)[SEASONS]
+            sm = sm.div(sm.sum(1), axis=0)
+            Z = pd.concat([C[["area_share", "ratio", "n_Bio-GO-SHIP"]], cs.add_prefix("share_of_"), sm.add_prefix("season_")], axis=1)
+            Z["n_external"] = C[[f"n_{s}" for s in sets if s != "Bio-GO-SHIP"]].sum(1)
+            say(Z.sort_values("area_share", ascending=False).round(3).to_string())
+            C = C.join(cs.add_prefix("share_of_")).join(sm.add_prefix("season_"))
+            C.round(4).to_csv(OUT / f"clusters_k{k}.csv", index_label="cluster")
+            for st in ("coastal", "open"):
+                m = r["stratum"] == st
+                say(f"  {st}: area share in clusters with ratio > 2 {r.loc[m & r[f'cl_k{k}'].map(C['ratio'] > 2), 'w'].sum() / r.loc[m, 'w'].sum():.3f}")
+            # seasonal switching
+            lab_r = r.set_index(["point_id", "season"])[f"cl_k{k}"]
+            same_season = []
+            for pid, gp in r.groupby("point_id"):
+                for (_, x1), (_, x2) in combinations(gp[[f"cl_k{k}"]].itertuples(), 2):
+                    same_season.append(x1 == x2)
+            same_space = []
+            for _, gp in r.groupby(["group", "season"]):
+                v = gp[f"cl_k{k}"].to_numpy()
+                same_space += [x1 == x2 for x1, x2 in combinations(v, 2)]
+            say(f"  same cluster: same point, two seasons {np.mean(same_season):.3f} (pairs {len(same_season):,}); "
+                f"same anchor and season, two points <= 250 km apart {np.mean(same_space):.3f} (pairs {len(same_space):,})")
+            for st in ("coastal", "open"):
+                rr = r[r["stratum"] == st]
+                a1 = [x1 == x2 for _, gp in rr.groupby("point_id") for x1, x2 in combinations(gp[f"cl_k{k}"].to_numpy(), 2)]
+                a2 = [x1 == x2 for _, gp in rr.groupby(["group", "season"]) for x1, x2 in combinations(gp[f"cl_k{k}"].to_numpy(), 2)]
+                say(f"    {st}: two seasons {np.mean(a1):.3f}; two points, same overpass {np.mean(a2):.3f}")
         say(f"  share of ocean area in clusters with no Bio-GO-SHIP tile {C.loc[C['n_Bio-GO-SHIP'] == 0, 'area_share'].sum():.3f}; "
             f"with ratio > 2 {C.loc[C['ratio'] > 2, 'area_share'].sum():.3f}")
 

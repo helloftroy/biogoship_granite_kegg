@@ -11569,3 +11569,85 @@ Rounds 2–3 (up to 610 retries, about 575 scenes, about 5 h each at 33 s/scene)
 pooling; the embed job then skipped the set for lack of an SST manifest). `download_tiles.py` now skips scenes logged
 in product_log.csv as missing a file. The resubmitted tiles job planned 608 round-2 retries (plan.csv: 2,536 round-1
 and 608 round-2 tries).
+
+## R115. X10 round-1 embeddings: coasts sit far from Bio-GO-SHIP in Granite space, seasons move tiles between clusters, and with coastal tiles in the reference, cluster under-sampling begins to track external error (2026-12-05; coverage project)
+
+**Data check.** Round-1 embeddings (seasonal_sst_fill + external_embed, SETS=seasonal_reference), placed in
+`data/external/seasonal_reference/` (copied from `coverage_project/`; points.csv identical to git):
+- 20,601 tiles × 512, all finite; 20,586 sampled points with a best tile; all-OSTIA SST except 12 tiles with no SST
+  (anchors SR_O0037 and SR_O0183, DJF; dropped).
+- 19 pairs of identical embeddings: two nearby coastal points shifted to the same clear window (same scene, same tile
+  centre); counted once.
+- Analysed: 20,574 tiles (coastal 13,306, open 7,268), 7,338 points.
+
+**Method.** `scripts/granite_cluster_check.py --ref x10` (BGS_SST=ostia): as R113, but the Granite space (StandardScaler
++ PCA, 32 PCs) and the k-means partitions are fitted on the X10 tiles. Area weights: the coastal band (5–100 km,
+|lat| ≤ 70) has area share f = 0.103 (share of the 3,000 open-stratum points inside it). Within band and offshore
+groups, seasons weigh equally. Tiles per group and season: band DJF 3,384, MAM 3,394, JJA 3,667, SON 3,716; offshore
+1,678 / 1,637 / 1,529 / 1,569. Variance explained by PC1–5: 0.292, 0.231, 0.161, 0.072, 0.050; 32 PCs 0.976.
+Outputs `data/results/coverage_reference/granite_clusters_x10_ostia/`; figure `scripts/x10_coverage_figure.py` →
+`figures/output/x10_coverage.png/pdf`.
+
+**1. Clustered, slightly more than X8.** Silhouette (sample of 5,000) vs Gaussian null: k = 2 0.265 / 0.166; 3 0.303 / 0.147;
+4 0.350 / 0.127; 5 0.363 / 0.125; **6 0.371 / 0.119**; 7 0.343 / 0.116; 8 0.301 / 0.110; 10 0.286 / 0.100; 12 0.283 / 0.096;
+15 0.256 / 0.091; 20 0.226 / 0.083; 30 0.205 / 0.075; 40 0.193 / 0.070 (all in `k_scan.csv`). Gap rises steadily
+(0.060 at k = 2 to 0.997 at k = 40). Hopkins (PC1–5): 0.928, null 0.819.
+
+**2. Grouping.** Effective number of clusters vs random area draws, mean (5th–95th):
+
+| set | k = 12 | k = 30 |
+|---|---|---|
+| Bio-GO-SHIP (1,215) | hit 12, eff. 9.50 vs 10.35 (10.11–10.59) | hit 29, eff. 22.61 vs 26.19 (25.57–26.78) |
+| EMO BON (63) | 7, 5.19 vs 9.57 (8.45–10.61) | 12, 8.62 vs 20.49 (17.73–23.40) |
+| JGI other sites (9) | 3, 2.62 vs 5.57 (3.71–7.72) | 3, 2.55 vs 7.34 (5.35–9.00) |
+| Monterey Bay (38) | 3, 1.39 vs 8.92 (7.53–10.26) | 3, 1.51 vs 17.42 (14.54–20.34) |
+| Tara Pacific (79) | 9, 4.98 vs 9.70 (8.65–10.67) | 17, 11.92 vs 21.61 (19.17–24.32) |
+
+Ocean area in clusters with ratio > 2: 0.202 (k = 12), 0.204 (k = 30); by stratum, coastal 0.144 / open 0.208 (k = 12),
+coastal 0.279 / open 0.196 (k = 30). Area in clusters with no Bio-GO-SHIP tile: 0.000 (k = 12), 0.008 (k = 30; one
+cluster, 4 EMO BON and 2 Tara Pacific tiles, median d_granite 25.8). Per-cluster tables with stratum and season mix:
+`clusters_k12.csv`, `clusters_k30.csv`.
+
+**3. Seasons move tiles between clusters.** Share of pairs in the same cluster:
+
+| | k = 12 | k = 30 |
+|---|---|---|
+| same point, two seasons (22,208 pairs) | 0.382 | 0.239 |
+| same anchor and overpass, two points ≤ 250 km apart (90,895 pairs) | 0.591 | 0.464 |
+| coastal: two seasons / two points | 0.369 / 0.592 | 0.239 / 0.476 |
+| open: two seasons / two points | 0.407 / 0.591 | 0.238 / 0.438 |
+
+A point in another season changes cluster more often than a point 250 km away on the same day. Part of this may be
+overpass-specific (glint, viewing angle, residual haze), not ocean change; untested.
+
+**4. Errors.** eta² of log10 state error between clusters (permutation mean, p):
+- k = 12: Bio-GO-SHIP 0.417 (0.009, 0.000); EMO BON 0.141 (0.099, 0.189); Monterey Bay 0.110 (0.055, 0.118); Tara Pacific
+  0.233 (0.101, 0.010); external all 0.655 (0.052, 0.000).
+- k = 30: Bio-GO-SHIP 0.482 (0.023, 0.000); EMO BON 0.218 (0.176, 0.241); Monterey Bay 0.055 (0.055, 0.374); Tara Pacific
+  0.619 (0.204, 0.000); external all 0.777 (0.120, 0.000).
+- Spearman error vs d_granite: Bio-GO-SHIP 0.461, EMO BON 0.034, Monterey Bay 0.503, Tara Pacific 0.026, external all 0.536.
+- Under-sampling ratio vs median Bio-GO-SHIP LCO error per cluster: 0.196 (p 0.542, 12 clusters), 0.177 (p 0.359, 29).
+- **Under-sampling ratio of an external tile's cluster vs its error: 0.661 (k = 12, n 189), 0.622 (k = 30, n 183)**; with
+  the X8 reference (R113) 0.128 and −0.129. Caveat: the 189 tiles sit in few clusters (Monterey Bay in 3), so the
+  effective n is small.
+
+**5. Distance to Bio-GO-SHIP (d_granite) by coast, stratum and season.** Bio-GO-SHIP leave-cruise-out d_granite
+quartiles 5.18 / 6.94 / 9.34, 90th pct 11.57.
+- Stratum quartiles: coastal 5.72 / 7.59 / 9.67 (0.143 beyond the Bio-GO-SHIP 90th pct); open 4.94 / 6.58 / 8.51 (0.057).
+- By distance to the coast (tiles, median, share beyond the 90th pct): 0–10 km 937, 9.854, 0.371; 10–25 km 2,543, 8.457,
+  0.237; 25–50 km 3,878, 7.620, 0.134; 50–100 km 6,868, 7.046, 0.082; 100–300 km 1,628, 6.504, 0.052; 300–1,000 km 3,206,
+  6.271, 0.045; > 1,000 km 1,514, 6.505, 0.035.
+- Median by stratum and season: coastal DJF 7.42, MAM 7.51, JJA 7.74, SON 7.63; open 6.37, 6.49, 6.98, 6.53.
+- Median by latitude band and season (DJF / MAM / JJA / SON): 0–23.5° N 7.30 / 6.82 / 6.49 / 6.58; 0–23.5° S 6.23 / 6.20 /
+  7.59 / 7.39; 23.5–40° N 8.16 / 8.83 / 7.80 / 8.02; 23.5–40° S 7.84 / 8.12 / 7.84 / 8.09; 40–70° N 6.70 / 7.56 / 8.36 / 7.98;
+  40–70° S 5.10 / 6.52 / 6.56 / 4.67; > 70° N 6.40 / 6.29 / 5.65 / 7.15; > 70° S 4.87 / 4.86 / – / –.
+- External sets, median d_granite: EMO BON 12.18, JGI other sites 9.75, Monterey Bay 9.12, Tara Pacific 5.42.
+
+**Reading.** (1) Coasts: distance from Bio-GO-SHIP rises steadily toward the shore; within 10 km, 37% of tiles are
+farther than 90% of held-out Bio-GO-SHIP tiles are from the rest (open ocean 3.5–5%). Caveat: near-shore optics
+(bottom reflectance, turbidity, adjacency to land) could inflate distance without a matching biological difference;
+only coastal samples can tell. (2) Seasons matter: a point changes cluster between seasons more often than across 250 km.
+Northern mid-latitudes in summer (JJA 8.36 vs DJF 6.70) and southern tropics in JJA/SON are farthest from Bio-GO-SHIP;
+southern 40–70° in DJF/SON (when the Bio-GO-SHIP Southern Ocean lines were sampled) are closest. (3) With coastal
+tiles in the reference, cluster under-sampling starts to track external error (0.62–0.66), though Bio-GO-SHIP's own
+held-out error still does not. Expected error per cluster remains the target (R113).

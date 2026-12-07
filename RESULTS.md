@@ -11830,6 +11830,59 @@ Reading:
 dots drawn again: it is one of the paper's 16 cruises, user 2026-12-07), b coast, c distance vs error (legend below),
 d season effect (pooled curve with both bands; latitude split in the table above).
 
+## R119. Adding samples, step 1: a marker-gene profiler (SingleM, GTDB) instead of the KO pipeline; test on the public Bio-GO-SHIP libraries (2026-12-07; coverage project; set up, not run)
+
+**Decision (user, 2026-12-07).** New read sets will not go through the Bio-GO-SHIP KO pipeline (mapping to the 605 GB
+reference and KO counting: slow, and more than the coverage project needs). Instead, a marker-gene profiler with GTDB
+taxonomy on raw reads, built for cross-study comparison. Bio-GO-SHIP is reprocessed with the same profiler so all sets
+share one currency, after a check that the new profiles predict as well as the current ones. Data sources come after
+(faired_database.md in the outer repo; criteria to be set: after 2016 for Granite, surface, location and date, enough
+samples per study to calibrate).
+
+**Profiler: SingleM** (wwood/singlem; default metapackage of the installed version, GTDB release logged by the setup
+job). Chosen over mOTUs: native GTDB taxonomy (the Bio-GO-SHIP reference's prokaryote names are already GTDB, e.g.
+Prochlorococcus_A, AG-339-G14), works on raw reads without trimming, and places reads from lineages with no reference
+genome at the deepest supported rank. It also gives the share of reads from Bacteria + Archaea (`microbial_fraction`).
+
+**What a prokaryote-only profiler loses.** Eukaryotes are 0.2% of the genus reads behind the joint k = 8 states
+(median per row: Bio-GO-SHIP 0.002, EMO BON 0.013, JGI 0.002, Tara Pacific 0.001; 423 of 5,395 genera; viruses 15 genera,
+≈ 0). So the states can be rebuilt from SingleM; Micromonas (0.037 of state 2) and Ostreococcus (0.031 of state 7) drop
+out. Per-taxon eukaryote targets (R77: Eukaryota domain share R² 0.549, Mamiellophyceae 0.363) are not covered; the
+microbial fraction is the closest proxy (to be checked against the domain split C).
+
+**Test set** (`scripts/build_bgs_public_set.py` → `data/external/biogoship_public/{samples.csv, reads/runs.csv}`): every
+KO-target library in SRA (PRJNA656268, ENA filereport 2026-11-30), paired:
+
+| Cruise | KO-target libraries | public |
+|---|---:|---:|
+| AE1319-2013 | 13 | 13 |
+| AMT28-2018 | 62 | 62 |
+| BVAL46-2011 | 12 | 12 |
+| C13.5/A13.5-2020 | 249 | 249 |
+| I07N-2018 | 235 | 235 |
+| I09N-2016 | 239 | 239 |
+| NH1418-2014 | 23 | 23 |
+| P18-2016 | 102 | 102 |
+| A13.5-2024, A16N-2023, GOMECC4, HLY2202-2022, I05-2023, I08S-2024, I09N-2025, P02-2022 | 131, 203, 172, 164, 160, 28, 102, 123 | 0 |
+
+935 libraries = 935 samples (one library each, all of the sample's libraries); 1.60 TB gzipped fastq; read pairs median
+11.3 M (10-90% 5.5-21.7 M); NovaSeq 6000 897, HiSeq 4000 38. Pilot: the 16 R92 libraries (`biogoship_check`, reads
+probably still on Morrill). The NovaSeq X cruises (1,083 KO-target libraries) need raw files from the Bio-GO-SHIP team
+for the full reprocess.
+
+**Comparison plan** (once the profiles are back; same 935 samples, their main-model tiles, 8 cruises held out in turn):
+1. Agreement per library: SingleM genus shares vs the current genus reads (KO-mapped, cov50, as joint_nmf), on matched
+   GTDB names (release differences reported); share of each side's reads in matched genera.
+2. Predictability, Granite (32 PCs, ridge, cv penalty, leave-cruise-out as R77): per-genus CLR R² for genera in ≥ 90%
+   of samples; the k = 8 states rebuilt from each source on the same tiles (Hellinger NMF), state R² and residuals;
+   the microbial fraction vs the eukaryote : prokaryote split.
+3. Proposed bar for "no resolution lost": median genus R² and pooled state R² within 0.02 of the current pipeline (or
+   inside the spread over held-out cruises). To be confirmed by the user.
+
+**Jobs** (CLUSTER.md X11): `cluster/setup_singlem_env.sbatch` (service: env + metapackage), `cluster/download_reads.sbatch`
+with `SETS=biogoship_public` (service, 1.6 TB, resumable), `cluster/singlem_profile.sbatch` (morrill array; `--list`,
+`--status`; `DELETE_FASTQ=1` frees each run's reads after its profile).
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

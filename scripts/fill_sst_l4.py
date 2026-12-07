@@ -168,6 +168,10 @@ def main() -> None:
           + ", ".join(f"{k} {v:,}" for k, v in extra["sst_offset_kind"].value_counts().items()))
     print(f"Tiles still with SST gaps (OSTIA missing, e.g. at the coast): {int((extra['sst_valid_fraction'] < 1).sum()):,}")
     print(f"Wrote {args.out_manifest} and {args.log_csv}")
+    no_sst = float((extra["sst_valid_fraction"] <= 0).mean()) if len(extra) else 0.0
+    if no_sst > args.max_no_sst:
+        raise SystemExit(f"{no_sst:.1%} of tiles have no SST at all (limit {args.max_no_sst:.0%}): OSTIA did not cover them. "
+                         "Check the subsets above before embedding (R117: stale OSTIA files reused).")
 
 
 def subsets(tile_table: pd.DataFrame, split_gap_days: float) -> pd.Series:
@@ -195,7 +199,10 @@ def download(tile_table: pd.DataFrame, args: argparse.Namespace) -> dict[str, li
         end = (group["time"].max() + pd.Timedelta(days=2)).floor("D")
         lat_min = max(float(group["tile_lat"].min()) - args.pad_deg, -90.0)
         lat_max = min(float(group["tile_lat"].max()) + args.pad_deg, 90.0)
-        stem = "ostia_" + "".join(ch if ch.isalnum() else "_" for ch in str(section))
+        # the name carries the date range and box: subset names are run numbers within a section, which shift when tiles
+        # are added (X10 retries), and a file from an earlier run with another date range must not be reused (R117)
+        stem = ("ostia_" + "".join(ch if ch.isalnum() else "_" for ch in str(section))
+                + f"_{start:%Y%m%d}_{end:%Y%m%d}_{lat_min:+06.1f}_{lat_max:+06.1f}".replace(".", "p"))
         if lon.max() - lon.min() <= 180:
             pieces = [(stem, max(lon.min() - args.pad_deg, -180.0), min(lon.max() + args.pad_deg, 180.0))]
         else:  # crosses the date line: east of 180 and west of it separately
@@ -204,6 +211,7 @@ def download(tile_table: pd.DataFrame, args: argparse.Namespace) -> dict[str, li
                       (stem + "_w", -180.0, min(west.max() + args.pad_deg, 180.0))]  # fmt: skip
         files[section] = []
         for name, lon_min, lon_max in pieces:
+            name = f"{name}_{lon_min:+07.1f}_{lon_max:+07.1f}".replace(".", "p")
             dest = args.l4_dir / f"{name}.nc"
             files[section].append(dest)
             print(f"{str(section):18s} {len(group):5,} tiles | lon {lon_min:7.2f} to {lon_max:7.2f}, lat {lat_min:6.2f} to "
@@ -298,6 +306,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--ostia-only", action="store_true",
                         help="Ignore SLSTR pixels: every pixel is OSTIA + --default-offset-k.")
     parser.add_argument("--overwrite", action="store_true", help="Rewrite tiles that already exist under --out-root.")
+    parser.add_argument("--max-no-sst", type=float, default=0.05,
+                        help="Exit with an error when more than this share of tiles has no SST pixel (default 0.05).")
     parser.add_argument("--dry-run", action="store_true", help="Print the OSTIA subsets; download and write nothing.")
     return parser.parse_args()
 

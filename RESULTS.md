@@ -11704,3 +11704,41 @@ Bio-GO-SHIP's own range.
   Australia incl. the Gulf of Carpentaria (135° E, 20° S: 70 tiles, 0.943), Great Australian Bight, Gulf of Alaska and
   Kamchatka. The open-ocean exception is the eastern equatorial Pacific (95° W, 5° S: 24 tiles, 0.708; 130° W, 5° S:
   14 tiles, 0.500).
+
+## R117. X10 rounds 2–3 back: retries worked, but 2,883 new tiles were embedded with an empty SST channel (stale OSTIA cache); repair job; GOMECC4 note (2026-12-07; coverage project)
+
+**Data back** (`coverage_project/`, copied to `data/external/seasonal_reference/`; the round-1 embeddings are kept in
+`data/external/seasonal_reference/round1_backup/`). The round-tracking files (tile_log, plan, anchor_season_status,
+product_log, sst_l4_log) in `coverage_project/` are still the 2026-12-05 copies; counts below come from the embeddings.
+- 25,249 tiles × 512, all finite (summary.json: embedding 141.8 s on GPU). 25,229 sampled point-season-tries with a
+  best tile. All 20,601 round-1 tiles come back with byte-identical embeddings (max abs difference 0.0).
+- Clear tiles by try: 1 20,586; 2 3,705; 3 938. 1,188 point-seasons have clear tiles from more than one try.
+- Point-seasons with a clear tile: 23,931 of 31,200 (0.767; round 1 alone 20,586, 0.660).
+- Anchor-seasons with ≥ 6 of 12 points clear: coastal 1,490 of 1,600, open 919 of 1,000 (round 1: 1,218 and 702).
+  With no clear point: coastal 62, open 40.
+- Median clear points per anchor-season (DJF / MAM / JJA / SON): coastal 10 / 11 / 11 / 11, open 9 / 9.5 / 9 / 9.
+
+**SST bug.** 5,652 tiles have `sst_source` none in the new manifest (round 1: 12). By try: 1 2,769 of 20,601; 2 2,395
+of 3,708; 3 488 of 940. Cause: `fill_sst_l4.py` names OSTIA files `ostia_<anchor>_<run>.nc`, where run = the k-th group
+of the anchor's tiles split at gaps > 5 days. The retries added dates, so run numbers moved to other date ranges, and the
+files of the round-1 fill under those names were reused ("on disk"). Tiles whose date fell outside the reused file got
+an all-NaN SST channel, with no error. Effect:
+- try-2/3 tiles (2,883): written with no SST, embedded with SST = 0 fill: **these embeddings are wrong**;
+- round-1 tiles (2,769): only their manifest row is wrong; the files kept the round-1 SST (not rewritten without
+  `--overwrite`) and their embeddings are unchanged.
+Fixes: OSTIA file names now carry the date range and box; `fill_sst_l4.py` exits with an error when more than 5%
+(`--max-no-sst`) of tiles have no SST pixel. Repair: `cluster/seasonal_sst_refill.sbatch` deletes the tiles_sst_l4
+files whose stored sst_valid_fraction is 0, reruns the fill (only those are rewritten) and the band means; then embed.
+The R115/R116 numbers used round-1 tiles only (12 without SST, dropped) and are not affected.
+
+**GOMECC4.** The 1,215 "Bio-GO-SHIP" training tiles include GOMECC4 (NOAA Gulf of Mexico and East Coast carbon
+cruise, 53 tiles, 18.8–30.1° N, 97.6–79.6° W), one of the 16 cruises of the paper's model; the user notes it is a
+different dataset from Bio-GO-SHIP. Figure: its dots are no longer drawn on the map; it is still in the reference set
+and the distances. Candidate first test of "what happens when a dataset is added": hold it out, then add it back.
+
+**Figure changes** (`figures/output/x10_coverage.png/pdf`, still round 1): season panel dropped (modest effect, kept in
+words in R116); panels a map (GOMECC4 not drawn), b coast, c distance vs error.
+
+**Not done (user, 2026-12-07):** the external errors in R116 are zero-shot (Bio-GO-SHIP model alone). The earlier
+few-shot correction (10–20 samples per set, few_shot_external.py) absorbs the set-level technical offset; not applied
+here, to be revisited with a more comprehensive approach once more data are downloaded.

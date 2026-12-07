@@ -53,6 +53,10 @@ The user's two cautions (keep both in every analysis):
   calibrated to expected error (`scripts/coverage_distance.py`, R116). Summary quantity for maps: share of tiles beyond
   the Bio-GO-SHIP leave-cruise-out 90th percentile. Known limit: the Bio-GO-SHIP calibration understates external error
   2.5-fold (dataset offset, R107), so expected error is a lower bound off the Bio-GO-SHIP domain.
+- **Figure and data notes** (user, 2026-12-07): season panel dropped (state seasonal effects in words unless more data
+  make them stronger). GOMECC4 (Gulf of Mexico) is in the 1,215 training tiles but is not Bio-GO-SHIP: do not draw it as
+  Bio-GO-SHIP; first candidate for an "add a dataset" test. External errors are zero-shot for now; the few-shot
+  offset correction (10-20 samples) is to be redone more comprehensively once more data are downloaded.
 - **Next analysis order** once X10 tiles are in: (1) Granite PCA + clustering on reference + Bio-GO-SHIP + external
   tiles (R113 is the first pass on X8); (2) do clusters mark error; (3) expected error per cluster, by season and
   coastal / open.

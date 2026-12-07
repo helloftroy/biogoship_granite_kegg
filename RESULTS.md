@@ -11742,3 +11742,75 @@ words in R116); panels a map (GOMECC4 not drawn), b coast, c distance vs error.
 **Not done (user, 2026-12-07):** the external errors in R116 are zero-shot (Bio-GO-SHIP model alone). The earlier
 few-shot correction (10–20 samples per set, few_shot_external.py) absorbs the set-level technical offset; not applied
 here, to be revisited with a more comprehensive approach once more data are downloaded.
+
+## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
+
+Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each
+gene the best of Granite via the NMF states, Granite direct, raw satellite and in-situ temperature, then case studies
+(temperature ahead; pigment genes; other). Alternative: all Granite R² coloured by kind of function.
+Scripts: `scripts/patchy_inputs.py` (new scores), `figures/fig1_genes.py` (both options).
+Outputs: `figures/output/fig1_genes.png/pdf` (option 1), `figures/output/fig1_alt_function_types.png/pdf` (option 2);
+`data/results/hurdle/patchy_inputs.csv`, `data/results/main_model/{fig1_gene_best.csv, fig1_kind_stats.csv, fig1_case_{c,d,e}.csv}`.
+
+**Inputs per KO** (held-out R², each of 13 cruises held out in turn, technical variance removed, pooled):
+route = Granite PCs → five NMF state fractions (k = 5, hel) → KO; direct = Granite PCs ridge; sat = 16 OLCI band means + SST,
+rank-normalised splines; temp = in-situ temperature spline. Core (3,933 KOs, all tiles): ko_temperature.csv + nmf_route_ko.csv.
+Patchy (5,808 KOs, abundance where present, ≥ 30 present tiles): direct = hurdle_all.csv abund_r2, route =
+hurdle_nmf_route.csv, sat and temp new (patchy_inputs.py: main-model feature blocks fitted per held-out cruise on all
+training tiles, RidgeCV GCV penalty per KO and fold). Method check: Granite rescored the same way vs abund_r2,
+r = 0.967, medians 0.088 vs 0.090. Patchy medians: temp 0.069, sat 0.094 (new); Granite GCV 0.088.
+
+**Rule.** Granite = max(route, direct). Winner = Granite unless max(temp, sat) exceeds it by > 0.05 (the "about equal"
+margin of the old Figure 1a); then the higher of temp and sat. Taking the max of route and direct changes the median by
+0.000 (core and patchy); direct > route for only 3.9–4.0% of genes with best R² ≥ 0.3.
+
+**Route vs direct (confirms "NMF > Granite direct"):** route > direct for 75.3% of core KOs (median +0.024; medians
+0.133 vs 0.105) and 75.1% of patchy KOs (median +0.032; 0.148 vs 0.090).
+
+| Set | KOs | Winner: route / direct / sat / temp | Best R² ≥ 0.1 | ≥ 0.2 | ≥ 0.3 | ≥ 0.5 | Best ≤ 0 |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Core | 3,933 | 2,877 / 906 / 76 / 74 | 2,409 | 1,392 | 715 | 102 | 510 |
+| Patchy | 5,808 | 4,181 / 1,352 / 100 / 175 | 3,470 | 2,549 | 1,773 | 98 | 1,118 |
+
+Winners among genes with best R² ≥ 0.3 (route / direct / sat / temp): core 543 / 129 / 11 / 32; patchy 1,510 / 227 / 8 / 28.
+≥ 0.5: core 38 / 48 / 2 / 14; patchy 80 / 14 / 0 / 4.
+So 94–98% of predictable genes are predicted best (or within 0.05 of best) from Granite, and temperature is clearly ahead
+for 74 core and 175 patchy genes, raw satellite for 76 and 100.
+
+**Case studies (Figure 1c–e; up to 12 KOs, one per gene family, named genes first; R² route / direct / sat / temp):**
+- c, temperature ahead (pigment genes excluded): gap2 0.60/0.64/0.58/0.74; hyfH 0.59/0.61/0.66/0.67; spoIVFB 0.56/0.59/0.52/0.66;
+  ndhE 0.58/0.59/0.52/0.66; rex 0.49/0.50/0.53/0.63; cbiQ 0.50/0.49/0.57/0.59; mntA 0.46/0.49/0.40/0.58; cutA 0.52/0.52/0.51/0.57;
+  SEC61A* 0.48/0.43/0.46/0.54; MSS51* 0.47/0.45/0.49/0.54; ABCA2* 0.30/0.22/0.25/0.51; korB 0.41/0.38/0.43/0.50 (* patchy).
+  Granite R² already 0.3–0.64 for all; temperature ahead by 0.05–0.13 (ABCA2 0.21).
+- d, pigment genes (KEGG antenna proteins, carotenoid biosynthesis; chl/bch/peb/pcy/por genes of porphyrin metabolism;
+  cpe/cpc/mpe/apc): chlL 0.54/0.59/0.51/0.66; cpeS 0.64/0.65/0.55/0.67; pebA 0.63/0.64/0.52/0.65; crtR 0.57/0.57/0.50/0.62;
+  ZEP* 0.49/0.44/0.51/0.56; ZDS 0.51/0.55/0.40/0.54; VDE* 0.45/0.43/0.43/0.40; LHCA2* 0.44/0.42/0.42/0.38; bchM 0.41/0.37/0.29/0.38;
+  pcyA 0.38/0.35/0.22/0.21; por 0.30/0.28/0.17/0.29; Z-ISO* 0.29/0.26/0.27/0.23. Granite within 0.05 of temperature or
+  ahead for most; ahead by ≥ 0.1 only for pcyA (0.17 over temperature); behind by > 0.05 for chlL and ZEP (0.07).
+- e, raw satellite ahead (pigment genes excluded): mtsT 0.49/0.50/0.62/0.59; (S)-citramalyl-CoA lyase 0.49/0.50/0.55/0.19;
+  pstB 0.37/0.42/0.47/0.28; pufM 0.29/0.33/0.39/0.39; MINPP1* 0.29/0.30/0.39/0.17; DHAR* 0.30/0.26/0.36/0.09;
+  ldhA 0.21/0.22/0.36/0.03; TBCA* 0.24/0.11/0.34/0.27; FUT10* 0.27/0.20/0.33/0.05; DHX30* 0.24/0.11/0.32/0.31;
+  E2F7_8* 0.24/0.22/0.31/0.01; gabT 0.25/0.18/0.31/0.24. Core sat-ahead genes include the pst phosphate-transport
+  operon (pstB, pstS, pstA, pstC sat 0.40–0.47 vs Granite 0.33–0.42) and phoU / phoB (sat 0.23–0.24 vs 0.15–0.17),
+  consistent with Figure 3's phosphate genes.
+
+**Option 2, Granite R² (max of route and direct) by kind of function** (first match: photosynthesis & pigments [KEGG
+Photosynthesis, antenna proteins, photosynthesis proteins, carotenoid, pigment genes above]; then BRITE level B):
+
+| Kind | Core n | Core median (IQR) | Core ≥ 0.3 | Patchy n | Patchy median (IQR) | Patchy ≥ 0.3 |
+|---|---:|---|---:|---:|---|---:|
+| Photosynthesis & pigments | 91 | 0.196 (0.05–0.29) | 0.21 | 57 | 0.120 (0.03–0.19) | 0.14 |
+| Other energy metabolism | 272 | 0.133 (0.05–0.26) | 0.19 | 171 | 0.076 (−0.01–0.26) | 0.20 |
+| Transport | 214 | 0.163 (0.07–0.26) | 0.21 | 179 | 0.022 (−0.03–0.13) | 0.06 |
+| Amino acids & nucleotides | 538 | 0.138 (0.05–0.25) | 0.16 | 274 | 0.067 (−0.01–0.20) | 0.12 |
+| Carbohydrates, lipids & cofactors | 763 | 0.113 (0.03–0.22) | 0.14 | 860 | 0.081 (−0.00–0.22) | 0.16 |
+| Transcription, translation & DNA | 858 | 0.183 (0.09–0.29) | 0.24 | 2,251 | 0.312 (0.14–0.42) | 0.52 |
+| Signalling & cellular processes | 470 | 0.127 (0.03–0.25) | 0.19 | 1,105 | 0.100 (−0.01–0.26) | 0.21 |
+| Other / uncharacterised | 727 | 0.109 (0.03–0.21) | 0.14 | 911 | 0.052 (−0.02–0.19) | 0.14 |
+
+(Exact values in fig1_kind_stats.csv.) The high patchy "transcription, translation & DNA" group is eukaryotic: 1,665 of
+its 2,251 KOs are eukaryotic by reads (median Granite R² 0.349), 382 mixed (0.252), 204 prokaryotic (0.003). Across
+all kinds, patchy eukaryotic KOs score 0.19–0.35 and patchy prokaryotic KOs −0.01–0.03, so for patchy genes the kind of
+function matters less than the domain (as in Supplementary Figure S4).
+
+Old Figure 1 (`fig1_function.*`, `figures/fig1_function.py`) left in place, not deleted.

@@ -13,7 +13,7 @@ f, g  Held-out community-state-route predictions along A13.5-2024 (the Figure 2d
 Inputs: data/results/main_model/{fig1_gene_best.csv (figures/fig1_genes.py), ko_temperature.csv, ko_ceiling.csv,
         predictions_clr_all_route_cv.npz (scripts/route_predictions.py)}; ko_composition/nmf/{nmf_route_ko.csv, tile_meta.csv};
         ko_domain/ko_domain_reads.csv; ko_carrier/ko_carrier.csv; ko_composition/ko_composition.csv; KEGG BRITE ko00001.
-Outputs: figures/output/fig1_v4.{png,pdf}; data/results/main_model/fig1_v4_{coverage,grouping,heatmap,transects}.csv
+Outputs: figures/output/fig1_v4.{png,pdf}; data/results/main_model/fig1_v5_{coverage,grouping,heatmap,transects}.csv
 Usage:   OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 figures/fig1_v4.py
 """
 
@@ -28,7 +28,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import KFold
@@ -40,6 +40,8 @@ GRAN, SAT, TEMP, PLACE = "#0072B2", "#E69F00", "#c0457e", "#8a8984"
 MIN_N = 10
 TRANSECT = "A13.5-2024"
 CMAP = LinearSegmentedColormap.from_list("seq", ["#f7fbff", "#c6dbef", "#6baed6", "#2171b5", "#08306b"])
+HEAT_EDGES = [-1, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 1]  # discrete steps, finer where most cells fall
+HEAT_NORM = BoundaryNorm(HEAT_EDGES, 256)
 SHORT_B = {
     "Biosynthesis of other secondary metabolites": "Other secondary metabolites",
     "Xenobiotics biodegradation and metabolism": "Xenobiotics degradation",
@@ -60,7 +62,7 @@ def core_table() -> pd.DataFrame:
     r = pd.read_csv(RES / "ko_composition" / "nmf" / "nmf_route_ko.csv", index_col="ko")
     d = pd.DataFrame({"route": r["r2_route_hel_k5"], "sat": t["satellite"], "temp": t["temp"], "place": t["metadata"],
                       "domain": r["domain"], "ceiling": r["ceiling"].clip(lower=0.1)})  # fmt: skip
-    d["skill"] = (d["route"] / d["ceiling"]).clip(-1, 1)
+    d["skill"] = d["route"]  # plain held-out R2 of the community-state route (v5; v4 used R2 / ceiling)
     d["phylum"] = pd.read_csv(RES / "ko_carrier" / "ko_carrier.csv", index_col="ko")["carrier"]
     d["genus"] = pd.read_csv(RES / "ko_composition" / "ko_composition.csv", index_col="ko")["carrier"]
     return d
@@ -131,7 +133,7 @@ def scatter(ax, x: pd.DataFrame):
     ticks = [-0.2, 0, 0.2, 0.4, 0.6, 0.8]
     ax.set_xticks(ticks)
     ax.set_yticks(ticks)
-    ax.set_xlabel("Temperature or raw satellite,\nwhichever is higher (R²)")
+    ax.set_xlabel("Temperature or raw satellite (R²)")
     n = len(x)
     pc = {k: 100 * (win == k).sum() / n for k in ("granite", "temp", "sat")}
     top = (x[["route", "temp", "sat"]].max(axis=1) >= 0.3).to_numpy()
@@ -144,20 +146,19 @@ def scatter(ax, x: pd.DataFrame):
 
 
 def coverage(ax, d: pd.DataFrame) -> pd.DataFrame:
-    xs = np.linspace(0, 1, 201)
+    xs = np.linspace(0, 0.8, 161)
     rows = {}
-    for k, lab, c in (("route", "Granite", GRAN), ("sat", "Raw satellite", SAT), ("temp", "In-situ temperature", TEMP),
-                      ("place", "Time & place", PLACE)):  # fmt: skip
-        f = (d[k] / d["ceiling"]).to_numpy()
-        y = [(f >= x).mean() * 100 for x in xs]
-        ax.plot(xs, y, color=c, lw=1.4, label=lab, ls="-" if k != "place" else (0, (3, 1.5)))
-        rows[k] = {t: (f >= t).mean() * 100 for t in (0.1, 0.25, 0.5, 0.75)}
-    ax.axvline(0.25, color=RULE, lw=0.6, zorder=0)
-    ax.set_xlim(0, 1)
+    for k, lab, c in (("route", "Granite via community states", GRAN), ("sat", "Raw satellite", SAT),
+                      ("temp", "In-situ temperature", TEMP), ("place", "Time & place", PLACE)):  # fmt: skip
+        f = d[k].to_numpy()
+        ax.plot(xs, [(f >= x).mean() * 100 for x in xs], color=c, lw=1.4, label=lab, ls="-" if k != "place" else (0, (3, 1.5)))
+        rows[k] = {t: (f >= t).mean() * 100 for t in (0.1, 0.2, 0.3, 0.5)}
+    ax.axvline(0.3, color=RULE, lw=0.6, zorder=0)
+    ax.set_xlim(0, 0.8)
     ax.set_ylim(0, 100)
-    ax.set_xlabel("Share of the gene's predictable variance\ncaptured (R² / ceiling)")
-    ax.set_ylabel("Core genes reaching it (%)")
-    ax.legend(frameon=False, fontsize=5.8, loc="upper right", handlelength=1.8)
+    ax.set_xlabel("Held-out R² of the gene")
+    ax.set_ylabel("Core genes with at least this R² (%)")
+    ax.legend(frameon=False, fontsize=5.6, loc="upper right", handlelength=1.8)
     return pd.DataFrame(rows).T
 
 
@@ -173,8 +174,8 @@ def heatmap(ax, g: pd.DataFrame):
                 ax.add_patch(plt.Rectangle((j, i), 1, 1, color="#ebeae6", lw=0))
                 ax.text(j + 0.5, i + 0.5, f"n={int(n)}" if n else "", ha="center", va="center", fontsize=4.5, color="#a3a29d")
                 continue
-            ax.add_patch(plt.Rectangle((j, i), 1, 1, color=CMAP(np.clip(v / 0.6, 0, 1)), lw=0))
-            ax.text(j + 0.5, i + 0.5, f"{v:.2f}", ha="center", va="center", fontsize=5, color="white" if v > 0.33 else INK)
+            ax.add_patch(plt.Rectangle((j, i), 1, 1, color=CMAP(HEAT_NORM(v) / 255), lw=0))
+            ax.text(j + 0.5, i + 0.5, f"{v:.2f}", ha="center", va="center", fontsize=5, color="white" if v >= 0.25 else INK)
     for j in range(4):
         ax.axvline(j, color="white", lw=1)
     for i in range(len(rows) + 1):
@@ -195,14 +196,14 @@ def bars(ax, gr: pd.DataFrame):
     gr = gr.sort_values("cv_r2")
     y = np.arange(len(gr))
     cols = ["#5f5e5a" if "KEGG" in k and "+" not in k else GRAN for k in gr["grouping"]]
-    ax.barh(y, gr["cv_r2"].clip(lower=0), color=cols, height=0.6)
+    ax.barh(y, 100 * gr["cv_r2"].clip(lower=0), color=cols, height=0.6)
     for yy, v in zip(y, gr["cv_r2"]):
-        ax.text(max(v, 0) + 0.005, yy, f"{v:.2f}", va="center", fontsize=5.8, color=INK)
+        ax.text(100 * max(v, 0) + 0.5, yy, f"{100 * v:.0f}%", va="center", fontsize=5.8, color=INK)
     ax.set_yticks(y)
     ax.set_yticklabels(gr["grouping"], fontsize=6)
     ax.tick_params(axis="y", length=0)
-    ax.set_xlim(0, max(0.35, gr["cv_r2"].max() * 1.2))
-    ax.set_xlabel("Variance in gene skill explained\n(cross-validated R²)")
+    ax.set_xlim(0, max(35, 100 * gr["cv_r2"].max() * 1.2))
+    ax.set_xlabel("How much of the gene-to-gene differences\nin R² the grouping accounts for (%)")
     ax.spines["left"].set_visible(False)
 
 
@@ -252,8 +253,8 @@ def main():
     tx = set(brite.loc[brite["B"] == "Transcription", "ko"])
     euk_tx = [k for k in d.index if k in tx and d.at[k, "domain"] == "eukaryotic"]
 
-    fig = plt.figure(figsize=(7.2, 9.6))
-    gs = fig.add_gridspec(3, 1, height_ratios=[1, 1.45, 0.8], hspace=0.42, left=0.07, right=0.985, top=0.95, bottom=0.06)
+    fig = plt.figure(figsize=(7.2, 7.0))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1, 1.45], hspace=0.36, left=0.07, right=0.985, top=0.93, bottom=0.08)
     r1 = gs[0].subgridspec(1, 3, wspace=0.42)
     sc = {}
     for j, st in enumerate(("core", "patchy")):
@@ -276,29 +277,20 @@ def main():
     ax = fig.add_subplot(r2[3])
     bars(ax, gr)
     letter(ax, "e", x=-0.36, y=1.04)
-    r3 = gs[2].subgridspec(1, 2, wspace=0.25)
     tr = {}
-    for j, (kos, lab) in enumerate(((pig, "Pigment genes (phycobilins, chlorophyll, carotenoids)"),
-                                    (euk_tx, "Eukaryotic transcription genes"))):  # fmt: skip
-        ax = fig.add_subplot(r3[j])
-        tr[lab] = transect(ax, z, meta, kos, lab)
-        ax.set_ylabel("Abundance (centred log ratio)" if j == 0 else "")
-        letter(ax, "fg"[j], x=-0.1, y=1.03)
-        if j == 0:
-            ax.legend(loc="lower right", frameon=False, fontsize=5.8, handlelength=2.2)
     for ext in ("png", "pdf"):
-        fig.savefig(OUT / f"fig1_v4.{ext}", dpi=300)
+        fig.savefig(OUT / f"fig1_v5.{ext}", dpi=300)
     plt.close(fig)
 
     mm = RES / "main_model"
-    cov.round(2).to_csv(mm / "fig1_v4_coverage.csv")
-    gr.round(4).to_csv(mm / "fig1_v4_grouping.csv", index=False)
-    hm.round(4).to_csv(mm / "fig1_v4_heatmap.csv", index=False)
+    cov.round(2).to_csv(mm / "fig1_v5_coverage.csv")
+    gr.round(4).to_csv(mm / "fig1_v5_grouping.csv", index=False)
+    hm.round(4).to_csv(mm / "fig1_v5_heatmap.csv", index=False)
     rall = pd.DataFrame({"pigment": group_r_all(z, pig), "euk_transcription": group_r_all(z, euk_tx)})
-    rall.round(3).to_csv(mm / "fig1_v4_transects.csv")
+    rall.round(3).to_csv(mm / "fig1_v5_transects.csv")
     pd.set_option("display.width", 200)
     print("scatter:", pd.DataFrame(sc).round(1).to_string())
-    print("coverage (% of core KOs >= share of ceiling):\n", cov.round(1).to_string())
+    print("coverage (% of core KOs with R2 >= x):\n", cov.round(1).to_string())
     print("groupings:\n", gr.round(3).to_string(index=False))
     print("heatmap:\n", hm.pivot(index="B", columns="domain", values="median").round(2).to_string())
     print(hm.pivot(index="B", columns="domain", values="size").to_string())

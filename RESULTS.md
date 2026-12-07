@@ -11963,3 +11963,41 @@ transcription): A13.5-2024 0.90/0.77, I08S-2024 0.94/0.86, P18 0.95/0.76, AMT28 
 C13.5/A13.5 0.47/0.33, A16N-2023 0.33/0.75, I05-2023 0.20/0.52, P02-2022 0.00/0.48, I09N-2025 −0.04/0.44,
 GOMECC4 −0.04/0.06, I07N −0.01/0.18, I09N −0.18/−0.13; all tiles 0.72/0.70. Good on long meridional sections that
 cross fronts, near zero on flat warm cruises (as for the eukaryote : prokaryote ratio, Supplementary Figure S2).
+
+### R101 addendum, part 4: Figure 1 draft v5 (plain R² throughout; transects dropped; pigment genes; 2026-12-07)
+
+Changes from v4 (`figures/fig1_v5.py`, renamed from fig1_v4.py; output `figures/output/fig1_v5.png/pdf`; tables
+`data/results/main_model/fig1_v5_{coverage,grouping,heatmap,transects}.csv`): c, d and e use the plain held-out R² of the
+community-state route instead of R² / ceiling; a, b x-axis "Temperature or raw satellite (R²)"; d coloured in discrete
+steps (edges 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40); e in %; f, g (transects) removed.
+
+**c, coverage** (% of 3,933 core KOs with R² ≥ x):
+
+| Input | ≥ 0.1 | ≥ 0.2 | ≥ 0.3 | ≥ 0.5 |
+|---|---:|---:|---:|---:|
+| Granite via community states | 59.2 | 34.1 | 17.4 | 2.3 |
+| Raw satellite | 41.2 | 23.8 | 12.5 | 1.0 |
+| In-situ temperature | 32.5 | 19.7 | 11.2 | 2.1 |
+| Time & place | 29.0 | 10.4 | 3.1 | 0.0 |
+
+**e, on plain R²** (10-fold CV, 5 repeats): carrier genus 26.4%, carrier phylum 20.5%, domain + KEGG category 10.7%,
+read domain 9.3%, KEGG pathway 6.9%, KEGG category 3.9%.
+Method in words: each grouping assigns each gene to group(s); a gene's R² is predicted from the average R² of the other
+genes in its group(s) (ridge on 0/1 membership columns, α = 1; levels with < 10 KOs pooled), fitted on 90% of genes and
+tested on the other 10%, repeated over 10 splits; the bar is the share of the gene-to-gene variance in R² that this
+out-of-sample prediction accounts for.
+
+**d, on plain R²** (median R² of the route; full table fig1_v5_heatmap.csv): eukaryotic cells (n ≥ 10) 0.32–0.38
+(Translation 0.43 has n 7, grey); mixed 0.07–0.35; prokaryotic 0.00–0.23. Same ordering as the share-of-ceiling version.
+
+**r vs R² (transect question).** The v4 transect r (0.90 pigment, 0.77 eukaryotic transcription) was the correlation
+of a group average (35 or 11 genes, averaging out gene-level noise) within one held-out cruise, which ignores the
+cruise's level offset and scale. The per-gene R² is pooled over all 13 cruises for single genes and counts level offsets
+and flat cruises (group r near 0 on I07N, I09N, GOMECC4, I09N-2025, P02-2022). Hence r = 0.9 with gene R² 0.2–0.6.
+
+**Pigment genes (35 core KOs) by main carrier genus** (route R²): Prochlorococcus 22 KOs, median 0.45 (0.06–0.64);
+Synechococcus (Parasynechococcus; cpcC, cpcG, cpeC, cpeD, cpeE, cpeZ, apcE) 7 KOs, median 0.17 (0.06–0.21); other carriers
+(Pseudomonadota, Bacteroidota; crtB-family carotenoid and bchX bacteriochlorophyll genes of heterotrophs) 6 KOs, median
+0.13 (−0.07 to 0.23). Low Prochlorococcus-carried exceptions: chlI 0.06, chlH 0.17 (ceiling 0.61), lcyB 0.17 (ceiling 0.19),
+chlD 0.21. Route R² correlates with ceiling (Spearman 0.59) more than with read count (0.26). By sub-type: chlorophyll
+synthesis median 0.46 (9), carotenoid/other 0.25 (12), phycobilisome/phycobilin 0.20 (12), bacteriochlorophyll 0.31 (2).

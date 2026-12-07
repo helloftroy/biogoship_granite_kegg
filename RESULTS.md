@@ -11883,6 +11883,10 @@ for the full reprocess.
 with `SETS=biogoship_public` (service, 1.6 TB, resumable), `cluster/singlem_profile.sbatch` (morrill array; `--list`,
 `--status`; `DELETE_FASTQ=1` frees each run's reads after its profile).
 
+**Setup done** (job 94518, 2026-12-07): SingleM 0.21.4; metapackage S6.5.0.GTDB_r232.metapackage_20260319 (GTDB R232,
+9.7 GB). Scratch: 455 T, 283 T free. Download job 94526 (https, PARALLEL=4): ENA refused or reset connections
+(curl 7 on port 443, curl 56); to be resubmitted over FTP with 2 parallel transfers.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

@@ -286,11 +286,87 @@ def option2(d: pd.DataFrame):
     return pd.DataFrame(stats)
 
 
+TRANSECT = "A13.5-2024"  # held-out meridional section, as Figure 2d
+CASES3 = [("c", "K05377", "Pigment: phycoerythrin (cpeB)"),
+          ("d", "K02999", "Eukaryotic transcription: RPA1"),
+          ("e", "K02040", "Phosphate uptake: pstS")]  # fmt: skip
+
+
+def scatter(ax, x: pd.DataFrame):
+    lo = -0.2
+    ax.plot([lo, 0.8], [lo, 0.8], color=MUTED, lw=0.6, zorder=1)
+    ax.plot([lo, 0.8], [lo - TIE, 0.8 - TIE], color=MUTED, lw=0.5, ls=(0, (2, 2)), zorder=1)
+    other = x[["temp", "sat"]].max(axis=1)
+    for k in ("route", "direct", "sat", "temp"):
+        m = (x["winner"] == k).to_numpy()
+        ax.scatter(other[m].clip(lower=lo), x.loc[m, "granite"].clip(lower=lo), s=3, c=INPUTS[k][1], alpha=0.55, lw=0,
+                   rasterized=True, zorder=3 if k in ("sat", "temp") else 2)
+    ax.set_xlim(lo, 0.8)
+    ax.set_ylim(lo, 0.8)
+    ax.set_aspect("equal")
+    ax.set_xticks([-0.2, 0, 0.2, 0.4, 0.6, 0.8])
+    ax.set_yticks([-0.2, 0, 0.2, 0.4, 0.6, 0.8])
+    ax.set_xlabel("Best of temperature and raw satellite (R²)")
+
+
+def transect(ax, z, meta, ko, d):
+    j = list(z["ko"]).index(ko)
+    m = (z["cruise"] == TRANSECT)
+    lat = meta.loc[m, "lat"].to_numpy()
+    o, p = z["observed"][m, j], z["predicted"][m, j]
+    mu = o.mean()
+    o, p = o - mu, p - mu
+    r = np.corrcoef(o, p)[0, 1]
+    ax.scatter(lat, o, s=4, color="#9a9994", lw=0, alpha=0.7, zorder=2)
+    b = np.floor(lat / 2) * 2 + 1
+    g = pd.DataFrame({"b": b, "o": o, "p": p}).groupby("b").mean()
+    ax.plot(g.index, g["o"], color=INK, lw=1.2, zorder=3, label="Observed")
+    ax.plot(g.index, g["p"], color=INPUTS["route"][1], lw=1.4, ls=(0, (3, 1.5)), zorder=4, label="Predicted from Granite")
+    ax.axhline(0, color=RULE, lw=0.5, zorder=0)
+    ax.set_xlabel("Latitude (°)")
+    ax.text(0.03, 0.97, f"r = {r:.2f}", transform=ax.transAxes, ha="left", va="top", fontsize=6.3, color=INK)
+    return r
+
+
+def option3(d: pd.DataFrame):
+    style()
+    z = np.load(RES / "main_model" / "predictions_clr_all_granite_cv.npz", allow_pickle=True)
+    meta = pd.read_csv(RES / "ko_composition" / "nmf" / "tile_meta.csv", index_col=0)
+    assert (meta["cruise"].to_numpy() == z["cruise"]).all()
+    fig = plt.figure(figsize=(7.2, 6.6))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.45, 1], hspace=0.42, left=0.08, right=0.985, top=0.93, bottom=0.08)
+    top = gs[0].subgridspec(1, 2, wspace=0.25)
+    for j, st in enumerate(("core", "patchy")):
+        ax = fig.add_subplot(top[j])
+        scatter(ax, d[d["set"] == st])
+        ax.set_ylabel("Granite (R²)" if j == 0 else "")
+        ax.text(0.5, 1.02, "Core genes (all tiles)" if st == "core" else "Patchy genes (where present)", transform=ax.transAxes,
+                ha="center", va="bottom", fontsize=6.8, color=MUTED)
+        letter(ax, "ab"[j], x=-0.14)
+    fig.legend(handles=[Line2D([], [], marker="o", ls="", color=c, label=l, markersize=4) for l, c, _ in INPUTS.values()],
+               loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.0), fontsize=6.5, columnspacing=1.6)
+    bot = gs[1].subgridspec(1, 3, wspace=0.3)
+    rs = {}
+    for j, (L, ko, title) in enumerate(CASES3):
+        ax = fig.add_subplot(bot[j])
+        rs[ko] = transect(ax, z, meta, ko, d)
+        ax.set_ylabel("Abundance (centred log ratio)" if j == 0 else "")
+        ax.text(0.0, 1.03, title, transform=ax.transAxes, ha="left", va="bottom", fontsize=6.5, color=MUTED)
+        letter(ax, L, x=-0.08, y=1.03)
+        if j == 0:
+            ax.legend(loc="lower left", frameon=False, fontsize=5.8, handlelength=2.2)
+    for ext in ("png", "pdf"):
+        fig.savefig(OUT / f"fig1_v3.{ext}", dpi=300)
+    plt.close(fig)
+    return rs
+
+
 def main():
     d = load()
     d.round(4).to_csv(RES / "main_model" / "fig1_gene_best.csv")
     option1(d)
     st = option2(d)
+    print('option 3 transect r:', option3(d))
     st.round(3).to_csv(RES / "main_model" / "fig1_kind_stats.csv", index=False)
     pd.set_option("display.width", 200)
     for s in ("core", "patchy"):

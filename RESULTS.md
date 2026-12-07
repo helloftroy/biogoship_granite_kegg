@@ -11814,3 +11814,18 @@ all kinds, patchy eukaryotic KOs score 0.19–0.35 and patchy prokaryotic KOs �
 function matters less than the domain (as in Supplementary Figure S4).
 
 Old Figure 1 (`fig1_function.*`, `figures/fig1_function.py`) left in place, not deleted.
+
+### R101 addendum, part 2: Figure 1 option 3 prototype (scatter + transects; 2026-12-07)
+
+User feedback on options 1–2: option 1 as a scatter coloured by model; case studies c–e too busy; KEGG pathway shows
+no pattern with R² (option 2), so use a few interesting case studies instead.
+Prototype `figures/output/fig1_v3.png/pdf` (`figures/fig1_genes.py` option3):
+- a, b: per KO, Granite R² (max of route and direct) against the best of temperature and raw satellite, core and patchy
+  side by side (a combined version with shape for core/patchy was unreadable at ~9,700 points); colour = winner as in
+  option 1; solid line y = x, dotted line y = x − 0.05 (below it temperature or satellite is credited). Values < −0.2 drawn at −0.2.
+- c–e: held-out Granite-direct predictions (predictions_clr_all_granite_cv.npz) along A13.5-2024 (93 tiles, held out),
+  each cruise's observed mean removed; dots = tiles, lines = 2° latitude bin means. Per-tile r: cpeB (phycoerythrin β,
+  K05377) 0.951; RPA1 (RNA polymerase I, eukaryotic; K02999) 0.727; pstS (K02040) 0.908.
+  Candidates (r on A13.5-2024 / A16N-2023): eukaryotic transcription DDX5 0.80/0.63, THOC2 0.82/0.52, RPA1 0.73/0.58,
+  DHX8 0.76/0.59; pigment cpeS 0.94/0.51, pebA 0.95/0.48, cpeB 0.95/0.50, crtISO 0.91/0.63; phosphate pstB 0.92/0.67,
+  pstS 0.91/0.64, pstA 0.90/0.61, phoU 0.70/0.45.

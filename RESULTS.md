@@ -12032,3 +12032,7 @@ phylum 21%, domain + category 15%, domain 14%, pathway 8%, category 6%).
 
 (Ribosomal-protein carriers with < 5 KOs not shown: SAR86A 2, Poseidonia 1, Actinomarina 1.) pst/pho genes were considered
 as the second example but are only 4–8 KOs with weakly dominant carriers (main genus holds 16–32% of reads).
+
+R101 addendum part 5, note (2026-12-07): Figure 1a, b now print temperature and raw satellite separately; shares are
+rounded by largest remainder so the three printed values sum to 100: core 75 / 12 / 13 (exact 75.2 / 11.4 / 13.4),
+patchy 71 / 14 / 15 (exact 70.6 / 14.1 / 15.3).

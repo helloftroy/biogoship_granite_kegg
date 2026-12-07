@@ -139,11 +139,14 @@ def scatter(ax, x: pd.DataFrame):
     ax.set_yticklabels(["0", "0.25", "0.5", "0.75", "1"])
     ax.set_xlabel("Temperature or raw satellite\n(R² / ceiling)")
     n = len(x)
-    g = round(100 * (win == "granite").sum() / n)
-    ax.text(0.03, 0.97, f"Granite higher\n{g}% of genes", transform=ax.transAxes, ha="left", va="top", fontsize=6,
+    raw = {k: 100 * (win == k).sum() / n for k in ("granite", "temp", "sat")}
+    pc = {k: int(np.floor(v)) for k, v in raw.items()}  # largest remainder, so the three shown shares sum to 100
+    for k in sorted(raw, key=lambda k: raw[k] - pc[k], reverse=True)[: 100 - sum(pc.values())]:
+        pc[k] += 1
+    ax.text(0.03, 0.97, f"Granite higher\n{pc['granite']}% of genes", transform=ax.transAxes, ha="left", va="top", fontsize=6,
             color=GRAN, linespacing=1.25)
-    ax.text(0.97, 0.03, f"Temperature or raw\nsatellite higher\n{100 - g}% of genes", transform=ax.transAxes, ha="right",
-            va="bottom", fontsize=6, color=INK, linespacing=1.25)
+    ax.text(0.97, 0.03, f"Temperature higher {pc['temp']}%\nRaw satellite higher {pc['sat']}%", transform=ax.transAxes,
+            ha="right", va="bottom", fontsize=6, color=INK, linespacing=1.25)
     return {"n": n, "pct_granite": 100 * (win == "granite").mean(), "pct_temp": 100 * (win == "temp").mean(),
             "pct_sat": 100 * (win == "sat").mean()}
 

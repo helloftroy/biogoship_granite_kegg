@@ -11916,3 +11916,50 @@ Prototype `figures/output/fig1_v3.png/pdf` (`figures/fig1_genes.py` option3):
   Candidates (r on A13.5-2024 / A16N-2023): eukaryotic transcription DDX5 0.80/0.63, THOC2 0.82/0.52, RPA1 0.73/0.58,
   DHX8 0.76/0.59; pigment cpeS 0.94/0.51, pebA 0.95/0.48, cpeB 0.95/0.50, crtISO 0.91/0.63; phosphate pstB 0.92/0.67,
   pstS 0.91/0.64, pstA 0.90/0.61, phoU 0.70/0.45.
+
+### R101 addendum, part 3: Figure 1 draft v4 (community-state route only; coverage, groupings, category × domain; 2026-12-07)
+
+User decisions: Granite = community-state route only (direct dropped); no 0.05 margin (winner = highest of route, temp,
+sat); shares per region printed; transects use the route; phosphate case (Figure 3) dropped; add coverage curve,
+grouping regression and category × domain heatmap. Script `figures/fig1_v4.py`; route tile predictions from
+`scripts/route_predictions.py` → `data/results/main_model/predictions_clr_all_route_cv.npz` (per-KO R² identical to
+nmf_route_ko.csv, max |diff| 0.0000). Output `figures/output/fig1_v4.png/pdf`; tables `fig1_v4_{coverage,grouping,heatmap,transects}.csv`.
+
+**Is direct ever much better than the route?** Core: direct − route > 0.05 for 148 KOs, > 0.1 for 29, > 0.2 for 0 (max
+0.19, pqiA, both negative); largest at useful levels glcE 0.31 vs 0.16, glcD 0.25 vs 0.11. Patchy: > 0.1 for 114, > 0.2
+for 15 (max 0.30, braD −0.26 → 0.04), all with low R². So the route alone loses little.
+
+**a, b (no margin).** Share of KOs where each input is highest (in brackets: among KOs whose best of the three ≥ 0.3):
+core (3,933; 718 ≥ 0.3) Granite 75.2% (70.6%), temperature 11.4% (21.2%), raw satellite 13.4% (8.2%);
+patchy (5,808; 1,772 ≥ 0.3) Granite 70.3% (82.8%), temperature 14.4% (6.7%), raw satellite 15.3% (10.5%).
+
+**c, coverage** (share of 3,933 core KOs with R²/ceiling ≥ x; ceiling floored at 0.1):
+
+| Input | ≥ 0.10 | ≥ 0.25 | ≥ 0.50 | ≥ 0.75 |
+|---|---:|---:|---:|---:|
+| Granite (route) | 67.9% | 38.2% | 10.7% | 0.6% |
+| Raw satellite | 48.6% | 27.0% | 6.9% | 0.5% |
+| In-situ temperature | 38.1% | 21.7% | 7.1% | 0.5% |
+| Time & place | 36.9% | 12.0% | 0.5% | 0.1% |
+
+Quotable: Granite captures ≥ 25% of the predictable variance for 38% of core genes, against 27% for raw satellite, 22%
+for temperature and 12% for time and place.
+
+**e, what explains which genes are predictable.** Per-KO skill = route R² / ceiling (clipped to [−1, 1]); ridge
+(α = 1) on one-hot (multi-hot for KOs in several categories/pathways) groupings, levels with < 10 KOs pooled as "other";
+10-fold CV R², mean of 5 repeats (SD ≤ 0.002):
+carrier genus 0.257 (42 columns), carrier phylum 0.206 (12), domain + KEGG category 0.152 (58), read domain 0.141 (4),
+KEGG pathway (BRITE C) 0.082 (222), KEGG category (BRITE B) 0.055 (54).
+
+**d, category × domain** (median share of ceiling, route; cells < 10 KOs grey). Eukaryotic cells (where n ≥ 10)
+0.50–0.56; mixed 0.14–0.34; prokaryotic 0.00–0.28 (mostly 0.12–0.21). Full table in fig1_v4_heatmap.csv; e.g.
+Transcription 0.54 / – (n 9) / 0.28; Signal transduction 0.50 / 0.33 / 0.14; Transport and catabolism 0.53 / 0.30 / 0.18;
+Folding, sorting and degradation 0.56 / 0.29 / 0.21; Cell motility 0.52 / – (n 6) / 0.00.
+
+**f, g, transects** (group mean of the KOs' centred log ratios, observed vs route-predicted, A13.5-2024 held out; the
+Figure 2d section, fixed in advance): pigment genes (35 core KOs, the pigment set of fig1_gene_best.csv) r = 0.90;
+eukaryotic transcription (11 core KOs, BRITE B Transcription, eukaryotic) r = 0.77. Per-cruise r (pigment / euk.
+transcription): A13.5-2024 0.90/0.77, I08S-2024 0.94/0.86, P18 0.95/0.76, AMT28 0.66/0.73, HLY2202-2022 0.55/0.47,
+C13.5/A13.5 0.47/0.33, A16N-2023 0.33/0.75, I05-2023 0.20/0.52, P02-2022 0.00/0.48, I09N-2025 −0.04/0.44,
+GOMECC4 −0.04/0.06, I07N −0.01/0.18, I09N −0.18/−0.13; all tiles 0.72/0.70. Good on long meridional sections that
+cross fronts, near zero on flat warm cruises (as for the eukaryote : prokaryote ratio, Supplementary Figure S2).

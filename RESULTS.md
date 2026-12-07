@@ -11735,6 +11735,7 @@ The R115/R116 numbers used round-1 tiles only (12 without SST, dropped) and are 
 cruise, 53 tiles, 18.8–30.1° N, 97.6–79.6° W), one of the 16 cruises of the paper's model; the user notes it is a
 different dataset from Bio-GO-SHIP. Figure: its dots are no longer drawn on the map; it is still in the reference set
 and the distances. Candidate first test of "what happens when a dataset is added": hold it out, then add it back.
+(Correction, later 2026-12-07: the user had not realised GOMECC4 is one of the cruises; it stays in, dots drawn again, R118.)
 
 **Figure changes** (`figures/output/x10_coverage.png/pdf`, still round 1): season panel dropped (modest effect, kept in
 words in R116); panels a map (GOMECC4 not drawn), b coast, c distance vs error.
@@ -11742,6 +11743,92 @@ words in R116); panels a map (GOMECC4 not drawn), b coast, c distance vs error.
 **Not done (user, 2026-12-07):** the external errors in R116 are zero-shot (Bio-GO-SHIP model alone). The earlier
 few-shot correction (10–20 samples per set, few_shot_external.py) absorbs the set-level technical offset; not applied
 here, to be revisited with a more comprehensive approach once more data are downloaded.
+
+## R118. Season effect in kilometres: one season moves a point as far in Granite space as ~790 km of same-day travel, about half of it day-to-day; refill not back yet; figure redone (2026-12-07; coverage project)
+
+**Data check.** The files returned on 2026-12-07 (14:39) do not contain the refill. `tile_embeddings.npy/.csv`,
+`tile_raw_features.csv`, `summary.json` (141.8 s) and `biogoship_tile_manifest_sst_l4.csv` are byte-identical to the
+R117 copies; the new `sst_l4_log.csv` (25,249 rows) has no OSTIA value (`l4_centre_k` NaN) for the same 5,652 tiles.
+A run of the fixed `fill_sst_l4.py` downloads OSTIA under new, dated names and would not leave them empty (or it stops
+with the > 5% guard); so these files come from the broken final fill of the tiles job, and the refill + embed either
+did not run or its outputs were not copied. Still needed: the tail of the refill .out (and `sacct` of both jobs).
+
+**Clean subset used meanwhile.** `granite_cluster_check.load_x10` now takes SST validity of round-1 tiles also from
+`round1_backup/sample_embeddings.csv`: 2,756 round-1 tiles marked "none" in the new manifest had SST in round 1, and
+their embeddings are byte-identical (checked, 20,586 shared tiles, max abs difference 0.0). Tiles kept: 22,336 of
+25,229 (round 1 with SST 20,574; new tries with SST 1,762); left out 2,893 (12 round-1 tiles never had SST; 2,881 new
+tiles embedded with an empty SST channel). Per group and season: band 3,661 / 3,697 / 3,905 / 4,023, offshore
+1,768 / 1,802 / 1,673 / 1,807 (DJF / MAM / JJA / SON).
+
+**R116 rerun on the 22,336 tiles** (`scripts/coverage_distance.py`; was round 1 only, 20,574 tiles):
+- Bio-GO-SHIP leave-cruise-out d: quartiles 5.171 / 6.914 / 9.302, p90 11.544 (R116 11.565). Expected error at the BGS
+  median d 0.0298, at p90 0.0931 (flat beyond; BGS max d 41.92). Observed BGS median error 0.0420. Spearman(d, error)
+  0.462; median error beyond p90 0.0683 vs within 0.0390.
+- External sets, zero-shot (n; median d; share beyond p90; median error vs expected; ratio; rho):
+
+| Set | n | median d | beyond p90 | error | expected | ratio | Spearman(d, err) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| EMO BON | 63 | 12.12 | 0.603 | 0.3090 | 0.0931 | 3.32 | 0.038 |
+| JGI other sites | 9 | 9.73 | 0.111 | 0.3454 | 0.0931 | 3.71 | 0.600 |
+| Monterey Bay | 38 | 9.10 | 0.000 | 0.6393 | 0.0842 | 7.60 | 0.503 |
+| Tara Pacific | 79 | 5.39 | 0.063 | 0.0347 | 0.0245 | 1.41 | 0.027 |
+| All external | 189 | 9.08 | 0.233 | 0.2002 | 0.0842 | 2.38 | 0.537 |
+
+  Spearman expected vs observed 0.610; median error beyond p90 0.3186 (n 44) vs within 0.1005 (n 145).
+- X10 beyond p90: 0.109 of tiles, area-weighted 0.056; area-weighted median expected error 0.0298. Coastal 0.139
+  (median d 7.517, expected error 0.0372), open 0.055 (6.537, 0.0298).
+- By distance to the coast (tiles; share beyond p90; median expected error): 0-10 km 1,010, 0.3723, 0.0931; 10-25
+  2,735, 0.2307, 0.0662; 25-50 4,202, 0.1314, 0.0382; 50-100 7,422, 0.0776, 0.0372; 100-300 1,782, 0.0539, 0.0298;
+  300-1,000 3,495, 0.0441, 0.0298; > 1,000 1,690, 0.0296, 0.0298.
+- Beyond p90 by stratum and season (DJF / MAM / JJA / SON): coastal 0.133 / 0.131 / 0.156 / 0.135; open 0.071 / 0.045 /
+  0.054 / 0.049. Latitude x hemisphere x season table in `distance_x10_ostia/summary.txt` (S 0-23.5 JJA 0.158, SON 0.140;
+  S 40-70 JJA 0.082 vs 0.023-0.036; N 40-70 MAM 0.082 vs 0.118-0.130).
+- 5° cells with ≥ 5 tiles: 809 (was 773).
+
+**Season effect as a distance** (`scripts/season_distance.py`; replaces the season table as a figure, user idea
+2026-12-07). Same Granite space (X10 scaler + PCA, 32 PCs). Same-day pairs: all pairs of tiles with the same UTC date
+(435,411), binned by separation of the tile centres. Bands: same point, other season (first try of each season;
+24,445 pairs) and same point, same season, other clear day (tries 2-3; 471 pairs). 95% intervals: bootstrap over
+anchors (500 draws). Crossing: log-linear interpolation of km between bin medians.
+
+| Same-day separation | < 50 km | 50-100 | 100-250 | 250-500 | 500-1k | ≥ 1k |
+|---|---:|---:|---:|---:|---:|---:|
+| median separation (km) | 34 | 77 | 176 | 361 | 697 | 8,329 |
+| median Granite distance | 4.83 | 7.46 | 9.86 | 12.10 | 16.27 | 31.71 |
+| 95% CI | 4.57-5.04 | 7.12-7.84 | 9.44-10.23 | 11.59-12.59 | 15.50-17.02 | 31.08-32.36 |
+| pairs | 9,691 | 20,974 | 72,633 | 85,143 | 92,528 | 154,441 |
+
+| Band | median (95% CI) | pairs | crossing km (95% CI) |
+|---|---:|---:|---:|
+| same point, other season | 17.03 (16.35-17.61) | 24,445 | 787 (692-886) |
+| same point, same season, other day | 12.42 (10.86-14.07) | 471 | 379 (245-507) |
+
+By latitude of the point (|lat|; same-day pairs with both tiles in the band; curve < 50 ... ≥ 1k):
+
+| | 0-23.5 | 23.5-40 | 40-70 |
+|---|---|---|---|
+| curve | 5.16, 7.82, 10.38, 12.85, 16.46, 28.02 | 5.40, 8.62, 11.62, 14.61, 22.27, 30.34 | 3.68, 5.97, 7.31, 8.68, 11.29, 19.32 |
+| other season | 16.07 (15.34-16.73), n 14,044 | 22.07 (20.87-23.45), n 5,571 | 14.31 (13.09-15.72), n 4,814 |
+| crossing km | 652 (568-768) | 661 (565-1,083) | 1,483 (997-2,474) |
+| same season, other day | 14.75 (12.73-17.05), n 261 | 13.66 (11.07-18.75), n 77 | 8.61 (6.78-11.82), n 123 |
+| crossing km | 512 (355-839) | 279 (139-508) | 350 (109-761) |
+
+Coastal pairs only: curve 4.85, 7.73, 10.27, 12.55, 15.84, 31.63; other season 17.30 (crossing 872 km), same season
+other day 12.45 (343 km). Open only: curve 4.40, 6.03, 7.92, 10.62, 14.94, 30.43; other season 16.33 (821 km), same
+season other day 12.26 (454 km).
+
+Reading:
+- One season moves a point as far in Granite space as ~790 km of travel on one day (coastal ~870, open ~820).
+- About half of that is there already between two clear days of the same season (~380 km): overpass geometry, glint,
+  weather and short-term ocean change, not the seasonal cycle. The "other season" pairs also span years (2019-2024).
+- 40-70°: in absolute terms a season moves a point less than in the tropics (14.3 vs 16.1), but same-day water there
+  differs less with distance, so one season equals ~1,500 km; the subpolar seasonal signal is the largest relative to
+  geography, and day-to-day noise (8.6) is the smallest share of it. 23.5-40° has the largest absolute season distance
+  (22.1). The "same season, other day" pairs are few (471) and come from anchor-seasons that needed a retry (cloudier).
+
+**Figure** (`scripts/x10_coverage_figure.py` -> `figures/output/x10_coverage.png/pdf`, 22,336 tiles): a map (GOMECC4
+dots drawn again: it is one of the paper's 16 cruises, user 2026-12-07), b coast, c distance vs error (legend below),
+d season effect (pooled curve with both bands; latitude split in the table above).
 
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 

@@ -101,11 +101,23 @@ def load_x10():
     unzip_bundle(ref_dir)
     P = pd.read_csv(base / "points.csv").set_index("point_id")
     se = pd.read_csv(ref_dir / "sample_embeddings.csv")
-    se = se[(se["is_best"] == 1) & (se["sst_valid_fraction"] > 0)].drop_duplicates("sample_id")
+    se = se[se["is_best"] == 1]
+    # R117/R118: the rounds 2-3 final SST fill reused stale OSTIA files, so its manifest marks 2,756 round-1 tiles "none"
+    # although their tiles (and embeddings, byte-identical to round1_backup) have SST. SST validity of a round-1 tile is
+    # therefore taken from the round-1 manifest too; new tiles without SST (embedded with an empty channel) stay out until
+    # cluster/seasonal_sst_refill.sbatch and a new embedding.
+    r1 = base / "round1_backup" / "sample_embeddings.csv"
+    ok = se["sst_valid_fraction"] > 0
+    if r1.exists():
+        s1 = pd.read_csv(r1, usecols=["sample_id", "is_best", "sst_valid_fraction"])
+        ok |= se["sample_id"].isin(s1.loc[(s1["is_best"] == 1) & (s1["sst_valid_fraction"] > 0), "sample_id"])
+    say(f"X10 tiles with SST: {ok.sum():,} of {len(se):,} (no SST, left out: {(~ok).sum():,})")
+    se = se[ok].drop_duplicates("sample_id")
     se = se.drop_duplicates("embedding_row")  # two nearby points moved to the same clear window: one tile
     se["point_id"] = se["sample_id"].str.rsplit("_", n=1).str[0]
     se["season"] = se["sample_id"].str.rsplit("_", n=1).str[1].str[:3]
-    R = se[["sample_id", "point_id", "season", "embedding_row"]].join(P[["anchor", "stratum", "lat", "lon", "coast_km"]], on="point_id")
+    se["try"] = se["sample_id"].str[-1].astype(int)
+    R = se[["sample_id", "point_id", "season", "try", "tile_date", "tile_lat", "tile_lon", "embedding_row"]].join(P[["anchor", "stratum", "lat", "lon", "coast_km"]], on="point_id")
     op = P[P["stratum"] == "open"]
     band = lambda d: (d["coast_km"] >= 5) & (d["coast_km"] <= 100) & (d["lat"].abs() <= 70)  # noqa: E731
     f = band(op).mean()

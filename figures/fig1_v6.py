@@ -13,7 +13,7 @@ f, g  Held-out community-state-route predictions along A13.5-2024 (the Figure 2d
 Inputs: data/results/main_model/{fig1_gene_best.csv (figures/fig1_genes.py), ko_temperature.csv, ko_ceiling.csv,
         predictions_clr_all_route_cv.npz (scripts/route_predictions.py)}; ko_composition/nmf/{nmf_route_ko.csv, tile_meta.csv};
         ko_domain/ko_domain_reads.csv; ko_carrier/ko_carrier.csv; ko_composition/ko_composition.csv; KEGG BRITE ko00001.
-Outputs: figures/output/fig1_v4.{png,pdf}; data/results/main_model/fig1_v5_{coverage,grouping,heatmap,transects}.csv
+Outputs: figures/output/fig1_v4.{png,pdf}; data/results/main_model/fig1_v6_{coverage,grouping,heatmap,transects}.csv
 Usage:   OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 figures/fig1_v4.py
 """
 
@@ -40,7 +40,7 @@ GRAN, SAT, TEMP, PLACE = "#0072B2", "#E69F00", "#c0457e", "#8a8984"
 MIN_N = 10
 TRANSECT = "A13.5-2024"
 CMAP = LinearSegmentedColormap.from_list("seq", ["#f7fbff", "#c6dbef", "#6baed6", "#2171b5", "#08306b"])
-HEAT_EDGES = [-1, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 1]  # discrete steps, finer where most cells fall
+HEAT_EDGES = [-1, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50, 1]  # discrete steps, finer where most cells fall
 HEAT_NORM = BoundaryNorm(HEAT_EDGES, 256)
 SHORT_B = {
     "Biosynthesis of other secondary metabolites": "Other secondary metabolites",
@@ -62,7 +62,7 @@ def core_table() -> pd.DataFrame:
     r = pd.read_csv(RES / "ko_composition" / "nmf" / "nmf_route_ko.csv", index_col="ko")
     d = pd.DataFrame({"route": r["r2_route_hel_k5"], "sat": t["satellite"], "temp": t["temp"], "place": t["metadata"],
                       "domain": r["domain"], "ceiling": r["ceiling"].clip(lower=0.1)})  # fmt: skip
-    d["skill"] = d["route"]  # plain held-out R2 of the community-state route (v5; v4 used R2 / ceiling)
+    d["skill"] = (d["route"] / d["ceiling"]).clip(-1, 1)  # share of ceiling (v6, as v4; v5 used plain R2)
     d["phylum"] = pd.read_csv(RES / "ko_carrier" / "ko_carrier.csv", index_col="ko")["carrier"]
     d["genus"] = pd.read_csv(RES / "ko_composition" / "ko_composition.csv", index_col="ko")["carrier"]
     return d
@@ -119,45 +119,48 @@ def heat(d: pd.DataFrame, brite: pd.DataFrame) -> pd.DataFrame:
 
 
 def scatter(ax, x: pd.DataFrame):
-    lo = -0.2
-    other = x[["temp", "sat"]].max(axis=1)
-    win = np.where(x["route"] >= other, "granite", np.where(x["temp"] >= x["sat"], "temp", "sat"))
-    ax.plot([lo, 0.8], [lo, 0.8], color=MUTED, lw=0.6, zorder=1)
+    """x: route, temp, sat and ceiling per KO; both axes as share of the KO's ceiling."""
+    lo, hi = -0.25, 1.0
+    f = x[["route", "temp", "sat"]].div(x["ceiling"], axis=0)
+    other = f[["temp", "sat"]].max(axis=1)
+    win = np.where(f["route"] >= other, "granite", np.where(f["temp"] >= f["sat"], "temp", "sat"))
+    ax.plot([lo, hi], [lo, hi], color=MUTED, lw=0.6, zorder=1)
     for k, c in (("granite", GRAN), ("sat", SAT), ("temp", TEMP)):
         m = win == k
-        ax.scatter(other[m].clip(lower=lo), x.loc[m, "route"].clip(lower=lo), s=2.5, c=c, alpha=0.5, lw=0, rasterized=True,
+        ax.scatter(other[m].clip(lo, hi), f.loc[m, "route"].clip(lo, hi), s=2.5, c=c, alpha=0.5, lw=0, rasterized=True,
                    zorder=2 if k == "granite" else 3)
-    ax.set_xlim(lo, 0.8)
-    ax.set_ylim(lo, 0.8)
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(lo, hi)
     ax.set_aspect("equal")
-    ticks = [-0.2, 0, 0.2, 0.4, 0.6, 0.8]
+    ticks = [0, 0.25, 0.5, 0.75, 1.0]
     ax.set_xticks(ticks)
     ax.set_yticks(ticks)
-    ax.set_xlabel("Temperature or raw satellite (R²)")
+    ax.set_xticklabels(["0", "0.25", "0.5", "0.75", "1"])
+    ax.set_yticklabels(["0", "0.25", "0.5", "0.75", "1"])
+    ax.set_xlabel("Temperature or raw satellite\n(R² / ceiling)")
     n = len(x)
-    pc = {k: 100 * (win == k).sum() / n for k in ("granite", "temp", "sat")}
-    top = (x[["route", "temp", "sat"]].max(axis=1) >= 0.3).to_numpy()
-    pt = {k: 100 * ((win == k) & top).sum() / top.sum() for k in ("granite", "temp", "sat")}
-    ax.text(0.03, 0.97, f"Granite higher\n{pc['granite']:.0f}% of genes\n({pt['granite']:.0f}% of genes with R² ≥ 0.3)",
-            transform=ax.transAxes, ha="left", va="top", fontsize=5.8, color=GRAN, linespacing=1.25)
-    ax.text(0.97, 0.03, f"Temperature higher {pc['temp']:.0f}% ({pt['temp']:.0f}%)\nRaw satellite higher {pc['sat']:.0f}% ({pt['sat']:.0f}%)",
-            transform=ax.transAxes, ha="right", va="bottom", fontsize=5.8, color=INK, linespacing=1.25)
-    return {"n": n, **{f"pct_{k}": v for k, v in pc.items()}, "n_ge_0.3": int(top.sum()), **{f"pct_{k}_ge_0.3": v for k, v in pt.items()}}
+    g = round(100 * (win == "granite").sum() / n)
+    ax.text(0.03, 0.97, f"Granite higher\n{g}% of genes", transform=ax.transAxes, ha="left", va="top", fontsize=6,
+            color=GRAN, linespacing=1.25)
+    ax.text(0.97, 0.03, f"Temperature or raw\nsatellite higher\n{100 - g}% of genes", transform=ax.transAxes, ha="right",
+            va="bottom", fontsize=6, color=INK, linespacing=1.25)
+    return {"n": n, "pct_granite": 100 * (win == "granite").mean(), "pct_temp": 100 * (win == "temp").mean(),
+            "pct_sat": 100 * (win == "sat").mean()}
 
 
 def coverage(ax, d: pd.DataFrame) -> pd.DataFrame:
-    xs = np.linspace(0, 0.8, 161)
+    xs = np.linspace(0, 1, 201)
     rows = {}
     for k, lab, c in (("route", "Granite via community states", GRAN), ("sat", "Raw satellite", SAT),
                       ("temp", "In-situ temperature", TEMP), ("place", "Time & place", PLACE)):  # fmt: skip
-        f = d[k].to_numpy()
+        f = (d[k] / d["ceiling"]).to_numpy()
         ax.plot(xs, [(f >= x).mean() * 100 for x in xs], color=c, lw=1.4, label=lab, ls="-" if k != "place" else (0, (3, 1.5)))
-        rows[k] = {t: (f >= t).mean() * 100 for t in (0.1, 0.2, 0.3, 0.5)}
-    ax.axvline(0.3, color=RULE, lw=0.6, zorder=0)
-    ax.set_xlim(0, 0.8)
+        rows[k] = {t: (f >= t).mean() * 100 for t in (0.1, 0.25, 0.5, 0.75)}
+    ax.axvline(0.25, color=RULE, lw=0.6, zorder=0)
+    ax.set_xlim(0, 1)
     ax.set_ylim(0, 100)
-    ax.set_xlabel("Held-out R² of the gene")
-    ax.set_ylabel("Core genes with at least this R² (%)")
+    ax.set_xlabel("R² / ceiling of the gene")
+    ax.set_ylabel("Core genes reaching at least this (%)")
     ax.legend(frameon=False, fontsize=5.6, loc="upper right", handlelength=1.8)
     return pd.DataFrame(rows).T
 
@@ -175,7 +178,7 @@ def heatmap(ax, g: pd.DataFrame):
                 ax.text(j + 0.5, i + 0.5, f"n={int(n)}" if n else "", ha="center", va="center", fontsize=4.5, color="#a3a29d")
                 continue
             ax.add_patch(plt.Rectangle((j, i), 1, 1, color=CMAP(HEAT_NORM(v) / 255), lw=0))
-            ax.text(j + 0.5, i + 0.5, f"{v:.2f}", ha="center", va="center", fontsize=5, color="white" if v >= 0.25 else INK)
+            ax.text(j + 0.5, i + 0.5, f"{v:.2f}", ha="center", va="center", fontsize=5, color="white" if v >= 0.30 else INK)
     for j in range(4):
         ax.axvline(j, color="white", lw=1)
     for i in range(len(rows) + 1):
@@ -203,39 +206,62 @@ def bars(ax, gr: pd.DataFrame):
     ax.set_yticklabels(gr["grouping"], fontsize=6)
     ax.tick_params(axis="y", length=0)
     ax.set_xlim(0, max(35, 100 * gr["cv_r2"].max() * 1.2))
-    ax.set_xlabel("How much of the gene-to-gene differences\nin R² the grouping accounts for (%)")
+    ax.set_xlabel("How much of the gene-to-gene differences in\nR² / ceiling the grouping accounts for (%)")
     ax.spines["left"].set_visible(False)
 
 
-def transect(ax, z, meta, kos, label):
-    idx = [list(z["ko"]).index(k) for k in kos]
-    m = z["cruise"] == TRANSECT
-    lat = meta.loc[m, "lat"].to_numpy()
-    o = z["observed"][m][:, idx].mean(1)
-    p = z["predicted"][m][:, idx].mean(1)
-    mu = o.mean()
-    o, p = o - mu, p - mu
-    r = np.corrcoef(o, p)[0, 1]
-    ax.scatter(lat, o, s=4, color="#9a9994", lw=0, alpha=0.7, zorder=2)
-    b = np.floor(lat / 2) * 2 + 1
-    g = pd.DataFrame({"b": b, "o": o, "p": p}).groupby("b").mean()
-    ax.plot(g.index, g["o"], color=INK, lw=1.2, zorder=3, label="Observed")
-    ax.plot(g.index, g["p"], color=GRAN, lw=1.4, ls=(0, (3, 1.5)), zorder=4, label="Predicted from Granite")
-    ax.axhline(0, color=RULE, lw=0.5, zorder=0)
-    ax.set_xlabel("Latitude (°), A13.5-2024 (held out)")
-    left = o[lat < np.median(lat)].mean() < 0  # put the label where the curve is not
-    ax.text(0.03 if left else 0.97, 0.97, f"{len(kos)} genes, r = {r:.2f}", transform=ax.transAxes, ha="left" if left else "right",
-            va="top", fontsize=6, color=INK)
-    ax.text(0.0, 1.03, label, transform=ax.transAxes, ha="left", va="bottom", fontsize=6.5, color=MUTED)
-    return r
+STRIP_BLOCKS = [
+    ("Pigment genes", "pigment", [("Prochlorococcus", "Prochlorococcus"), ("Synechococcus", "Parasynechococcus"),
+                                  ("Heterotrophic bacteria", None)]),
+    ("Ribosomal proteins", "ribosome", [("Micromonas (green alga)", "Micromonas"), ("Marine Group II archaea", "MGIIa"),
+                                        ("Pelagibacter (SAR11)", "Pelagibacter"), ("Prochlorococcus", "Prochlorococcus")]),
+]  # fmt: skip
 
 
-def group_r_all(z, kos):
-    idx = [list(z["ko"]).index(k) for k in kos]
-    o, p, cr = z["observed"][:, idx].mean(1), z["predicted"][:, idx].mean(1), z["cruise"]
-    out = {c: np.corrcoef(o[cr == c], p[cr == c])[0, 1] for c in np.unique(cr)}
-    out["all tiles"] = np.corrcoef(o, p)[0, 1]
-    return out
+def strips(ax, d: pd.DataFrame, sets: dict) -> pd.DataFrame:
+    """One row per carrier genus, one dot per KO (x = Granite R2 / ceiling), within two functions."""
+    rng = np.random.default_rng(1)
+    rows, labels, y, out = [], [], 0.0, []
+    heads = []
+    for title, key, carriers in STRIP_BLOCKS:
+        heads.append((y, title))
+        y += 1.0
+        kos = d.loc[d.index.isin(sets[key])]
+        named = [m for _, m in carriers if m]
+        for lab, match in carriers:
+            if match:
+                sel = kos[kos["genus"].fillna("").str.contains(match)]
+            else:
+                sel = kos[~kos["genus"].fillna("").str.contains("|".join(named))]
+            v = sel["skill"].to_numpy()
+            ax.scatter(np.clip(v, -0.25, 1), y + rng.uniform(-0.18, 0.18, len(v)), s=9, color=INK, alpha=0.55, lw=0, zorder=3)
+            ax.plot([np.median(v)] * 2, [y - 0.32, y + 0.32], color=GRAN, lw=1.6, zorder=4)
+            labels.append((y, f"{lab} ({len(v)})"))
+            out += [{"function": title, "carrier": lab, "ko": k, "gene": "", "skill": s} for k, s in sel["skill"].items()]
+            y += 1.0
+        y += 0.5
+    for yy, lab in labels:
+        ax.text(-0.3, yy, lab, ha="right", va="center", fontsize=6, color=INK)
+    for yy, title in heads:
+        ax.text(-0.3, yy, title, ha="right", va="center", fontsize=6.5, fontweight="bold", color=INK)
+    ax.set_ylim(y - 0.5, -0.6)
+    ax.set_xlim(-0.25, 1.0)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.axvline(0, color=RULE, lw=0.5, zorder=0)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xticklabels(["0", "0.25", "0.5", "0.75", "1"])
+    ax.set_xlabel("Granite via community states (R² / ceiling)")
+    return pd.DataFrame(out)
+
+
+def supp_bars(gr: pd.DataFrame):
+    fig, ax = plt.subplots(figsize=(3.6, 2.4))
+    fig.subplots_adjust(left=0.38, right=0.95, top=0.95, bottom=0.24)
+    bars(ax, gr)
+    for ext in ("png", "pdf"):
+        fig.savefig(OUT / f"figS8_predictability_groupings.{ext}", dpi=300)
+    plt.close(fig)
 
 
 def main():
@@ -243,15 +269,17 @@ def main():
     brite = pd.read_csv(ROOT / "data/reference/kegg_brite_ko00001.csv")
     best = pd.read_csv(RES / "main_model" / "fig1_gene_best.csv", index_col="ko")
     d = core_table()
+    hc = pd.read_csv(RES / "ko_composition" / "hurdle_composition.csv", index_col="ko")["abund_ceiling"]
+    best["ceiling"] = np.where(best["set"] == "core", d["ceiling"].reindex(best.index), hc.reindex(best.index))
+    n_pat = (best["set"] == "patchy").sum()
+    best = best[best["ceiling"].notna()].copy()
+    best["ceiling"] = best["ceiling"].clip(lower=0.1)
+    print(f"patchy KOs with a ceiling: {(best['set'] == 'patchy').sum()} of {n_pat}")
     gr = groupings(d, brite)
     hm = heat(d, brite)
-    z = np.load(RES / "main_model" / "predictions_clr_all_route_cv.npz", allow_pickle=True)
-    meta = pd.read_csv(RES / "ko_composition" / "nmf" / "tile_meta.csv", index_col=0)
-    assert (meta["cruise"].to_numpy() == z["cruise"]).all()
-    core_best = best[best["set"] == "core"]
-    pig = core_best.index[core_best["pigment"]].tolist()
-    tx = set(brite.loc[brite["B"] == "Transcription", "ko"])
-    euk_tx = [k for k in d.index if k in tx and d.at[k, "domain"] == "eukaryotic"]
+    names = pd.read_csv(ROOT / "data/reference/kegg_ko_list.tsv", sep="\t", header=None, names=["ko", "name"]).set_index("ko")["name"]
+    sets = {"pigment": set(best.index[(best["set"] == "core") & best["pigment"]]),
+            "ribosome": set(brite.loc[(brite["B"] == "Translation") & brite["C"].str.contains("Ribosome", na=False), "ko"])}  # fmt: skip
 
     fig = plt.figure(figsize=(7.2, 7.0))
     gs = fig.add_gridspec(2, 1, height_ratios=[1, 1.45], hspace=0.36, left=0.07, right=0.985, top=0.93, bottom=0.08)
@@ -260,7 +288,7 @@ def main():
     for j, st in enumerate(("core", "patchy")):
         ax = fig.add_subplot(r1[j])
         sc[st] = scatter(ax, best[best["set"] == st])
-        ax.set_ylabel("Granite via community states (R²)" if j == 0 else "")
+        ax.set_ylabel("Granite via community states\n(R² / ceiling)" if j == 0 else "")
         ax.text(0.5, 1.02, "Core genes (all tiles)" if st == "core" else "Patchy genes (where present)", transform=ax.transAxes,
                 ha="center", va="bottom", fontsize=6.6, color=MUTED)
         letter(ax, "ab"[j], x=-0.2)
@@ -270,32 +298,31 @@ def main():
     fig.legend(handles=[Line2D([], [], marker="o", ls="", color=c, label=l, markersize=4) for l, c in
                         (("Granite via community states", GRAN), ("Raw satellite", SAT), ("In-situ temperature", TEMP))],
                loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.36, 0.995), fontsize=6.3, columnspacing=1.5)  # fmt: skip
-    r2 = gs[1].subgridspec(1, 4, wspace=0.0, width_ratios=[0.36, 0.62, 0.5, 1.0])
+    r2 = gs[1].subgridspec(1, 4, wspace=0.0, width_ratios=[0.36, 0.62, 0.62, 0.9])
     ax = fig.add_subplot(r2[1])
     heatmap(ax, hm)
     letter(ax, "d", x=-0.62, y=1.04)
     ax = fig.add_subplot(r2[3])
-    bars(ax, gr)
-    letter(ax, "e", x=-0.36, y=1.04)
-    tr = {}
+    st = strips(ax, d, sets)
+    st["gene"] = names.reindex(st["ko"]).str.split(";").str[0].to_numpy()
+    letter(ax, "e", x=-0.62, y=1.04)
     for ext in ("png", "pdf"):
-        fig.savefig(OUT / f"fig1_v5.{ext}", dpi=300)
+        fig.savefig(OUT / f"fig1_v6.{ext}", dpi=300)
     plt.close(fig)
 
     mm = RES / "main_model"
-    cov.round(2).to_csv(mm / "fig1_v5_coverage.csv")
-    gr.round(4).to_csv(mm / "fig1_v5_grouping.csv", index=False)
-    hm.round(4).to_csv(mm / "fig1_v5_heatmap.csv", index=False)
-    rall = pd.DataFrame({"pigment": group_r_all(z, pig), "euk_transcription": group_r_all(z, euk_tx)})
-    rall.round(3).to_csv(mm / "fig1_v5_transects.csv")
+    cov.round(2).to_csv(mm / "fig1_v6_coverage.csv")
+    gr.round(4).to_csv(mm / "fig1_v6_grouping.csv", index=False)
+    hm.round(4).to_csv(mm / "fig1_v6_heatmap.csv", index=False)
+    st.round(4).to_csv(mm / "fig1_v6_strips.csv", index=False)
+    supp_bars(gr)
     pd.set_option("display.width", 200)
     print("scatter:", pd.DataFrame(sc).round(1).to_string())
-    print("coverage (% of core KOs with R2 >= x):\n", cov.round(1).to_string())
+    print("coverage (% of core KOs with R2/ceiling >= x):\n", cov.round(1).to_string())
     print("groupings:\n", gr.round(3).to_string(index=False))
     print("heatmap:\n", hm.pivot(index="B", columns="domain", values="median").round(2).to_string())
     print(hm.pivot(index="B", columns="domain", values="size").to_string())
-    print("group sizes: pigment", len(pig), "euk transcription", len(euk_tx))
-    print("group r per cruise:\n", rall.round(2).to_string())
+    print(st.groupby(["function", "carrier"], sort=False)["skill"].describe()[["count", "min", "50%", "max"]].round(2).to_string())
 
 
 if __name__ == "__main__":

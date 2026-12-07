@@ -35,6 +35,7 @@ PAPER_FIGURES.md (RESULTS.md R100 lists the old names).
 | Patchy genes, base model (Granite + depth + platform) | `scripts/hurdle_base.py --parts summary figure` | `figures/output/figS4_patchy_genes.png`, `.pdf` | RESULTS.md R69, R70, R75 |
 | Paper Figure 1: gene by gene (shortened) + BRITE categories | `figures/fig1_function.py` | `figures/output/fig1_function.png`, `.pdf` | RESULTS.md R100 |
 | Paper Figure 1 (redo): best predictor of every gene + case studies (option 1); Granite R² by kind of function (option 2) | `figures/fig1_genes.py` (after `scripts/patchy_inputs.py`) | `figures/output/fig1_genes.png`, `.pdf`; `figures/output/fig1_alt_function_types.png`, `.pdf` | RESULTS.md R101 addendum |
+| Paper Figure 1 draft v6 (R² / ceiling; scatter, coverage, category × domain, carrier strips) and Supplementary Figure S8 (groupings) | `figures/fig1_v6.py` (after `scripts/patchy_inputs.py`, `scripts/route_predictions.py`, `figures/fig1_genes.py`) | `figures/output/fig1_v6.png`, `.pdf`; `figures/output/figS8_predictability_groupings.png`, `.pdf` | RESULTS.md R101 addendum parts 3–5 |
 | Paper Figure S1a: gene by gene, all KOs | `figures/make_ko_heatmap.py --main --columns inputs --all-rows --name figS1a_gene_by_gene_full` | `figures/output/figS1a_gene_by_gene_full.png`, `.pdf` | RESULTS.md R100 |
 
 Colours shared by the prediction figures: Granite embedding blue `#2a78d6`, raw

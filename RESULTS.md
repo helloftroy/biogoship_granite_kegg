@@ -12001,3 +12001,34 @@ Synechococcus (Parasynechococcus; cpcC, cpcG, cpeC, cpeD, cpeE, cpeZ, apcE) 7 KO
 0.13 (−0.07 to 0.23). Low Prochlorococcus-carried exceptions: chlI 0.06, chlH 0.17 (ceiling 0.61), lcyB 0.17 (ceiling 0.19),
 chlD 0.21. Route R² correlates with ceiling (Spearman 0.59) more than with read count (0.26). By sub-type: chlorophyll
 synthesis median 0.46 (9), carotenoid/other 0.25 (12), phycobilisome/phycobilin 0.20 (12), bacteriochlorophyll 0.31 (2).
+
+### R101 addendum, part 5: Figure 1 draft v6 (R² / ceiling throughout; carrier strip panel; groupings → S8; 2026-12-07)
+
+`figures/fig1_v6.py` (renamed from fig1_v5.py) → `figures/output/fig1_v6.png/pdf` and
+`figures/output/figS8_predictability_groupings.png/pdf`; tables `data/results/main_model/fig1_v6_{coverage,grouping,heatmap,strips}.csv`.
+All panels use R² / ceiling (ceiling = share of the KO's non-technical variance not due to within-tile sample-to-sample
+variability; floored at 0.1). Core ceilings: nmf_route_ko.csv; patchy ceilings: hurdle_composition.csv abund_ceiling
+(5,583 of 5,808 patchy KOs have one; the other 225 are left out of b).
+
+**a, b** (winner = highest of route, temperature, raw satellite, both axes divided by the same ceiling, so winners are
+as for plain R²): core 3,933 KOs, Granite higher 75.2%, temperature or raw satellite higher 24.8% (temperature 11.4%,
+satellite 13.4%); patchy 5,583 KOs, Granite 70.6%, temperature or satellite 29.4% (14.1%, 15.3%). Shown as 75/25 and 71/29.
+**c** = the R² / ceiling coverage table of part 3 (Granite ≥ 0.25 for 38.2% of core genes; satellite 27.0%, temperature
+21.7%, time & place 12.0%). **d** = the share-of-ceiling heatmap of part 3, with discrete colour steps
+(edges 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50). **S8** = the share-of-ceiling grouping values of part 3 (genus 26%,
+phylum 21%, domain + category 15%, domain 14%, pathway 8%, category 6%).
+
+**e, same function, different carriers** (Granite route R² / ceiling per KO; carrier = main carrier genus, ko_composition.csv):
+
+| Function | Carrier | KOs | Min | Median | Max |
+|---|---|---:|---:|---:|---:|
+| Pigment genes | Prochlorococcus | 22 | 0.08 | 0.54 | 0.93 |
+| Pigment genes | Synechococcus (Parasynechococcus) | 7 | 0.07 | 0.20 | 0.25 |
+| Pigment genes | Heterotrophic bacteria (other genera) | 6 | −0.11 | 0.16 | 0.40 |
+| Ribosomal proteins (KEGG Ribosome) | Micromonas | 5 | 0.58 | 0.62 | 0.83 |
+| Ribosomal proteins | Marine Group II archaea (MGIIa-L1) | 35 | 0.12 | 0.24 | 0.35 |
+| Ribosomal proteins | Pelagibacter (SAR11) | 26 | −0.06 | 0.17 | 0.46 |
+| Ribosomal proteins | Prochlorococcus | 30 | −0.10 | 0.15 | 0.58 |
+
+(Ribosomal-protein carriers with < 5 KOs not shown: SAR86A 2, Poseidonia 1, Actinomarina 1.) pst/pho genes were considered
+as the second example but are only 4–8 KOs with weakly dominant carriers (main genus holds 16–32% of reads).

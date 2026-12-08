@@ -11891,6 +11891,30 @@ with `SETS=biogoship_public` (service, 1.6 TB, resumable), `cluster/singlem_prof
 44 s (≈ 190 s per Gbp). Public set: 935 runs, 3,581.6 Gbp (median 3.41, max 12.9 Gbp) → ≈ 187 task-hours at 16 threads,
 longest run ≈ 0.7 h; 40 tasks ≈ 5 h once the reads are in.
 
+**Pilot back** (all 16 R92 libraries; `data/external/biogoship_check/singlem/`): `pipe` 911-2,941 s per run, 140-559 s
+per Gbp (median 308): the full set is ≈ 306 task-hours at 16 threads (≈ 8 h with 40 tasks; longest run ≈ 1.1 h).
+SingleM's Bacteria + Archaea read fraction is 12.0-51.0% and falls as the eukaryote : prokaryote split C rises
+(Spearman −0.544, n 16; P18 libraries monotonic from 41.7% at C −3.44 to 12.0% at C +0.48).
+
+| Run | Sample | Prokaryote read % | C | Gbp | pipe s |
+|---|---|---:|---:|---:|---:|
+| SRR12479694 | I9N2016_040R07M | 34.37 | −4.99 | 3.80 | 2,127 |
+| SRR12480350 | I7N2018_032GS | 43.83 | −4.21 | 1.99 | 911 |
+| SRR12479653 | P182016_024 | 41.68 | −3.44 | 2.35 | 1,120 |
+| SRR12479903 | P182016_088 | 20.47 | −2.64 | 3.02 | 1,251 |
+| SRR12479900 | P182016_091 | 20.82 | −1.88 | 3.35 | 1,048 |
+| SRR12480117 | P182016_101 | 19.10 | −0.91 | 4.26 | 1,442 |
+| SRR12480118 | P182016_100 | 16.85 | −0.72 | 4.82 | 1,460 |
+| SRR12480113 | P182016_105 | 11.96 | +0.48 | 3.37 | 1,413 |
+| SRR12480093 | I9N2016_142 | 33.35 | −4.73 | 9.11 | 2,941 |
+| SRR12480237 | I9N2016_088 | 39.08 | −4.65 | 12.15 | 2,241 |
+| SRR12480236 | I9N2016_089 | 43.26 | −4.68 | 12.24 | 2,165 |
+| SRR13122166 | C132020_195 | 31.08 | −4.19 | 9.09 | 1,711 |
+| SRR12479814 | AMT2018_047 | 51.01 | −4.15 | 10.72 | 2,067 |
+| SRR12480362 | I7N2018_022GS | 39.82 | −3.98 | 9.24 | 2,102 |
+| SRR13122249 | C132020_121 | 37.06 | −3.86 | 9.68 | 1,950 |
+| SRR12479745 | AMT2018_007 | 48.77 | −3.71 | 12.16 | 1,709 |
+
 ## R120. X10 complete after the SST refill: all coverage results hold on 25,214 tiles; season = ~810 km of same-day travel (2026-12-07; coverage project)
 
 **Data check** (refill + embed back 2026-12-07, 19:55; copied to `data/external/seasonal_reference/{embeddings_sst_l4/,
@@ -11953,6 +11977,100 @@ Reading unchanged from R118: one season ≈ 810 km of same-day travel, about hal
 days of the same season; 40-70° one season ≈ 1,300 km.
 
 **Figure** `figures/output/x10_coverage.png/pdf` redrawn on the 25,214 tiles (panels as R118).
+
+## R121. Adding samples, step 2: candidate studies in the FAIRe database (metagenomes and metabarcoding), by coverage gap (2026-12-07; coverage project)
+
+**Criteria (user, 2026-12-07)** (`scripts/faire_candidates.py`, `scripts/faire_ena_strategy.py`; export
+`fair_ocean_agent/data/snapshots/faire_2026-12-04_strict`; outputs `data/external/faire_candidates/{samples.csv,
+studies.csv, summary.txt, ena_strategy.csv}`): 2016 or later (Sentinel-3 OLCI; 1,502 samples before the archive start
+2016-04-26 flagged), surface, coordinates and a full date; grouped by study; filter + extraction documented ("with") or
+not ("without"); prioritised by coverage gaps (coastal, winter, high latitude). Metagenomes first, metabarcoding mapped
+for planning.
+
+**Sample filter** (study × sample rows; 494,044 rows, 5,055 studies, 445,653 runs in the export):
+
+| Step | Rows left |
+|---|---:|
+| sample, not control | 490,664 |
+| coordinates | 345,077 |
+| full date (day) | 259,656 |
+| 2016 or later | 156,910 |
+| surface (≤ 10 m) or depth not given | 119,305 |
+| water, not sediment / host / freshwater (env_medium, env_local_scale) | 88,509 |
+| at sea, or ≤ 5 km inland of the Natural Earth 10 m coastline | 76,919 |
+| runs in SRA / ENA / DDBJ (14,838 left out: GSA, JGI, ...) | 62,081 |
+| left out by hand: PRJNA720393 (genome skimming of fish tissue, 1,079) | 61,002 |
+
+Depth not given is a tier of its own (most samples without depth would otherwise be lost). Assay: projectMetadata
+assay_type / target_gene; for studies with none or a mixed one, the runs' ENA library_strategy (21,328 runs queried;
+AMPLICON → metabarcoding, WGS / WGA / OTHER with source METAGENOMIC → metagenome, as Tara Pacific; RNA-Seq or
+METATRANSCRIPTOMIC → other). That settled 18,034 samples. Site-day = distinct coordinates (0.001°) and date: samples
+sharing one share a tile. 61,002 rows in 1,013 studies, 11,939 site-days; 30.9% of rows are samples also listed under
+another study (reanalyses, umbrella projects); 1,409 already used (Bio-GO-SHIP PRJNA656268, our Tara / EMO BON / JGI).
+Counted once and without the used ones: 49,185 samples, 11,040 site-days.
+
+Gap measures per sample: coastal ≤ 50 km; local winter (DJF north / JJA south, |lat| ≥ 23.5); |lat| ≥ 40; and the
+share of X10 tiles beyond the Bio-GO-SHIP p90 in its 5° cell (R120; none where the cell has < 5 tiles, e.g. enclosed
+bays). Study gap score = mean of the four.
+
+**Unique samples (shared once, used ones out), by assay × depth × bucket** (shares of samples):
+
+| Assay | Depth | Bucket | Samples | Site-days | Coastal | Winter | High lat | Cell gap |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| metagenome | surface | with | 2,798 | 545 | 0.932 | 0.003 | 0.937 | 0.136 |
+| metagenome | surface | without | 50 | 38 | 0.820 | 0.080 | 0.300 | 0.289 |
+| metagenome | not given | with | 142 | 26 | 0.993 | 0.014 | 0.021 | 0.410 |
+| metagenome | not given | without | 1,616 | 401 | 0.805 | 0.070 | 0.495 | 0.170 |
+| metabarcoding | surface | with | 11,201 | 3,063 | 0.850 | 0.107 | 0.301 | 0.228 |
+| metabarcoding | surface | without | 7,936 | 2,752 | 0.875 | 0.088 | 0.660 | 0.222 |
+| metabarcoding | not given | with | 6,054 | 808 | 0.912 | 0.065 | 0.364 | 0.117 |
+| metabarcoding | not given | without | 16,571 | 3,086 | 0.898 | 0.115 | 0.240 | 0.128 |
+| other | surface | with | 403 | 94 | 0.749 | 0.045 | 0.087 | 0.198 |
+| other | surface | without | 633 | 221 | 0.613 | 0.131 | 0.191 | 0.231 |
+| other | not given | without | 1,781 | 485 | 0.677 | 0.064 | 0.331 | 0.109 |
+
+Site-days (unique): metabarcoding 9,443 (coastal 7,588, winter 1,159, high latitude 3,955, all three 442); metagenome 895
+(668, 50, 542, 25); other 702 (462, 62, 245, 10). **Winter is the scarcest gap in both kinds of data.**
+
+Studies with ≥ 20 site-days (study rows; samples; site-days): metagenome surface-with 5 (1,847; 523), not-given-with 1
+(933; 895 = Bio-GO-SHIP itself), not-given-without 7 (1,137; 629); metabarcoding surface-with 44 (7,108; 2,773),
+surface-without 32 (5,127; 2,529), not-given-with 11 (1,530; 487), not-given-without 48 (16,639; 4,927).
+
+**Metagenome candidates** (≥ 15 site-days; study row, depth tier, bucket, samples / site-days / sites; gap shares):
+
+| Project | Where, when | Tier, bucket | Samples / site-days / sites | Coastal / winter / high lat / cell gap | Note |
+|---|---|---|---|---|---|
+| PRJNA894514 | West Antarctic Peninsula (Palmer LTER), 2016-01 to 2024-04 | surface, with | 1,231 / 370 / 139 | 0.90 / 0.00 / 1.00 / 0.00 | largest new set; summer only (D, M, S) |
+| PRJEB107967 (two study rows) | 27° S to 47° N, 2016-05 to 2018-08 | not given, without | 333 / 220 / 165 and 290 / 200 / 151 | 0.80 / 0.05 / 0.00 / 0.05 | SAMEA samples with no geo / medium in the export: check what it is |
+| PRJEB52328 | 26° S to 38° N, 2016-07 to 2018-06 | not given, without | 50 / 48 / 48 | 0.32 / 0.02 / 0.00 / 0.04 | as above; 62% already used |
+| PRJNA729490 | Comau fjord, Chile, 2017-06 to 2019-04 | not given, without | 88 / 47 / 14 | 1.00 / 0.49 / 1.00 / 0.33 | best gap score (0.71): coastal, winter, subpolar |
+| PRJNA785333 | Porcupine Abyssal Plain, 2018-08 to 2021-05 | surface, with | 69 / 47 / 42 | 0.00 / 0.00 / 1.00 / 0.00 | open NE Atlantic |
+| PRJEB12234 | Monterey Bay, 2016-09 to 2016-11 | surface, with | 437 / 42 / 2 | 1.00 / 0.00 / 0.00 / 0.00 | 2 sites; 14% already in our JGI Monterey set |
+| PRJNA853328 | California, 2018-06 to 2019-06 | surface, with | 76 / 37 / 35 | 1.00 / 0.00 / 0.00 / 0.00 | long vs short read comparison |
+| PRJNA1337588 | Kuantan, Malaysia, 2023-05 to 2024-09 | not given, without | 20 / 20 / 5 | 1.00 / 0 / 0 / 0.40 | |
+| PRJNA797266 | (viral time series) | surface, with | 17 / 17 / 3 | | |
+| no project id (4 study rows) | North Sea; Deception Bay; Israel coast | | 27-66 site-days | | samples shared with other studies (reanalyses): resolve to the source study |
+
+Bio-GO-SHIP itself (PRJNA656268, 933 samples / 895 site-days) is in the export and flagged as used.
+
+**Metabarcoding, surface, with filter + extraction, top by gap score** (≥ 20 site-days; site-days, gap score): NE U.S.
+Shelf PRJNA1170325 (91; 0.72), Western Channel L4 PRJNA865278 (91; 0.69), Mediterranean PRJEB107656 (57; 0.59), New York
+PRJNA358446 (214; 0.57), German Bight / North Sea PRJEB68222 (61; 0.52), Yalujiang estuary PRJNA782015 (33; 0.48),
+New Jersey PRJNA638560 (161; 0.47), Newfoundland Shelf PRJNA803249 (32; 0.46), Hudson Bay PRJNA627250 (42; 0.44),
+Chukchi Sea PRJNA1371680 (42; 0.40), Avoca, Australia PRJNA884124 (202; 0.36). Target genes in studies with ≥ 20
+site-days: 16S (≈ 47), 18S (≈ 26), 12S (9), ITS (5), COI (3). Full list: `studies.csv`.
+
+**Reading.**
+- After 2016, with surface depth and runs, public water metagenomes are few: ~900 site-days outside Bio-GO-SHIP, about
+  60% of them in one Antarctic summer time series. The large ocean metagenome surveys (Tara Oceans, Malaspina,
+  bioGEOTRACES, Ocean Sampling Day) predate 2016. Metabarcoding is ten times larger (9,443 site-days) and covers the same
+  gap types (88% coastal, 42% high latitude).
+- Winter is scarce in both (metagenome 50 site-days, metabarcoding 1,159). The Comau fjord set is the one metagenome
+  study with real winter coverage.
+- Studies with no project id and samples shared with others are reanalyses; they are kept in the table but should be
+  traced to their source study before use.
+- Granite cells are missing for many enclosed bays and estuaries (X10 has < 5 tiles there): the cell gap is blank, and
+  a tile must still be ≥ 80% clear open water for such samples.
 
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 

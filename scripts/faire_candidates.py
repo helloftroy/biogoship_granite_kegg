@@ -13,7 +13,9 @@ Sample criteria (user, 2026-12-07):
     lysis, separation or extraction note) or not ("without")
 Assay per study: from projectMetadata assay_type / target_gene: metagenome (shotgun metagenomics), metabarcoding,
 mixed, other (metatranscriptomics, culture, targeted only), unknown (no assay recorded). For unknown / mixed studies the
-sample's runs decide when ENA library_strategy is cached (scripts/faire_ena_strategy.py -> ena_strategy.csv).
+sample's runs decide wherever ENA run metadata is cached (scripts/faire_ena_strategy.py -> ena_runs.csv; all samples).
+Reanalysis (R122): a study with > 50% of its samples also under another study and < 50% with runs in its own ENA project
+is dropped; then each sample is kept once, under the study that owns its runs. Project id from ENA where FAIRe has none.
 Study size counts site-days (distinct coordinates to 0.001 deg and date): samples sharing a place and day share a tile.
 Reanalysis / overlap flags: a samp_name under more than one study; samples of sets already used (Bio-GO-SHIP
 PRJNA656268, our Tara Pacific, EMO BON, JGI and Bio-GO-SHIP check sets, matched by BioSample).
@@ -40,7 +42,7 @@ SNAP = REPO.parent / "fair_ocean_agent" / "data" / "snapshots" / "faire_2026-12-
 OUT = REPO / "data" / "external" / "faire_candidates"
 TILES = REPO / "data" / "results" / "coverage_reference" / "distance_x10_ostia" / "tiles.csv"
 OLCI_START = pd.Timestamp("2016-04-26")
-ENA_CACHE = REPO / "data" / "external" / "faire_candidates" / "ena_strategy.csv"
+ENA_CACHE = REPO / "data" / "external" / "faire_candidates" / "ena_runs.csv"
 # studies checked by hand and left out (project id: reason)
 EXCLUDE = {"PRJNA720393": "genome skimming of fish tissue (markets, landings), not water"}
 LOG = []
@@ -150,25 +152,43 @@ def main():
     cls = p.groupby("internal_study_id").apply(assay_class)
     k["assay"] = k["internal_study_id"].map(cls).fillna("unknown")
     k["assay_source"] = "FAIRe"
-    if ENA_CACHE.exists():  # library_strategy per run from ENA (scripts/faire_ena_strategy.py) for unknown / mixed studies
+    pid = p.groupby("internal_study_id")["project_id"].agg(lambda v: " | ".join(sorted(set(";".join(v.dropna()).replace(" | ", ";").split(";")) - {""})))
+    k["project_id"] = k["internal_study_id"].map(pid)
+    k["reanalysis"] = False
+    if ENA_CACHE.exists():  # ENA run metadata (scripts/faire_ena_strategy.py): assay per run, and each run's own study
         E = pd.read_csv(ENA_CACHE, dtype=str)
         E["kind"] = np.select([E["library_strategy"].eq("AMPLICON"),
                                E["library_strategy"].isin(["WGS", "WGA", "OTHER"]) & E["library_source"].eq("METAGENOMIC"),  # OTHER: as Tara Pacific
                                E["library_strategy"].eq("RNA-Seq") | E["library_source"].eq("METATRANSCRIPTOMIC")],
                               ["metabarcoding", "metagenome", "metatranscriptome"], "other")  # fmt: skip
-        rr = r.merge(E[["run_accession", "kind"]], left_on="seq_run_id", right_on="run_accession")
-        sk = rr.groupby(["internal_study_id", "samp_name"])["kind"].agg(lambda v: v.value_counts().index[0])
+        rr = r.merge(E[["run_accession", "kind", "study_accession", "secondary_study_accession"]], left_on="seq_run_id", right_on="run_accession")
+        rr["project_id"] = rr["internal_study_id"].map(pid).fillna("")
+        rr["own"] = [(a in q) or (b in q) for a, b, q in zip(rr["study_accession"].fillna("-"), rr["secondary_study_accession"].fillna("-"),
+                                                           rr["project_id"])]  # fmt: skip
+        g = rr.groupby(["internal_study_id", "samp_name"])
+        sk = g["kind"].agg(lambda v: sorted(set(v.replace({"metatranscriptome": "other"}))))  # every kind of run the sample has
+        own = g["own"].any()
+        ena_study = g["study_accession"].agg(lambda v: v.value_counts().index[0] if v.notna().any() else np.nan)
         idx = pd.MultiIndex.from_arrays([k["internal_study_id"], k["samp_name"]])
         got = pd.Series(sk.reindex(idx).to_numpy(), index=k.index)
-        fix = k["assay"].isin(["unknown", "mixed"]) & got.notna()
-        k.loc[fix, "assay"] = got[fix].replace({"metatranscriptome": "other"})
+        fix = got.notna()
+        k["assay"] = [g_ if isinstance(g_, list) else [a_] for g_, a_ in zip(got, k["assay"])]
         k.loc[fix, "assay_source"] = "ENA library_strategy"
-        say(f"Assay from ENA library_strategy for {int(fix.sum()):,} samples of unknown / mixed studies")
+        k["own_run"] = pd.Series(own.reindex(idx).to_numpy(), index=k.index).fillna(False).astype(bool)
+        k["ena_study"] = pd.Series(ena_study.reindex(idx).to_numpy(), index=k.index)
+        say(f"Assay from the runs' ENA library_strategy for {int(fix.sum()):,} of {len(k):,} samples; with more than one kind of run "
+            f"(counted under each): {int(k['assay'].str.len().gt(1).sum()):,}")
+        # Reanalysis (user, 2026-12-07): samples listed under more than one study; the study whose runs mostly belong to
+        # other ENA projects (often several) is the reanalysis; the original is the one whose project the runs are in.
+        st = k.groupby("internal_study_id").agg(shared=("shared", "mean"), own=("own_run", "mean"), n_ena=("ena_study", "nunique"))
+        rean = st[(st["shared"] > 0.5) & (st["own"] < 0.5)].index
+        k["reanalysis"] = k["internal_study_id"].isin(rean)
+        say(f"Reanalysis studies (> 50% of samples shared, < 50% with runs in the study's own ENA project): {len(rean):,}, "
+            f"{int(k['reanalysis'].sum()):,} samples; of them with runs from >= 2 ENA projects: {int((st.loc[rean, 'n_ena'] >= 2).sum())}")
+        k["project_id"] = k["project_id"].where(~missing(k["project_id"].fillna("missing")), k["ena_study"])
     k["event"] = k["lat"].round(3).astype(str) + "_" + k["lon"].round(3).astype(str) + "_" + k["date"].dt.strftime("%Y%m%d")
     k["site"] = k["lat"].round(2).astype(str) + "_" + k["lon"].round(2).astype(str)
     k["jan1"] = (k["date"].dt.month == 1) & (k["date"].dt.day == 1)
-    pid = p.groupby("internal_study_id")["project_id"].agg(lambda v: " | ".join(sorted(set(";".join(v.dropna()).replace(" | ", ";").split(";")) - {""})))
-    k["project_id"] = k["internal_study_id"].map(pid)
     used = set()
     for st in ["tara_pacific", "emo_bon", "jgi_flinkstrom", "biogoship_check"]:
         f = REPO / "data" / "external" / st / "reads" / "runs.csv"
@@ -178,6 +198,13 @@ def main():
     say(f"Left out by hand ({', '.join(f'{x}: {y}' for x, y in EXCLUDE.items())}): {int(ex.sum()):,} samples")
     k = k[~ex].copy()
     k["already_used"] = k["samp_name"].isin(used) | k["project_id"].str.contains("PRJNA656268", na=False)
+    n0 = len(k)
+    k = k[~k["reanalysis"]].copy()
+    if "own_run" in k:
+        k = k.sort_values("own_run", ascending=False)
+    k = k.drop_duplicates("samp_name").copy()
+    k = k.explode("assay") if k["assay"].map(lambda v: isinstance(v, list)).any() else k
+    say(f"Reanalysis studies out, then each sample once (its own-project study first): {n0:,} -> {len(k):,} samples")
     # coverage gaps
     k["coastal"] = k["coast_km"] <= 50
     mo = k["date"].dt.month

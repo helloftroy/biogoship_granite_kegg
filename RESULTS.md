@@ -12072,6 +12072,77 @@ site-days: 16S (≈ 47), 18S (≈ 26), 12S (9), ITS (5), COI (3). Full list: `st
 - Granite cells are missing for many enclosed bays and estuaries (X10 has < 5 tiles there): the cell gap is blank, and
   a tile must still be ≥ 80% clear open water for such samples.
 
+## R122. Adding samples, step 3: reanalysis studies removed, assay from ENA runs, first new metagenome set, Bio-GO-SHIP's own 16S amplicons for harmonization (2026-12-07; coverage project)
+
+**Decisions (user, 2026-12-07).** Depth not given counts (very likely surface). Start at ≥ 20 site-days per study (expand
+in a second pass). Metagenomes first; metabarcoding only where it overlaps Bio-GO-SHIP, to start the harmonization.
+Remove reanalysis projects. Order: (1) Bio-GO-SHIP SingleM check, (2) SingleM on the external sets (Tara Pacific,
+EMO BON, JGI), (3) download and profile the new metagenomes, in parallel (4) align a metabarcoding set with Bio-GO-SHIP.
+
+**PRJEB107967 and PRJEB52328 are Tara Pacific** (ENA, 2026-12-07). PRJEB107967: "Long-read metagenomic and
+metatranscriptomic datasets from marine nano and microplankton", Genoscope, first public 2026-03-05, 10 runs (PacBio
+Revio WGS and PromethION RNA-Seq) of Tara Pacific open-ocean samples (`TARA_SAMPLE_2016…_O-SRF`); the export hangs ~330
+Tara Pacific samples on it. PRJEB52328: Tara Pacific 16S amplicons of reef seawater (1,119 runs, NovaSeq).
+
+**ENA run metadata for all candidate runs** (`scripts/faire_ena_strategy.py` → `ena_runs.csv`, 67,971 runs: study,
+sample, library strategy / source / layout, instrument, reads, fastq links and MD5). Strategy × source: AMPLICON
+METAGENOMIC 43,327, AMPLICON GENOMIC 11,079, WGS METAGENOMIC 4,973, OTHER METAGENOMIC 2,204, RNA-Seq METATRANSCRIPTOMIC
+1,258, WGA OTHER 1,018, WGS GENOMIC 851, AMPLICON OTHER 547, AMPLICON TRANSCRIPTOMIC 509, RNA-Seq METAGENOMIC 368, not in
+ENA 282. The assay of every sample now comes from its runs (61,002 of 62,081); 4,149 samples have more than one kind of
+run and count under each. This corrects FAIRe labels: Palmer LTER (PRJNA894514, 370 site-days, listed as metagenome in
+R121) is amplicons except 14 samples (OTHER METAGENOMIC).
+
+**Reanalysis rule** (`scripts/faire_candidates.py`): a study with > 50% of its samples also under another study and
+< 50% of them with runs in its own ENA project is a reanalysis and is dropped; then each sample is kept once, under the
+study that owns its runs; project id from ENA where FAIRe has none. 42 studies (16,354 sample rows) dropped, 19 of them
+with runs from ≥ 2 ENA projects. Rows 61,002 → 45,502 (each sample once, counted under each assay it has); 971 studies;
+10,861 site-days; 1,836 already used.
+
+| Assay | depth not given, with | not given, without | surface, with | surface, without | all |
+|---|---:|---:|---:|---:|---:|
+| metabarcoding | 6,337 | 10,495 | 11,416 | 7,576 | 35,824 |
+| metagenome | 1,446 | 3,033 | 772 | 71 | 5,322 |
+| other | 306 | 1,894 | 1,692 | 464 | 4,356 |
+
+Studies with ≥ 20 site-days (studies; samples; site-days): metagenome surface-with 6 (283; 191), not-given-with 2 (966;
+922, of which Bio-GO-SHIP 908 / 878), not-given-without 6 (1,414; 318); metabarcoding surface-with 33 (6,367; 2,523),
+surface-without 29 (4,098; 2,134), not-given-with 9 (2,275; 1,254), not-given-without 35 (4,318; 1,523). Metagenome
+samples not yet used: 4,410 in 982 site-days; in studies with ≥ 20 site-days: 13 studies, 1,769 samples, 530 site-days.
+
+**First new metagenome set** (`scripts/build_faire_metagenome_set.py` → `data/external/faire_metagenomes/{samples.csv,
+reads/runs.csv}`): of the 1,770 metagenome runs of those 13 studies, 983 are MiSeq single-end, 200 HiScanSQ, 173 MiSeq
+paired, 29 + 26 other paired runs below 1 M read pairs (amplicons or tests labelled WGS) and 5 PacBio. Kept: Illumina,
+paired, ≥ 1 M read pairs, studies still ≥ 20 site-days:
+
+| Project | Where | Runs | Site-days | TB (full) | Instrument |
+|---|---|---:|---:|---:|---|
+| PRJNA729490 | Comau fjord, Chile (subpolar, half winter) | 88 | 47 | 0.223 | HiSeq 3000, NovaSeq 6000 |
+| PRJEB54611 | Italy and other coasts, 23.7° S to 70.4° N, 2017-2024 | 60 | 46 | 1.044 | NovaSeq 6000, NextSeq 500 |
+| PRJNA853328 | California coast, 2018-2019 | 67 | 36 | 0.238 | HiSeq 4000, MiSeq |
+| PRJEB107656 | Mediterranean, 41.67° N (one site, 2016-2020) | 32 | 32 | 0.545 | NovaSeq 6000 |
+| PRJNA785333 | Porcupine Abyssal Plain | 31 | 27 | 0.068 | HiSeq 4000, NovaSeq 6000 |
+| PRJNA222777 | Chesapeake Bay | 33 | 22 | 0.069 | HiSeq 2500 |
+| PRJNA1337588 | Kuantan, Malaysia | 21 | 20 | 0.117 | NovaSeq 6000 |
+
+332 runs, 331 samples, 230 site-days; 2.30 TB full, read pairs median 23.0 M (10-90% 7.9-260.7 M); ≈ 0.65 TB and
+1,267 Gbp at a 20 M-pair cap. Dropped by the run filters: PRJNA1256529 (Taiwan, 222 HiScanSQ runs, 9 GB in all),
+PRJNA388333, PRJNA362761, PRJNA579235 (tiny runs), PRJEB27458 (San Diego, MiSeq single-end).
+
+**Metabarcoding overlapping Bio-GO-SHIP** (`scripts/faire_bgs_overlap.py`; 1,977 Bio-GO-SHIP KO-target samples with
+position and date, 16 cruises; FAIRe samples of any year, depth ≤ 30 m or not given, not PRJNA656268). Within 50 km and
+3 days: none. Within 100 km and 15 days: 47 FAIRe samples in 4 studies near 2 Bio-GO-SHIP samples (P18 off Southern
+California, P02 off Japan). Within 200 km and 30 days: 117 samples in 9 studies near 7 Bio-GO-SHIP samples (files
+`bgs_overlap_*.csv` are from this widest run). No external set lines up with Bio-GO-SHIP.
+
+**Bio-GO-SHIP has its own amplicons** (PRJNA656268, ENA): 1,436 AMPLICON runs (PCR, median 50,511 reads) besides 971 WGS:
+nifH 971 and **16S 465** (MiSeq, paired; I07N-2018 250, I09N-2016 215). **443 of the 465 16S samples also have a public
+metagenome** in the 935-library set (I07N 229, I09N 214): the same water, both methods. Run list
+`scripts/build_bgs_16s_set.py` → `data/external/biogoship_16s/` (2.4 GB). This is the harmonization test bed: 16S
+genus profile vs SingleM genus profile on the same samples, then whether a 16S-derived profile carries the same Granite
+skill.
+
+**Jobs**: CLUSTER.md X12.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

@@ -11,7 +11,11 @@
 # (data/external/<set>/reads/{runs.csv, fastq/}). No trimming: SingleM works on raw reads.
 # Per run:  singlem pipe -1 R1 -2 R2 --taxonomic-profile --otu-table   (taxon coverage per rank; OTUs per marker)
 #           singlem microbial_fraction                                 (share of reads from Bacteria + Archaea)
-# Outputs: data/external/<set>/singlem/<run>/{profile.tsv, otu.tsv.gz, smf.tsv, time.txt, done}
+# Outputs: data/external/<set>/singlem/<run>/{profile.tsv, otu.tsv.gz, archive.json.gz, smf.tsv, time.txt, done}
+# The archive OTU table (added R123) lets `singlem renew` re-classify a run against a later metapackage without its reads.
+# Check what is profiled so far:  SETS=... bash cluster/singlem_profile.sbatch --check   (scripts/singlem_check.py:
+# health flags per run; genus agreement with the KO pipeline where its per-library genus reads exist on disk;
+# summaries in data/results/singlem_check/)
 # Needs cluster/setup_singlem_env.sbatch once, and the reads (cluster/download_reads.sbatch with the same SETS).
 #
 # 1. List downloaded runs not yet profiled (login node, seconds):
@@ -31,6 +35,10 @@ export BGS_CONDA_ENV="${BGS_CONDA_ENV:-/scratch/morrill/users/${USER}/conda_envs
 source "${SLURM_SUBMIT_DIR:-$(pwd)}/cluster/env.sh"
 SETS="${SETS:-biogoship_public}"
 
+if [ "${1:-}" = "--check" ]; then
+  python scripts/singlem_check.py ${SETS//,/ }
+  exit 0
+fi
 if [ "${1:-}" = "--list" ] || [ "${1:-}" = "--status" ]; then
   mode="${1#--}"
   stamp="$(date +%Y%m%d_%H%M%S)"
@@ -88,15 +96,15 @@ while IFS=$'\t' read -r set run r1 r2 bases; do
   rm -rf "${work}" && mkdir -p "${work}"
   start=$(date +%s)
   if singlem pipe -1 "${r1}" -2 "${r2}" --metapackage "${MP}" --threads "${THREADS}" \
-       --taxonomic-profile "${work}/profile.tsv" --otu-table "${work}/otu.tsv" \
+       --taxonomic-profile "${work}/profile.tsv" --otu-table "${work}/otu.tsv" --archive-otu-table "${work}/archive.json" \
        > "${out}/pipe.log" 2>&1; then
     mid=$(date +%s)
     # share of reads from Bacteria + Archaea (renamed from prokaryotic_fraction in later versions)
     (singlem microbial_fraction -1 "${r1}" -2 "${r2}" -p "${work}/profile.tsv" --metapackage "${MP}" > "${work}/smf.tsv" 2> "${out}/smf.log" \
       || singlem prokaryotic_fraction -1 "${r1}" -2 "${r2}" -p "${work}/profile.tsv" --metapackage "${MP}" > "${work}/smf.tsv" 2>> "${out}/smf.log") \
       || echo "  ${run}: microbial_fraction failed (profile kept)" >&2
-    gzip -f "${work}/otu.tsv"
-    mv "${work}/profile.tsv" "${work}/otu.tsv.gz" "${out}/"
+    gzip -f "${work}/otu.tsv" "${work}/archive.json"
+    mv "${work}/profile.tsv" "${work}/otu.tsv.gz" "${work}/archive.json.gz" "${out}/"
     [ -s "${work}/smf.tsv" ] && mv "${work}/smf.tsv" "${out}/"
     end=$(date +%s)
     printf "bases\t%s\npipe_s\t%s\nsmf_s\t%s\nthreads\t%s\n" "${bases}" $((mid - start)) $((end - mid)) "${THREADS}" > "${out}/time.txt"

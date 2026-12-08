@@ -12143,6 +12143,92 @@ skill.
 
 **Jobs**: CLUSTER.md X12.
 
+## R123. SingleM pipeline check on what is profiled; 16S amplicon job for the harmonization test (2026-12-08; coverage project)
+
+**Status reported (user, 2026-12-08).** Bio-GO-SHIP's 16S runs are downloaded (465 runs; the download log reported
+1,752 files verified across lists, all 930 of this list, and 3 failed transfers in that run). The external sets (Tara
+Pacific, EMO BON, JGI) have finished SingleM. biogoship_public is still downloading and profiling with
+`DELETE_FASTQ=1`, so a profiled run's reads are gone. The user asked to double-check that the pipeline is sound before
+more reads are deleted.
+
+**Check script** (`scripts/singlem_check.py <set>`; on Morrill: `SETS=... bash cluster/singlem_profile.sbatch --check`; or locally
+on a tar) writes `data/results/singlem_check/<set>_{runs.csv, summary.txt}`. Per run it reports:
+- status: profiled, failed or not started;
+- Bacteria + Archaea read %, and SingleM's warning;
+- markers with hits, and the number of OTUs;
+- prokaryote coverage, and the share placed at genus or deeper;
+- seconds per Gbp, and error lines in `pipe.log`;
+- flags: no smf; read fraction < 5%; markers < 80% of the median; genus-or-deeper < 50%; coverage < 20% of the median.
+
+Where the KO pipeline's per-library genus reads exist (the `ko_by_taxon` stash, or `ko_pipeline/cov50` for external
+sets), it also measures agreement, on prokaryote genera only, with names matched with GTDB suffixes dropped:
+- each side's share in matched genera;
+- Spearman of log shares;
+- Bray-Curtis on matched genera.
+
+**Pilot (16 R92 libraries, `biogoship_check`), all profiled:**
+
+| Measure | median (10-90%) |
+|---|---|
+| Bacteria + Archaea read % | 35.7 (18.0-46.3) |
+| markers with hits (of 59) | 59 (59-59) |
+| OTUs | 14,596 (3,307-23,233) |
+| placed at genus or deeper | 0.89 (0.79-0.93) |
+| pipe s per Gbp | 308 (181-467) |
+| SingleM share in genera matched to KO genera | 0.90 (0.85-0.97) |
+| KO-read share in genera matched to SingleM genera | 0.89 (0.83-0.94) |
+| genera matched | 86 (22-108) |
+| Spearman of log genus shares, SingleM vs KO | 0.82 (0.77-0.92) |
+| Bray-Curtis on matched genera | 0.13 (0.09-0.25) |
+
+No SingleM warnings and no error lines. One flag: P182016_105 has coverage < 20% of the median, which is the most
+eukaryote-rich library (12.0% prokaryote reads, C +0.48), so the flag is expected and not a fault. The lowest Spearman
+values are 0.75-0.81 (I09N-2016 ×4, C13.5 ×1).
+
+By section, median Spearman: P18 0.90 (n 6), I07N 0.86, AMT28 0.82, C13.5 0.82, I09N 0.78 (n 4). So at the genus level
+SingleM ranks the same genera as the KO pipeline. Shares differ as expected, because KO reads weight a genus by gene
+content and SingleM by marker coverage. Whether this costs prediction skill is the R119 Granite test, which needs the
+full set.
+
+**Insurance for runs whose reads are deleted.** `singlem_profile.sbatch` now also writes SingleM's archive OTU table
+(`archive.json.gz`), which `singlem renew` can re-classify against a later metapackage without the reads. This applies
+to new submissions only; runs already profiled have the plain OTU table, which keeps every marker sequence and its
+count. What the reads would still be needed for:
+- eukaryote or 18S content beyond the microbial fraction (R119: not covered by design);
+- metagenomic 16S (miTags) to compare directly with the amplicons;
+- a different profiler.
+
+Scratch has 283 TB free, and the whole public set is 1.6 TB. Recommendation: drop `DELETE_FASTQ` for the rest of
+biogoship_public until the R119 test passes. Only the runs already deleted would need downloading again, and only if the
+test fails.
+
+**16S amplicon job** (`cluster/amplicon_16s.sbatch`, helpers `scripts/amplicon_16s.py`):
+1. MODE=setup (service): conda env `amplicon` (cutadapt, vsearch, pandas, pigz); the GTDB SSU (`ssu_all`) of the
+   SingleM metapackage's release (r232) if published, else the latest, converted to SINTAX; SILVA 138.2 (the DADA2
+   toGenus trainset, Zenodo 14169026), converted to SINTAX.
+2. Run (morrill, 16 threads):
+   1. primer pair detected from the reads (first 5,000 pairs of 20 runs; candidates 515F-Y, 515F, 341F, 27F / 926R,
+      806R-B, 806R, 785R, 907R, 1492R; at least 50% of reads required). This is needed because the runs are MiSeq 2×300
+      and the primers are not recorded in the run metadata.
+   2. Per run: cutadapt (forward primer required in R1 and reverse primer in R2; read-through of the opposite primer
+      trimmed; untrimmed pairs dropped; error rate 0.12; length ≥ 100), then vsearch merge (overlap ≥ 20, ≤ 10
+      mismatches), then a filter (expected errors ≤ 1, length ≥ 200, no Ns).
+   3. Pooled: dereplicate (≥ 2 copies), UNOISE3 (minsize 8, alpha 2), uchime3 de novo, then reads mapped back at 97% →
+      ASV table.
+   4. SINTAX at a 0.8 cutoff: GTDB for genus names; SILVA flags chloroplast, mitochondria and Eukaryota (18S), which
+      are removed and counted.
+   5. Outputs: `data/external/<set>/amplicon/{primers.tsv, asvs.fa, asv_table.tsv.gz, asv_taxonomy.tsv,
+      genus_shares.csv.gz, read_steps.tsv, summary.txt, sintax_*.tsv}`.
+
+The helper was tested on synthetic reads and tables (primer detection; SINTAX header conversion; organelle and
+eukaryote removal; genus shares). The shell part is untested until the cluster run.
+
+**Next, once the amplicon tables are back:**
+- 16S genus shares vs SingleM genus shares on the 443 paired samples, using the same metrics as above;
+- then whether 16S genus profiles carry the same Granite skill (leave-cruise-out, I07N vs I09N).
+
+**Jobs**: CLUSTER.md X13.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

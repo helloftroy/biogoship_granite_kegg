@@ -24,6 +24,7 @@ Usage: ~/miniforge3/bin/python3 scripts/singlem_check.py biogoship_public [more 
 import gzip
 import re
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -81,7 +82,15 @@ def check(s):
         run, d = r["run_accession"], EXT / s / "singlem" / r["run_accession"]
         row = {"run": run, "library": r.get("sample_title", ""), "section": r["section"], "gbp": float(r["base_count"]) / 1e9}
         if not (d / "done").exists():
-            row["status"] = "failed" if (d / "pipe.log").exists() else "not started"
+            row["status"] = "not started"
+            if (d / "pipe.log").exists():
+                lines = [x for x in (d / "pipe.log").read_text(errors="replace").splitlines() if x.strip()]
+                err = [x for x in lines if re.search(r"ERROR|Error|Traceback|Exception|Killed|No space|MemoryError|CRITICAL", x)]
+                age_h = (time.time() - (d / "pipe.log").stat().st_mtime) / 3600
+                # a run still in progress has a pipe.log that is being written and no error yet
+                row["status"] = "running?" if (age_h < 2 and not err) else "failed"
+                row["log_age_h"] = round(age_h, 1)
+                row["last_log_line"] = re.sub(r"^\S+ \S+ (AM|PM) ", "", (err or lines or [""])[-1])[:160]
             rows.append(row)
             continue
         row["status"] = "profiled"
@@ -144,8 +153,18 @@ def check(s):
                   f"  Spearman of log shares            {q('spearman_log')}",
                   f"  Bray-Curtis (matched genera)      {q('bray_curtis')}",
                   "  lowest Spearman: " + ", ".join(f"{a} {b:.2f}" for a, b in A.nsmallest(5, "spearman_log")[["library", "spearman_log"]].to_numpy())]  # fmt: skip
-        L.append("by section: " + P.groupby("section").agg(n=("run", "size"), prok=("prok_read_pct", "median"),
-                 rho=("spearman_log", "median") if "spearman_log" in P else ("run", "size")).round(2).to_string().replace("\n", "\n  "))  # fmt: skip
+        agg = {"n": ("run", "size"), "prok": ("prok_read_pct", "median")}
+        if "spearman_log" in P and P["spearman_log"].notna().any():
+            agg["rho"] = ("spearman_log", "median")
+        L.append("by section: " + P.groupby("section").agg(**agg).round(2).to_string().replace("\n", "\n  "))
+        if "spearman_log" not in P or P["spearman_log"].isna().all():
+            L.append("agreement: no KO-pipeline genus reads on disk for this set (tar the singlem folder back for it)")
+    F = R[R["status"].isin(["failed", "running?"])]
+    if len(F):
+        L.append(f"not done but started: {len(F)} ({(F['status'] == 'failed').sum()} failed, {(F['status'] == 'running?').sum()} "
+                 "with a log written in the last 2 h and no error: probably still running)")
+        for (st, msg), g in F.groupby(["status", "last_log_line"]):
+            L.append(f"  [{st}] x{len(g)} ({', '.join(g['run'].head(3))}{', ...' if len(g) > 3 else ''}): {msg}")
     txt = "\n".join(L)
     (OUT / f"{s}_summary.txt").write_text(txt + "\n")
     print(txt + "\n")

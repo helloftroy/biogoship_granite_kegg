@@ -12229,6 +12229,40 @@ eukaryote removal; genus shares). The shell part is untested until the cluster r
 
 **Jobs**: CLUSTER.md X13.
 
+**Check on Morrill (user, 2026-12-08; `singlem_profile.sbatch --check`).** Agreement can only be measured where the
+KO-pipeline genus reads are on disk. They are for the external sets; for Bio-GO-SHIP the `ko_by_taxon` stash is only
+local.
+
+| Set | runs | profiled | started, not done | markers (median, 10-90%) | B+A read % | genus or deeper | Spearman vs KO | Bray-Curtis | SingleM / KO share in matched genera | s per Gbp |
+|---|---:|---:|---:|---|---|---|---|---|---|---:|
+| biogoship_public | 935 | 81 | 39 | 59 (56-59) | 42.4 (31.5-61.5) | 0.82 (0.77-0.88) | (local) | (local) | (local) | 657 |
+| tara_pacific | 84 | 77 | 5 | 59 (59-59) | 69.8 (62.1-77.9) | 0.95 (0.92-0.96) | 0.84 (0.79-0.87), n 76 | 0.13 | 0.87 / 0.86 | 54 |
+| emo_bon | 131 | 118 | 12 | 59 (58-59) | 59.3 (12.9-73.3) | 0.81 (0.45-0.94) | 0.83 (0.68-0.91), n 118 | 0.20 | 0.89 / 0.88 | 92 |
+| jgi_flinkstrom | 90 | 82 | 8 | 59 (59-59) | 67.8 (55.5-83.4) | 0.94 (0.90-0.96) | 0.85 (0.81-0.89), n 81 | 0.20 | 0.91 / 0.77 | 235 |
+
+No SingleM warnings in any set. Genus agreement with the KO pipeline is the same in all three external sets as in
+the Bio-GO-SHIP pilot (Spearman 0.82). So SingleM is consistent across sets, which is what a common currency needs.
+
+**Flags:**
+- **Tara Pacific ERR11733811** (I28, 2018-03-19; kept in the R93 external set, 0.2-3 µm). Bacteria + Archaea are 0.52%
+  of reads, and genus-or-deeper is < 50%. The KO pipeline agrees: its domain KO reads are Eukaryota 301,649, Bacteria
+  15,964, Archaea 153, and the top phylum is Metazoa (220,246). It is an animal-dominated library, not a SingleM fault,
+  and it is a candidate to exclude from the external evaluation.
+- **EMO BON: 24 flags, all in the 3 µm fraction** (EMT21, IUIEilat, NRMCB, ROSKOGO, VB). These are low coverage and
+  little placed at genus. That is expected for the large-particle fraction (few prokaryote reads, many novel
+  particle-attached lineages). The lowest Spearman values are in the same stations: IUIEilat 0.44-0.60, NRMCB 0.54.
+- **JGI: the KO side has 0.77 of its reads in matched genera.** So 23% of KO genus reads are in genera SingleM does not
+  report. Marineland has the lowest agreement: Spearman 0.62-0.64 (n 2).
+- **Bio-GO-SHIP: one run flagged, P182016_050** (markers < 80% of the median).
+- **Bio-GO-SHIP time per Gbp** is 657 (427-1,475) s, against 308 in the pilot. At that rate the full 935 runs would take
+  ≈ 650 task-hours.
+
+**Started but not done:** biogoship_public 39, tara_pacific 5, emo_bon 12, jgi_flinkstrom 8. For Bio-GO-SHIP these
+include runs still in progress. The external sets have finished, so theirs are failures. Their reads were not deleted
+(deletion only follows a done). The check now reads each `pipe.log`: it calls a run "running?" if the log was written
+in the last 2 h with no error, and otherwise groups the failures by their error line. Earlier versions printed the run
+count in place of rho when no agreement existed; that is fixed.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

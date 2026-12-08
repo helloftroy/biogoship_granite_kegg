@@ -12326,6 +12326,103 @@ To check once the full .out is in:
   one-orientation trim drops.
 - **Vibrio's mean share of 0.027.** Is it a few samples?
 
+## R124. Harmonization test bed, first look: 16S amplicon genera vs SingleM genera on the same Bio-GO-SHIP water (2026-12-08; coverage project)
+
+**16S job, full .out (job 96416, 2026-12-08).**
+
+*Software and inputs.* cutadapt 5.2; vsearch 2.32.0; GTDB SSU `ssu_all_r232` (the same release as SingleM). Reads for
+462 of 465 runs were verified (3 missing).
+
+*Primers detected* (median share of reads starting with the primer):
+- R1: 515F-Y 0.969, 515F 0.968, the 16-nt short 515F-Y 0.973.
+- R2: 926R 0.926 (907R 0.273, a near-identical sequence).
+
+So the pair is **515F-Y/926R** (Parada). The job picked the short 515F-Y, which leaves 3 primer bases (TAA) on every
+read: harmless for ASVs and taxonomy. The primer choice now takes the longest primer within 0.01 of the best share.
+
+*Reads per run* (median, 10-90%):
+
+| Step | Reads |
+|---|---|
+| read pairs | 54,911 (35,650-73,905) |
+| with primers | 41,452 (25,775-67,796) |
+| merged | 27,514 (17,821-40,753) |
+| filtered | 17,696 (11,775-25,832) |
+| mapped to ASVs | 14,598 (9,037-22,978) |
+
+- 7,286 ASVs; 84.0% of filtered reads matched an ASV.
+- Merging loses about a third of the primer-trimmed pairs. That is probably mostly 18S: with 515F-Y/926R the 18S product
+  is too long for 2×300 reads to overlap. This fits eukaryote ≈ 0 in the merged reads.
+
+**GTDB SINTAX misplaces lineages without a GTDB 16S.** "Vibrio" in every sample came from ASV_5 (2.1% of all reads).
+SILVA calls ASV_5 *Candidatus* Actinomarina (1.00); GTDB calls it Vibrio, phylum to species all at 0.80. Actinomarina
+and many other marine GTDB genera are MAG-only, with no 16S in the GTDB SSU file, so SINTAX lands on an unrelated genus.
+
+Fix in `amplicon_16s.py tables`: the GTDB genus is dropped when its phylum contradicts a confident SILVA phylum. Names
+are compared with GTDB suffixes dropped and clear synonyms mapped (SAR406 = Fidelibacterota, SAR324, Dadabacteria =
+Desulfobacterota_D, ...).
+- Affected: 1,358 ASVs, 0.124 of mapped reads; 0.044 of reads had a GTDB genus at the cutoff.
+- Largest conflicts, as share of reads (GTDB phylum / SILVA phylum): Bacteroidota / Pseudomonadota 0.037; Pseudomonadota /
+  Actinomycetota 0.024; Verrucomicrobiota / Pseudomonadota 0.006.
+- Rerun locally on the returned tables: prokaryote reads at a GTDB genus 0.573 (was 0.604); 401 genera (was 459).
+- Vibrio falls to a mean of 0.015 of genus-assigned 16S reads. The remaining Vibrio ASVs are Vibrio in SILVA too (1.00),
+  so they are real. SingleM finds Vibrio in 30% of samples at a mean of 0.0026; Vibrio carries about 9-14 rRNA copies.
+
+**Comparison** (`scripts/amplicon_vs_singlem.py` → `data/results/amplicon_vs_singlem/{pairs.csv, genera.csv,
+summary.txt}`). 100 pairs so far (I09N-2016 55, I07N-2018 45): every 16S sample whose metagenome SingleM has profiled
+(the smallest runs first); all 100 also have KO genus reads.
+
+| Per sample, median (10-90%) | 16S vs SingleM | 16S vs KO | SingleM vs KO |
+|---|---|---|---|
+| first side's share in matched genera | 0.92 (0.85-0.96) | 0.84 (0.78-0.89) | 0.87 (0.84-0.90) |
+| second side's share in matched genera | 0.94 (0.90-0.96) | 0.82 (0.77-0.88) | 0.87 (0.84-0.89) |
+| genera matched | 52 (32-65) | 107 (85-143) | 52.5 (31-68) |
+| Spearman of log shares | 0.70 (0.58-0.82) | 0.69 (0.63-0.75) | 0.80 (0.72-0.85) |
+| Bray-Curtis (matched genera) | 0.30 (0.22-0.37) | 0.44 (0.34-0.54) | 0.17 (0.12-0.25) |
+
+- 16S prokaryote reads without a GTDB genus: 0.44 (0.37-0.52).
+- Per genus (46 genera on both sides in ≥ 50% of pairs):
+  - Spearman across samples of 16S vs SingleM shares: median 0.55 (10-90% 0.20-0.78);
+  - mean-share ratio 16S / SingleM: median 0.93 (0.39-1.83).
+
+| Genus | 16S mean | SingleM mean | ratio | Spearman across samples |
+|---|---:|---:|---:|---:|
+| Prochlorococcus | 0.492 | 0.321 | 1.54 | 0.10 |
+| Pelagibacter | 0.066 | 0.207 | 0.32 | 0.52 |
+| Actinomarina | 0.021 | 0.067 | 0.32 | 0.42 |
+| Pelagilacustribacter | 0.080 | 0.063 | 1.26 | 0.80 |
+| CACNXK01 | 0.018 | 0.023 | 0.82 | 0.64 |
+| SAR86A | 0.000 | 0.018 | 0.03 | 0.49 |
+| TMED112 | 0.008 | 0.015 | 0.54 | 0.69 |
+| CACNXQ01 | 0.006 | 0.011 | 0.56 | 0.78 |
+
+**Prochlorococcus: a cruise offset, reversed between methods.** Mean share by cruise:
+
+| Cruise | 16S | SingleM | Spearman, 16S vs SingleM |
+|---|---:|---:|---:|
+| I07N-2018 | 0.444 | 0.355 | 0.51 |
+| I09N-2016 | 0.532 | 0.293 | 0.41 |
+
+SingleM puts more Prochlorococcus on I07N, and 16S puts more on I09N. That opposite between-cruise shift is what pulls
+the pooled correlation down to 0.10. It is a batch-like difference on one side, most likely in the amplicon runs (two
+MiSeq batches, one per cruise). SAR11, summing Pelagibacter and Pelagilacustribacter, also co-varies weakly between the
+two methods: pooled 0.29, I07N 0.37, I09N 0.21.
+
+**Reading.**
+1. The 16S genus view is further from both metagenome views than they are from each other: Spearman 0.70 against 0.80,
+   Bray-Curtis 0.30 against 0.17.
+2. 44% of 16S prokaryote reads get no GTDB genus. GTDB names are built on genomes, and many abundant marine genera are
+   MAGs without 16S (SAR86A is absent from 16S, though 0.018 in SingleM). Copy number and primer bias then scale what
+   does match: Prochlorococcus 1.5× and Pelagibacter 0.3× relative to SingleM.
+3. Within a cruise, the main genera co-vary moderately (0.4-0.5). Across cruises a batch shift appears.
+4. Harmonization options:
+   - (a) per-genus scaling, which cannot fix the 44% unassigned or the per-cruise shifts;
+   - (b) an empirical map from ASVs to SingleM genera, learned on the paired samples (443 once SingleM is done), with
+     cruise held out;
+   - (c) skip names: predict Granite-relevant community states from 16S directly, and compare their skill with SingleM's.
+   The test that decides is the Granite skill of 16S-derived vs SingleM-derived profiles on I07N and I09N, each cruise
+   held out. It waits for the rest of SingleM on those two cruises.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

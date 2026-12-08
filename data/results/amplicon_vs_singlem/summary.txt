@@ -1,0 +1,30 @@
+100 samples with a 16S amplicon run and a SingleM-profiled metagenome (BGS16S_I9N2016 55, BGS16S_I7N2018 45); KO genus reads for 100
+per sample, median (10-90%):   16S vs SingleM | 16S vs KO | SingleM vs KO
+  first side's share in matched genera   0.92 (0.85-0.96) | 0.84 (0.78-0.89) | 0.87 (0.84-0.90)
+  second side's share in matched genera  0.94 (0.90-0.96) | 0.82 (0.77-0.88) | 0.87 (0.84-0.89)
+  genera matched                         52.00 (32.00-65.10) | 107.00 (84.70-143.10) | 52.50 (31.00-68.00)
+  Spearman of log shares                 0.70 (0.58-0.82) | 0.69 (0.63-0.75) | 0.80 (0.72-0.85)
+  Bray-Curtis (matched genera)           0.30 (0.22-0.37) | 0.44 (0.34-0.54) | 0.17 (0.12-0.25)
+16S prokaryote reads without a GTDB genus (>= 0.8): 0.44 (0.37-0.52)
+per genus (46 genera on both sides in >= 50% of pairs): Spearman across samples median 0.55 (10-90% 0.20-0.78); 16S/SingleM mean-share ratio median 0.93 (10-90% 0.39-1.83)
+top genera by SingleM share:
+               genus  pairs_both  mean_16s  mean_sm  ratio_16s_over_sm  spearman_across_samples
+     Prochlorococcus         100     0.492    0.321              1.535                    0.102
+        Pelagibacter         100     0.066    0.207              0.319                    0.517
+        Actinomarina         100     0.021    0.067              0.319                    0.419
+Pelagilacustribacter         100     0.080    0.063              1.261                    0.800
+            CACNXK01         100     0.018    0.023              0.815                    0.642
+            CACPNW01         100     0.010    0.020              0.518                    0.365
+              SAR86A          58     0.000    0.018              0.026                    0.486
+             TMED112         100     0.008    0.015              0.535                    0.690
+      Eutrophosalina          98     0.017    0.011              1.465                    0.570
+            CACNXQ01          95     0.006    0.011              0.556                    0.783
+              TMED54         100     0.019    0.010              1.872                    0.533
+            CACIJG01          99     0.008    0.009              0.801                    0.210
+        Salinivivens          98     0.009    0.007              1.196                    0.575
+          Marinisoma          97     0.004    0.007              0.560                    0.427
+       Marisalimonas          97     0.005    0.007              0.742                    0.177
+Vibrio: 16S mean 0.015 (in 0.95 of samples); SingleM mean 0.0026 (in 0.30)
+Pelagilacustribacter: 16S mean 0.080 (in 1.00 of samples); SingleM mean 0.0634 (in 1.00)
+Pelagibacter: 16S mean 0.066 (in 1.00 of samples); SingleM mean 0.2072 (in 1.00)
+Prochlorococcus: 16S mean 0.492 (in 1.00 of samples); SingleM mean 0.3208 (in 1.00)

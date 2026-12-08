@@ -26,6 +26,9 @@ FWD = {"515F-Y (Parada)": "GTGYCAGCMGCCGCGGTAA", "515F (Caporaso)": "GTGCCAGCMGC
 REV = {"926R (Parada)": "CCGYCAATTYMTTTRAGTTT", "806R-B (Apprill)": "GGACTACNVGGGTWTCTAAT", "806R (Caporaso)": "GGACTACHVGGGTWTCTAAT",
        "785R": "GACTACHVGGGTATCTAATCC", "907R": "CCGTCAATTCMTTTRAGTTT", "1492R": "GGTTACCTTGTTACGACTT"}  # fmt: skip
 CUTOFF = 0.8
+PHYLUM_SYN = {"Marinimicrobia_(SAR406_clade)": "Fidelibacterota", "SAR324_clade(Marine_group_B)": "SAR324", "Dadabacteria": "Desulfobacterota",
+              "Cyanobacteria": "Cyanobacteriota", "Proteobacteria": "Pseudomonadota", "Actinobacteriota": "Actinomycetota",
+              "Crenarchaeota": "Thermoproteota", "Firmicutes": "Bacillota", "Chloroflexi": "Chloroflexota"}  # fmt: skip
 RANKS = ["d", "p", "c", "o", "f", "g", "s"]
 
 
@@ -55,8 +58,10 @@ def primers(runlist, out):
                          "in_R2": sum(bool(p.match(x)) for x in s2) / len(s2)})  # fmt: skip
     T = pd.DataFrame(rows).groupby("primer")[["in_R1", "in_R2"]].median()
     print("median share of reads starting with each primer (within 8 bases):\n" + T.round(3).to_string())
-    f = T.loc[list(FWD), "in_R1"].idxmax()
-    r = T.loc[list(REV), "in_R2"].idxmax()
+    # among primers within 0.01 of the best hit share, the longest (a shorter variant of the same primer, e.g. 515F-Y
+    # short, would leave its last bases on every read)
+    pick = lambda d, col: max((k for k in d if T.loc[k, col] >= T.loc[list(d), col].max() - 0.01), key=lambda k: len(d[k]))  # noqa: E731
+    f, r = pick(FWD, "in_R1"), pick(REV, "in_R2")
     swapped = T.loc[list(REV), "in_R1"].max() > T.loc[list(REV), "in_R2"].max()
     ok = T.loc[f, "in_R1"] >= 0.5 and T.loc[r, "in_R2"] >= 0.5
     T["chosen"] = T.index.isin([f, r])
@@ -128,7 +133,15 @@ def tables(work, outdir):
     kind[kind.index.isin(S.index[euk])] = "eukaryote"
     G = G.reindex(A.index)
     G["kind"] = kind
-    genus = G["g"].where((G.get("g_conf", 0) >= CUTOFF) & kind.eq("prokaryote"))
+    # R124: GTDB's SSU file lacks 16S for some abundant marine lineages (e.g. Actinomarina, mostly MAGs), and SINTAX
+    # then places them in an unrelated genus at the cutoff (ASV_5: SILVA Actinomarina 1.00, GTDB "Vibrio" 0.80). A GTDB
+    # genus is kept only if its phylum agrees with a confident SILVA phylum (names compared with GTDB suffixes dropped
+    # and the clear synonyms mapped), or SILVA has no confident phylum.
+    norm = lambda v: v.fillna("").str.replace(r"_[A-Z]+$", "", regex=True).replace(PHYLUM_SYN)  # noqa: E731
+    sp = S.reindex(A.index)
+    sp_p = norm(sp.get("p", pd.Series(index=A.index, dtype=object))).where(sp.get("p_conf", 0) >= CUTOFF, "")
+    G["phylum_conflict"] = (sp_p != "") & G["p"].notna() & (norm(G["p"]) != sp_p)
+    genus = G["g"].where((G.get("g_conf", 0) >= CUTOFF) & kind.eq("prokaryote") & ~G["phylum_conflict"])
     G["genus"] = genus
     G.to_csv(outdir / "asv_taxonomy.tsv", sep="\t")
     tot = A.sum()
@@ -149,6 +162,10 @@ def tables(work, outdir):
     L.append(f"share of mapped reads: prokaryote {by_kind.get('prokaryote', 0).sum() / tot.sum():.3f}, organelle "
              f"{by_kind.get('organelle', 0).sum() / tot.sum():.3f}, eukaryote {by_kind.get('eukaryote', 0).sum() / tot.sum():.3f}")
     un = shares.get("unassigned", pd.Series(0, index=shares.index))
+    pw = A.sum(1) / A.sum().sum()
+    L.append(f"GTDB phylum contradicting a confident SILVA phylum (genus dropped): {int(G['phylum_conflict'].sum()):,} ASVs, "
+             f"{pw[G['phylum_conflict']].sum():.3f} of mapped reads, {pw[G['phylum_conflict'] & (G.get('g_conf', 0) >= CUTOFF)].sum():.3f} "
+             "of them with a GTDB genus at the cutoff")
     L.append(f"prokaryote reads at a GTDB genus (confidence >= {CUTOFF}): median {1 - un.median():.3f}; "
              f"genera {int((gen.drop('unassigned', errors='ignore').sum(1) > 0).sum()):,}; runs with < 5,000 prokaryote reads {(pr < 5000).sum()}")
     top = shares.drop(columns="unassigned", errors="ignore").mean().nlargest(12)

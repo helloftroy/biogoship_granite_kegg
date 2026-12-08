@@ -12263,6 +12263,48 @@ include runs still in progress. The external sets have finished, so theirs are f
 in the last 2 h with no error, and otherwise groups the failures by their error line. Earlier versions printed the run
 count in place of rho when no agreement existed; that is fixed.
 
+**Check run 2 (user, 2026-12-08; Bio-GO-SHIP tar back, 208 rows profiled).**
+
+*The 39 Bio-GO-SHIP runs that had started but not finished.* None remains: they were in progress.
+
+*External failures, all 25 the same.* Tara Pacific 5, EMO BON 12 and JGI 8 failed with
+`extern.ExternCalledProcessError` from `diamond blastx`. They are not the largest runs: the failed Tara runs are
+36-48 Gbp (the set goes up to 95.6 Gbp), EMO BON 21.7-24.1 Gbp, and JGI 7.5-13.7 Gbp. The cause was cut off by the 160-character
+line limit. The check now prints the program, its exit status and its stderr (tested on a mock "No space left on
+device" log).
+
+*Bug found: 24 C13.5 "v2" libraries had their v1 partner's run.* `build_bgs_public_set.py` looked up the run through
+the library's FAIRe sample and kept the sample's first run. C13.5 v1 and v2 share a FAIRe sample, so each of the 24 v2
+libraries got the v1 run (e.g. C132020_073v2 → SRR13122055 instead of SRR13122054). 935 rows therefore held only 911
+distinct runs.
+
+Fix: a library now takes the run whose ENA library_name is that library; the sample's first run is only the fallback.
+In the rebuilt `runs.csv`, 24 rows changed, all 935 runs are distinct, and no MiSeq amplicon run is picked (NovaSeq
+897, HiSeq 4000 38; 1.59 TB). The 24 v2 runs (38.6 GB, 84.1 Gbp) still need downloading and profiling. Nothing else
+used this list: the KO pipeline worked from the Bio-GO-SHIP library files, not from SRA.
+
+Other ENA runs that share a library's sample_title are MiSeq nifH or 16S amplicons; all 935 rows avoid them.
+
+*Agreement for Bio-GO-SHIP.* The `ko_by_taxon` stash names the I07N, I09N and P18 libraries by run accession, so the
+check now looks up the stash by sample_id first. 203 distinct runs are profiled, all with KO genus reads:
+
+| Measure | median (10-90%) |
+|---|---|
+| SingleM / KO share in matched genera | 0.87 (0.84-0.91) / 0.87 (0.82-0.90) |
+| genera matched | 53 (31-68) |
+| Spearman of log shares | 0.79 (0.71-0.86) |
+| Bray-Curtis (matched genera) | 0.17 (0.12-0.25) |
+| by section, median Spearman | P18 0.90 (n 10), AE1319 0.87 (1), AMT28 0.84 (3), I09N 0.80 (68), I07N 0.78 (49), C13.5 0.77 (72) |
+| lowest | I7N2018_037GS 0.53, C132020_220 0.59, I7N2018_001GS 0.60, C132020_234 0.64, C132020_198 0.65 |
+
+Fewer genera match than in the pilot (53 against 86) because the runs profiled so far are the smallest (the list is
+sorted smallest first). Their median is 1.71 Gbp against 6.95 Gbp in the pilot, and prokaryote coverage is 365 against
+867. Genera matched follow coverage (Spearman 0.85), but agreement does not: across the 203 runs, Spearman with Gbp is
+0.15, with prokaryote coverage 0.05, and with genera matched −0.06. The small-first order is probably also why time per
+Gbp is higher than in the pilot (646 against 308 s): fixed costs weigh more on small runs.
+Agreement is a little lower than in the external sets (0.83-0.85) but of the same kind. The question that matters is
+still predictability (R119 test).
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

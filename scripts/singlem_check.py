@@ -80,7 +80,7 @@ def check(s):
     rows = []
     for _, r in runs.iterrows():
         run, d = r["run_accession"], EXT / s / "singlem" / r["run_accession"]
-        row = {"run": run, "library": r.get("sample_title", ""), "section": r["section"], "gbp": float(r["base_count"]) / 1e9}
+        row = {"run": run, "sample_id": r["sample_id"], "library": r.get("sample_title", ""), "section": r["section"], "gbp": float(r["base_count"]) / 1e9}
         if not (d / "done").exists():
             row["status"] = "not started"
             if (d / "pipe.log").exists():
@@ -90,7 +90,16 @@ def check(s):
                 # a run still in progress has a pipe.log that is being written and no error yet
                 row["status"] = "running?" if (age_h < 2 and not err) else "failed"
                 row["log_age_h"] = round(age_h, 1)
-                row["last_log_line"] = re.sub(r"^\S+ \S+ (AM|PM) ", "", (err or lines or [""])[-1])[:160]
+                msg = re.sub(r"^\S+ \S+ (AM|PM) ", "", (err or lines or [""])[-1])
+                text = "\n".join(lines)
+                if "ExternCalledProcessError" in text:  # keep the program, its exit status and its stderr, not the long command
+                    prog = re.search(r"Command \['([^']+)', '([^']+)'", text)
+                    code = re.search(r"exit status (-?\d+)", text)
+                    se = re.search(r"STDERR was:\s*(.{0,400})", text, re.S | re.I)
+                    err_txt = re.sub(r"\s+", " ", se.group(1))[-300:] if se else "(not in log)"
+                    msg = (f"{' '.join(prog.groups()) if prog else 'external command'} failed"
+                           f"{', exit status ' + code.group(1) if code else ''}; stderr: {err_txt}")
+                row["last_log_line"] = msg[:400]
             rows.append(row)
             continue
         row["status"] = "profiled"
@@ -107,7 +116,10 @@ def check(s):
         row["prok_coverage"], row["genus_or_deeper"] = total, sm.sum() / total if total else np.nan
         t = dict(x.split("\t") for x in (d / "time.txt").read_text().split("\n") if "\t" in x)
         row["s_per_gbp"] = float(t["pipe_s"]) / row["gbp"]
-        ko = STASH / str(row["library"]) / "level_6_genus_ko_counts.tsv.gz"
+        # stash folders are named by library, which is the run accession for some cruises (I07N, I09N, P18)
+        ko = STASH / str(r["sample_id"]) / "level_6_genus_ko_counts.tsv.gz"
+        if not ko.exists():
+            ko = STASH / str(row["library"]) / "level_6_genus_ko_counts.tsv.gz"
         if not ko.exists():
             ko = EXT / s / "ko_pipeline" / "cov50" / run / "level_6_genus_ko_counts.tsv.gz"
         if ko.exists() and len(sm):

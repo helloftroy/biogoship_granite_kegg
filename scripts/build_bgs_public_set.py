@@ -34,7 +34,10 @@ def main():
     runs = pd.read_excel(REPO_ROOT / "FAIRe-NOAA_uci-ess-biogoship.xlsx", sheet_name="experimentRunMetadata", header=2)
     acc = runs.dropna(subset=["associatedSequences"]).drop_duplicates("samp_name").set_index("samp_name")["associatedSequences"]
     srr_of_samp = acc.str.extract(r"(SRR\d+)")[0]
-    info["run"] = [lib if lib.startswith("SRR") else srr_of_samp.get(s) for lib, s in zip(info.index, info["samp_name"])]
+    # the run whose ENA library_name is this library; else the FAIRe sample's first run (R123: that fallback alone gave
+    # the C13.5 v2 libraries their v1 partner's run, as v1 and v2 share a FAIRe sample)
+    run_of_lib = ena.reset_index().drop_duplicates("library_name").set_index("library_name")["run_accession"]
+    info["run"] = [lib if lib.startswith("SRR") else run_of_lib.get(lib, srr_of_samp.get(s)) for lib, s in zip(info.index, info["samp_name"])]
     n_all = info.groupby("cruise").size()
     info = info.dropna(subset=["run"])
     info = info[info["run"].isin(ena.index)]

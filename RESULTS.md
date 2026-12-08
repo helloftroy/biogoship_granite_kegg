@@ -11887,6 +11887,73 @@ with `SETS=biogoship_public` (service, 1.6 TB, resumable), `cluster/singlem_prof
 9.7 GB). Scratch: 455 T, 283 T free. Download job 94526 (https, PARALLEL=4): ENA refused or reset connections
 (curl 7 on port 443, curl 56); to be resubmitted over FTP with 2 parallel transfers.
 
+**Pilot** (job 94564, 16 R92 libraries, 16 threads each): e.g. SRR13122166, 9.09 Gbp: `pipe` 1,711 s, `microbial_fraction`
+44 s (≈ 190 s per Gbp). Public set: 935 runs, 3,581.6 Gbp (median 3.41, max 12.9 Gbp) → ≈ 187 task-hours at 16 threads,
+longest run ≈ 0.7 h; 40 tasks ≈ 5 h once the reads are in.
+
+## R120. X10 complete after the SST refill: all coverage results hold on 25,214 tiles; season = ~810 km of same-day travel (2026-12-07; coverage project)
+
+**Data check** (refill + embed back 2026-12-07, 19:55; copied to `data/external/seasonal_reference/{embeddings_sst_l4/,
+manifests/biogoship_tile_manifest_sst_l4.csv, sst_l4_log.csv}`). 25,249 tiles × 512, all finite (embedding 131.8 s).
+SST: `ostia` 25,234, `none` 15 (was 5,652); all offsets `default`; no OSTIA in the log for the same 15. Best tiles with SST:
+25,214 of 25,229. Against the broken copy: the 2,878 retry tiles that had no SST have new embeddings; the 19,580 tiles that
+had SST are byte-identical; of the 2,771 previously marked none and unchanged, 2,756 are round-1 tiles whose files always
+had SST, 15 still have none. All 20,586 round-1 tiles identical to round1_backup (max abs difference 0.0).
+Tiles per group and season (DJF / MAM / JJA / SON): band 4,145 / 4,310 / 4,292 / 4,312; offshore 2,091 / 2,095 / 1,950 /
+2,019 (coastal 16,038, open 9,176).
+
+**Coverage distance** (`scripts/coverage_distance.py`, 25,214 tiles): Bio-GO-SHIP leave-cruise-out d quartiles 5.170 /
+6.922 / 9.321, p90 11.564. Expected error at the BGS median d 0.0298, at p90 0.0931 (flat beyond; BGS max d 42.05);
+observed BGS median 0.0420; Spearman(d, error) 0.462; median error beyond p90 0.0683 vs within 0.0390.
+
+| Set | n | median d | beyond p90 | error | expected | ratio | Spearman(d, err) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| EMO BON | 63 | 12.18 | 0.603 | 0.3090 | 0.0931 | 3.32 | 0.031 |
+| JGI other sites | 9 | 9.76 | 0.111 | 0.3454 | 0.0931 | 3.71 | 0.600 |
+| Monterey Bay | 38 | 9.10 | 0.000 | 0.6393 | 0.0852 | 7.51 | 0.503 |
+| Tara Pacific | 79 | 5.41 | 0.063 | 0.0347 | 0.0274 | 1.27 | 0.026 |
+| All external | 189 | 9.09 | 0.233 | 0.2002 | 0.0852 | 2.35 | 0.536 |
+
+Spearman expected vs observed 0.611; median error beyond p90 0.3186 (n 44) vs within 0.1005 (n 145).
+X10 beyond p90: 0.106 of tiles, area-weighted 0.055; area-weighted median expected error 0.0298. Coastal 0.136 (median d
+7.499, expected 0.0373); open 0.054 (6.552, 0.0298).
+
+| Distance to coast (km) | 0-10 | 10-25 | 25-50 | 50-100 | 100-300 | 300-1,000 | > 1,000 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| tiles | 1,129 | 3,060 | 4,703 | 8,263 | 2,048 | 4,043 | 1,968 |
+| beyond p90 | 0.3570 | 0.2261 | 0.1284 | 0.0773 | 0.0566 | 0.0430 | 0.0279 |
+| median expected error | 0.0931 | 0.0681 | 0.0373 | 0.0314 | 0.0298 | 0.0298 | 0.0298 |
+
+Beyond p90 by stratum and season (DJF / MAM / JJA / SON): coastal 0.131 / 0.125 / 0.156 / 0.133; open 0.067 / 0.043 /
+0.057 / 0.049. By latitude band x hemisphere: N 0-23.5 0.123 / 0.103 / 0.096 / 0.083; S 0-23.5 0.115 / 0.094 / 0.151 /
+0.138; N 23.5-40 0.131 / 0.133 / 0.133 / 0.136; S 23.5-40 0.082 / 0.112 / 0.103 / 0.084; N 40-70 0.112 / 0.079 / 0.139 /
+0.112; S 40-70 0.023 / 0.032 / 0.070 / 0.023 (70-90: too few tiles). 5° cells with ≥ 5 tiles: 836; share ≥ 0.4 in 53.
+
+**Season effect** (`scripts/season_distance.py`; pairs: same day 508,868; same point other season 29,148; same point same
+season other day 1,404):
+
+| Same-day separation | < 50 km | 50-100 | 100-250 | 250-500 | 500-1k | ≥ 1k |
+|---|---:|---:|---:|---:|---:|---:|
+| median separation (km) | 34 | 77 | 176 | 361 | 700 | 8,472 |
+| median Granite distance | 4.83 | 7.44 | 9.82 | 12.06 | 15.94 | 31.96 |
+| 95% CI | 4.58-5.04 | 7.13-7.80 | 9.43-10.18 | 11.58-12.50 | 15.19-16.64 | 31.43-32.50 |
+| pairs | 10,835 | 23,503 | 81,846 | 96,049 | 107,402 | 189,232 |
+
+| | all | 0-23.5 | 23.5-40 | 40-70 |
+|---|---|---|---|---|
+| same-day curve | as above | 5.22, 7.87, 10.47, 12.84, 15.96, 28.32 | 5.33, 8.42, 11.26, 14.33, 22.49, 30.15 | 3.64, 5.92, 7.25, 8.57, 11.27, 19.16 |
+| other season | 16.86 (16.22-17.43), n 29,148 | 16.11 (15.39-16.72), n 16,732 | 22.18 (21.05-23.56), n 6,409 | 13.74 (12.73-15.06), n 5,978 |
+| = km same day | 807 (718-895) | 723 (607-844) | 657 (570-1,076) | 1,312 (971-1,996) |
+| same season, other day | 12.57 (11.62-13.67), n 1,404 | 14.81 (14.00-16.06), n 753 | 13.84 (11.09-17.16), n 251 | 9.14 (8.02-10.32), n 383 |
+| = km same day | 394 (321-474) | 550 (452-752) | 311 (166-446) | 415 (251-542) |
+
+Coastal: curve 4.87, 7.70, 10.21, 12.40, 15.44, 31.90; other season 17.17 (902 km); same season other day 13.15 (420 km).
+Open: curve 4.28, 6.00, 7.92, 10.65, 14.96, 31.01; other season 16.12 (791 km); same season other day 12.09 (442 km).
+Reading unchanged from R118: one season ≈ 810 km of same-day travel, about half of it (≈ 390 km) already between two clear
+days of the same season; 40-70° one season ≈ 1,300 km.
+
+**Figure** `figures/output/x10_coverage.png/pdf` redrawn on the 25,214 tiles (panels as R118).
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

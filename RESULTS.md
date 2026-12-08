@@ -12305,6 +12305,27 @@ Gbp is higher than in the pilot (646 against 308 s): fixed costs weigh more on s
 Agreement is a little lower than in the external sets (0.83-0.85) but of the same kind. The question that matters is
 still predictability (R119 test).
 
+**Check run 3 (user, 2026-12-08).** No jobs are running, so every started-but-not-done run has failed. The header's
+"probably still running" clause now appears only when such runs exist. All 25 failures read `diamond blastx` exit
+status 1, with "STDERR was: None": SingleM did not capture diamond's stderr. The check now prints the non-INFO lines just
+before the traceback, which is where diamond's own error lands in `pipe.log` (tested on a mock log).
+
+**16S amplicon job back (job 96416, finished 2026-12-08 13:26; tail of the .out only):**
+- Mapped reads per run: prokaryote median 14,274 (10-90% 8,962-22,088); organelle 363 (74-1,003); eukaryote 0 (0-4).
+- Shares of mapped reads: prokaryote 0.970, organelle 0.029, eukaryote 0.000.
+- Prokaryote reads at a GTDB genus (confidence ≥ 0.8): median 0.604.
+- 459 genera; 2 runs with < 5,000 prokaryote reads.
+- Top genera by mean share: Prochlorococcus_A 0.277, Pelagilacustribacter 0.046, Pelagibacter 0.036, Vibrio 0.027,
+  Actinomarina 0.011, TMED54 0.011, CACNXK01 0.010, Eutrophosalina 0.009, REDSEA-S09-B13 0.009, MED-G13 0.007,
+  Luminiphilus 0.007, CACPNW01 0.006.
+- One run's cutadapt: 62,819 pairs, 36,524 written (58.1%).
+
+To check once the full .out is in:
+- **Primer pair.** Eukaryote reads near 0 fit 515F-Y/926R, whose 18S product is too long to merge from 2×300.
+- **Pairs lost at cutadapt (42% in the run shown).** Possibly amplicons ligated in both orientations, which a
+  one-orientation trim drops.
+- **Vibrio's mean share of 0.027.** Is it a few samples?
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

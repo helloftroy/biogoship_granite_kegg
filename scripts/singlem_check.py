@@ -95,10 +95,14 @@ def check(s):
                 if "ExternCalledProcessError" in text:  # keep the program, its exit status and its stderr, not the long command
                     prog = re.search(r"Command \['([^']+)', '([^']+)'", text)
                     code = re.search(r"exit status (-?\d+)", text)
-                    se = re.search(r"STDERR was:\s*(.{0,400})", text, re.S | re.I)
-                    err_txt = re.sub(r"\s+", " ", se.group(1))[-300:] if se else "(not in log)"
+                    # SingleM does not capture diamond's stderr (STDERR was: None); diamond writes it straight into
+                    # pipe.log, so show the last lines before the traceback that are not SingleM's own INFO lines
+                    tb = next((i for i, x in enumerate(lines) if x.startswith("Traceback")), len(lines))
+                    before = [x for x in lines[:tb] if not re.match(r"^\d{4}/\d\d/\d\d .* (INFO|DEBUG):", x)][-4:]
                     msg = (f"{' '.join(prog.groups()) if prog else 'external command'} failed"
-                           f"{', exit status ' + code.group(1) if code else ''}; stderr: {err_txt}")
+                           f"{', exit status ' + code.group(1) if code else ''}; lines before the traceback: "
+                           + (" | ".join(x.strip()[:150] for x in before) if before else "(none: last INFO line: "
+                              + re.sub(r"^\S+ \S+ (AM|PM) ", "", ([x for x in lines[:tb]] or [""])[-1])[:150] + ")"))
                 row["last_log_line"] = msg[:400]
             rows.append(row)
             continue
@@ -173,8 +177,9 @@ def check(s):
             L.append("agreement: no KO-pipeline genus reads on disk for this set (tar the singlem folder back for it)")
     F = R[R["status"].isin(["failed", "running?"])]
     if len(F):
-        L.append(f"not done but started: {len(F)} ({(F['status'] == 'failed').sum()} failed, {(F['status'] == 'running?').sum()} "
-                 "with a log written in the last 2 h and no error: probably still running)")
+        nf, nr = int((F["status"] == "failed").sum()), int((F["status"] == "running?").sum())
+        L.append(f"not done but started: {len(F)}: {nf} failed"
+                 + (f", {nr} with a log written in the last 2 h and no error (still running if a job is active)" if nr else ""))
         for (st, msg), g in F.groupby(["status", "last_log_line"]):
             L.append(f"  [{st}] x{len(g)} ({', '.join(g['run'].head(3))}{', ...' if len(g) > 3 else ''}): {msg}")
     txt = "\n".join(L)

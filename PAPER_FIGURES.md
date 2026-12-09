@@ -6,7 +6,7 @@ in FIGURES.md, and the numbers are in RESULTS.md (entry given per figure).
 
 | Figure | File | Script | RESULTS.md |
 |---|---|---|---|
-| 1 | `fig1_v6.png/pdf` (draft v6; earlier drafts fig1_genes, fig1_alt_function_types, fig1_v3–v5; previous version `fig1_function.png/pdf`) | `figures/fig1_v6.py` (after `scripts/patchy_inputs.py`, `scripts/route_predictions.py`, `figures/fig1_genes.py`) | R63, R71, R100, R101 + addendum parts 1–5 |
+| 1 | `fig1_v6.png/pdf` (draft v6; earlier drafts fig1_genes, fig1_alt_function_types, fig1_v3–v5 and the previous version `fig1_function.png/pdf` moved to `figures/output/old/`) | `figures/fig1_v6.py` (after `scripts/patchy_inputs.py`, `scripts/route_predictions.py`, `figures/fig1_genes.py`) | R63, R71, R100, R101 + addendum parts 1–5 |
 | 2 | `fig2_community_states.png/pdf` | `scripts/nmf_figure.py` | R85, R86 |
 | 3 | `fig3_case_studies.png/pdf` | `scripts/case_study_figure.py` | R83, R87, R89, R101 |
 | 4 | `fig4_external_datasets.png/pdf` | `scripts/joint_states_figure.py` | R93–R95, R94, R105 |

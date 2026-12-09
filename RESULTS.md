@@ -12630,6 +12630,16 @@ what GTDB's 16S file lacks:
 SILVA alone would not do: its names do not match SingleM (SAR11 Clade Ia against GTDB genera), so a crosswalk would be
 needed anyway. Recorded in HARMONIZATION.md.
 
+**Note for the paper agent** (user request, 2026-12-09): `NOTE_external_reads_malformed.md`, with a pointer at the top
+of README.md. It lists the affected runs and samples and what enters the paper:
+- Tara Pacific: 4 of 81 target samples;
+- EMO BON: 10 of 122;
+- JGI: 8 of 88;
+- 6 of the 80 runs in the R99 harmonization test.
+
+It also sets out how to update: re-map and re-count from the X15 downloads, rebuild the external targets and the joint
+NMF cache, rerun R93-R105 and Figure 4, and report both versions.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

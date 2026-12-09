@@ -12,6 +12,9 @@ behind the choices, and the results so far, are in
 (access, partitions, environments, job order and status) are in [CLUSTER.md](CLUSTER.md).
 Figures, and the code that makes each one, are listed in [FIGURES.md](FIGURES.md); results with their settings in [RESULTS.md](RESULTS.md).
 
+**Open issue (2026-12-09):** 25 external read files used by the external-dataset results were malformed; see
+[NOTE_external_reads_malformed.md](NOTE_external_reads_malformed.md) for the runs affected and how to update the results.
+
 The `sbatch` commands below use this project's allocation, `191001-364393`;
 substitute your own.
 

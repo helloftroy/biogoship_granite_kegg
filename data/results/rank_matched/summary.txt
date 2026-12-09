@@ -1,0 +1,52 @@
+GTDB placement contradicting SILVA at phylum, class or order (truncated above): 1,139 ASVs, 0.159 of prokaryote 16S reads
+SILVA -> GTDB crosswalk: 167 SILVA prefixes; 1,796 ASVs moved deeper or corrected (0.400 of prokaryote 16S reads)
+  e.g. p:Cyanobacteriota -> g__Prochlorococcus_A
+  e.g. c:Cyanobacteriia -> g__Prochlorococcus_A
+  e.g. f:Cyanobiaceae -> g__Prochlorococcus_A
+  e.g. o:Synechococcales -> g__Prochlorococcus_A
+  e.g. g:Prochlorococcus_MIT9313 -> g__Prochlorococcus_A
+  e.g. p:Pseudomonadota -> p__Pseudomonadota
+  e.g. c:Alphaproteobacteria -> c__Alphaproteobacteria
+  e.g. o:Pelagibacterales -> f__Pelagibacteraceae
+tau 0.8 (both sides): 111 units from 462 16S runs (genus 48, family 24, order 19, phylum 11, class 9)
+16S prokaryote reads placed in a unit, per run: 0.89 (0.86-0.90)
+SingleM prokaryote coverage placed in a unit, per run (203 runs): 0.87 (0.83-0.90); in branches the 16S never reaches 0.06 (0.04-0.09); above a unit 0.07 (0.05-0.10)
+largest units (mean share 16S / SingleM):
+  g__Prochlorococcus_A         genus   0.344 / 0.284
+  g__Pelagibacter              genus   0.295 / 0.209
+  c__Gammaproteobacteria       class   0.066 / 0.164
+  g__Pelagilacustribacter      genus   0.066 / 0.055
+  g__Actinomarina              genus   0.051 / 0.055
+  f__Flavobacteriaceae         family  0.044 / 0.049
+  o__Marinisomatales           order   0.016 / 0.020
+  f__Rhodobacteraceae          family  0.016 / 0.027
+  f__Poseidoniaceae            family  0.013 / 0.016
+  g__TMED54                    genus   0.012 / 0.008
+  p__Planctomycetota           phylum  0.006 / 0.006
+  g__Anoxypelagibacter         genus   0.006 / 0.005
+  f__Puniceispirillaceae       family  0.005 / 0.014
+  g__CACNXQ01                  genus   0.005 / 0.012
+  f__TMED109                   family  0.004 / 0.005
+paired samples: 100 (BGS16S_I9N2016 55, BGS16S_I7N2018 45); per sample, median (10-90%):
+  16S share in units the SingleM side has   0.99 (0.97-1.00)
+  SingleM share in units the 16S side has   1.00 (0.99-1.00)
+  units on both sides                       33 (22-42)
+  Spearman of log shares                    0.83 (0.75-0.91)
+  Bray-Curtis                               0.18 (0.11-0.26)
+per unit (31 units on both sides in >= 50% of pairs): Spearman across samples pooled 0.63 (0.20-0.79), within cruise 0.62 (0.29-0.79); 16S / SingleM ratio 0.72 (0.33-1.25)
+                   unit   rank  pairs_both  mean_16s  mean_sm  ratio_16s_over_sm  spearman_pooled  spearman_within_cruise
+   g__Prochlorococcus_A  genus         100     0.341    0.309              1.102            0.396                   0.569
+        g__Pelagibacter  genus         100     0.303    0.201              1.511            0.712                   0.673
+ c__Gammaproteobacteria  class         100     0.071    0.146              0.485           -0.084                   0.413
+        g__Actinomarina  genus         100     0.051    0.065              0.792            0.903                   0.889
+g__Pelagilacustribacter  genus         100     0.065    0.061              1.064            0.726                   0.757
+   f__Flavobacteriaceae family         100     0.043    0.037              1.169            0.286                   0.662
+    f__Rhodobacteraceae family         100     0.015    0.022              0.679            0.225                   0.557
+     o__Marinisomatales  order         100     0.015    0.020              0.717            0.789                   0.541
+      f__Poseidoniaceae family         100     0.013    0.019              0.677            0.685                   0.666
+ f__Puniceispirillaceae family         100     0.005    0.015              0.341            0.346                   0.616
+            g__CACNXQ01  genus          95     0.004    0.010              0.420            0.767                   0.854
+              g__TMED54  genus         100     0.012    0.010              1.251            0.418                   0.543
+     p__Planctomycetota phylum          96     0.006    0.008              0.730            0.656                   0.710
+       g__Marisalimonas  genus          97     0.003    0.007              0.509            0.171                   0.121
+       p__Myxococcota_A phylum          62     0.000    0.005              0.024            0.170                   0.158

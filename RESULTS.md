@@ -12498,6 +12498,81 @@ Primer pairs are not checked yet; the amplicon job detects them.
 traceback, between "Masking reference" and "Traceback", and is still needed. Memory (OOM) is also to be checked with
 `sacct`.
 
+## R125. Rank-matched units for 16S ↔ SingleM (2026-12-08; coverage project)
+
+**Request (user, 2026-12-08).** Build the rank-matched comparison. It is to be tested in the Granite step next to the
+no-rank (genus) version, once all profiles are in. The external sites hold quite different communities, so the mapping
+there will be of interest too.
+
+**Script**: `scripts/rank_matched.py [--tau 0.8] [--no-sm-cut]` →
+`data/results/rank_matched/{units.csv, unit_shares_16s.csv.gz, unit_shares_singlem.csv.gz, pairs.csv,
+units_compared.csv, summary.txt}`. `unit_shares_singlem` covers every profiled Bio-GO-SHIP run, paired or not, for the
+Granite test.
+
+**Steps:**
+1. **Consistency with SILVA.**
+   - The GTDB SINTAX path of an ASV is cut above any rank where it contradicts a confident SILVA call: phylum (R124), or
+     class or order where SILVA's name is also a GTDB name.
+   - Affected: 1,139 ASVs, 0.159 of prokaryote 16S reads.
+   - Example: 0.9% of reads that SILVA calls SAR11 were placed by GTDB in Gammaproteobacteria (REDSEA-S09-B13).
+2. **SILVA → GTDB crosswalk.** Learned from the ASVs both place confidently.
+   - For each SILVA prefix (phylum to genus): the deepest GTDB node holding ≥ 90% of the reads of the ASVs GTDB places
+     at least that deep, from ≥ 1,000 reads and ≥ 3 ASVs.
+   - An ASV whose GTDB path is shallower, conflicting, or domain-only takes the target, if the target extends its own
+     path.
+   - Result: 167 SILVA prefixes; 1,796 ASVs moved, 0.400 of prokaryote 16S reads.
+   - Examples: Pelagibacterales → f__Pelagibacteraceae; Cyanobiaceae and Prochlorococcus MIT9313 →
+     g__Prochlorococcus_A.
+   - Why it is needed: GTDB SINTAX is weak where GTDB has few 16S. ASV_3, a SAR11 ASV with 6.1% of all reads, gets
+     only 0.57 at phylum, so 25.7% of 16S reads had stopped at domain.
+   - Caveat: the targets come from the subset GTDB can classify.
+3. **Tree cut, both sides, τ 0.8.**
+   - Top-down, a node is split into children when ≥ τ of the 16S reads under it are resolved below it, and ≥ τ of the
+     pooled SingleM coverage under it lies in children that hold ≥ 0.1% of its 16S reads.
+   - Otherwise the node is a unit. Both sides are summed onto the units; reads above a unit are left out.
+   - Units come from the 16S data they are used with: another 16S set gets its own crosswalk and cut.
+
+**Results** (Bio-GO-SHIP: 462 16S runs; 203 SingleM runs; 100 pairs):
+
+| | genus (R124) | units, 16S-only cut | units, both-sided cut (default) |
+|---|---|---|---|
+| units | — | 282 (genus 222, family 41, order 14, class 5) | 111 (genus 48, family 24, order 19, class 9, phylum 11) |
+| 16S prokaryote reads placed | 0.56 with a genus | 0.87 (0.85-0.89) | 0.89 (0.86-0.90) |
+| SingleM coverage placed | — | 0.73 (0.65-0.77); no unit 0.16, above a unit 0.11 | 0.87 (0.83-0.90); no unit 0.06, above a unit 0.07 |
+| units / genera on both sides, per pair | 52 (32-65) | — | 33 (22-42) |
+| per-pair Spearman of log shares | 0.70 (0.58-0.82) | 0.79 (0.67-0.84) | **0.83 (0.75-0.91)** |
+| per-pair Bray-Curtis | 0.30 (0.22-0.37) | 0.17 (0.11-0.22) | 0.18 (0.11-0.26) |
+| per unit, Spearman across samples, pooled | 0.55 (0.20-0.78) | 0.56 (0.16-0.79) | 0.63 (0.20-0.79) |
+| per unit, within cruise | — | 0.60 (0.36-0.81) | 0.62 (0.29-0.79) |
+| per unit, 16S / SingleM share ratio | 0.93 | 0.66 | 0.72 (0.33-1.25) |
+
+Default units, mean share (16S / SingleM), with Spearman across samples (pooled, within cruise):
+
+| Unit | 16S / SingleM | Spearman pooled | Spearman within cruise |
+|---|---|---:|---:|
+| g__Prochlorococcus_A | 0.341 / 0.309 | 0.40 | 0.57 |
+| g__Pelagibacter | 0.303 / 0.201 | 0.71 | 0.67 |
+| c__Gammaproteobacteria | 0.071 / 0.146 | −0.08 | 0.41 |
+| g__Actinomarina | 0.051 / 0.065 | 0.90 | 0.89 |
+| g__Pelagilacustribacter | 0.065 / 0.061 | 0.73 | 0.76 |
+| f__Flavobacteriaceae | 0.043 / 0.037 | 0.29 | 0.66 |
+| f__Rhodobacteraceae | 0.015 / 0.022 | 0.23 | 0.56 |
+| o__Marinisomatales | 0.015 / 0.020 | 0.79 | 0.54 |
+| f__Poseidoniaceae | 0.013 / 0.019 | 0.69 | 0.67 |
+| f__Puniceispirillaceae | 0.005 / 0.015 | 0.35 | 0.62 |
+| g__CACNXQ01 | 0.004 / 0.010 | 0.77 | 0.85 |
+| p__Planctomycetota | 0.006 / 0.008 | 0.66 | 0.71 |
+
+**Reading.**
+- Matching ranks lifts per-sample agreement between 16S and SingleM from 0.70 to 0.83, the level of SingleM vs KO
+  (0.79 all genera; 0.86 above 0.1%). Both sides keep about 0.9 of their reads.
+- Gammaproteobacteria stays one class unit, because 16S does not reach SAR86A and its relatives.
+- Several units co-vary within a cruise but not pooled (Gammaproteobacteria, Flavobacteriaceae, Rhodobacteraceae,
+  Prochlorococcus). That is the cruise (batch) shift of R124, which a per-study offset should absorb.
+
+For the Granite test: genus (no-rank) and rank-matched profiles, from 16S and from SingleM, on I07N and I09N with each
+cruise held out, once SingleM has finished those cruises.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

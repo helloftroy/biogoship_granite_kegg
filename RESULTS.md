@@ -12573,6 +12573,15 @@ Default units, mean share (16S / SingleM), with Spearman across samples (pooled,
 For the Granite test: genus (no-rank) and rank-matched profiles, from 16S and from SingleM, on I07N and I09N with each
 cruise held out, once SingleM has finished those cruises.
 
+**Decisions written up** in HARMONIZATION.md (user request, 2026-12-09). It lists every choice in the amplicon
+processing, the ASV placement, the unit cut, the metrics and the Granite test, each with its reason, alternatives and
+the parameter that changes it, plus the open questions.
+
+**Diamond, retry (user, 2026-12-09).** The 25 failed runs were resubmitted with `--mem=96G` (job 96474), and they
+failed again with the same error. Example: emo_bon ERR14888978 on the `_2` file, after its `_1` file passed. So memory
+is not the cause. SingleM still records "STDERR was: None". `cluster/diamond_debug.sbatch` (CLUSTER.md X14) reruns
+diamond as SingleM calls it, with stderr kept, and checks the read file.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

@@ -32,6 +32,7 @@
 #   # 10-90% 5.7-41 M), about 0.63 TB instead of 3.5 TB; already complete files are cut
 #   # locally and the originals moved to fastq_full/:
 #   sbatch --account=191001-364393 --export=ALL,SETS=emo_bon,SUBSAMPLE_PAIRS=20000000 cluster/download_reads.sbatch
+# Runs with a SingleM profile (data/external/<set>/singlem/<run>/done) are skipped (SKIP_PROFILED=0 to fetch them).
 # Progress: grep -c . logs/download_reads_done.txt; failures in logs/download_reads_failed.txt
 
 set -euo pipefail
@@ -42,6 +43,7 @@ PARALLEL="${PARALLEL:-3}"
 PROTO="${PROTO:-https}"  # or ftp, if ENA keeps cutting https transfers
 MAX_STALLS="${MAX_STALLS:-8}"
 SUBSAMPLE_PAIRS="${SUBSAMPLE_PAIRS:-0}"  # >0: only the first N read pairs per run (see fetch_sub)
+SKIP_PROFILED="${SKIP_PROFILED:-1}"  # 1 = skip runs SingleM already profiled (their reads may be deleted by DELETE_FASTQ)
 OMDB="${OMDB:-0}"  # 1 = also fetch OMDB v2.0 NR95 (not needed now: the Bio-GO-SHIP reference is in cluster/download_reference.sbatch)
 DONE_LOG="${REPO_ROOT}/logs/download_reads_done.txt"
 FAIL_LOG="${REPO_ROOT}/logs/download_reads_failed.txt"
@@ -53,18 +55,22 @@ df -h "${REPO_ROOT}" | tail -1
 
 # One line per file: url, md5, bytes, destination
 LIST="${TMPDIR}/download_reads_${SLURM_JOB_ID:-local}.tsv"
-python - "${LIST}" "${PROTO}" ${SETS} <<'EOF'
-import sys
+python - "${LIST}" "${PROTO}" "${SKIP_PROFILED}" ${SETS} <<'EOF'
+import os, sys
 import pandas as pd
-out, proto, sets = sys.argv[1], sys.argv[2], sys.argv[3:]
+out, proto, skip, sets = sys.argv[1], sys.argv[2], sys.argv[3] == "1", sys.argv[4:]
 rows = []
 for s in sets:
     runs = pd.read_csv(f"data/external/{s}/reads/runs.csv", dtype=str)
+    n_skip = 0
     for _, r in runs.iterrows():
+        if skip and os.path.exists(f"data/external/{s}/singlem/{r['run_accession']}/done"):
+            n_skip += 1
+            continue
         for url, md5, size in zip(r["fastq_ftp"].split(";"), r["fastq_md5"].split(";"), r["fastq_bytes"].split(";")):
             rows.append((f"{proto}://" + url, md5, size, f"data/external/{s}/reads/fastq/" + url.rsplit("/", 1)[1]))
     total = sum(int(x) for v in runs["fastq_bytes"] for x in v.split(";"))
-    print(f"{s}: {len(runs)} runs, {total / 1e12:.2f} TB", flush=True)
+    print(f"{s}: {len(runs)} runs, {total / 1e12:.2f} TB; {n_skip} already profiled by SingleM, skipped", flush=True)
 pd.DataFrame(rows).to_csv(out, sep="\t", header=False, index=False)
 EOF
 

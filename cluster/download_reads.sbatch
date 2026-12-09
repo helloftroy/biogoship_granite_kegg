@@ -122,12 +122,24 @@ fetch() {
 # that is already complete on disk is cut locally and the full file moved to
 # fastq_full/; a .part from an earlier full download is used if it is long enough.
 # Done files get <file>.ok plus <file>.sub (holds N), so the mapping job sees them.
+# R125: 25 subsampled files (Tara 5, EMO BON 12, JGI 8) passed the line count but were not valid FASTQ (records out of
+# frame, a 10.6 M-character line; SingleM's diamond failed on them, the KO pipeline read only their clean start). Every
+# record is now checked (@ header, + separator, sequence and quality of equal length); any bad record rejects the file
+# (count in $3.bad; the caller treats bad > 0 as incomplete).
 cut_stream() {  # stdin: fastq.gz bytes; $1 lines wanted, $2 output, $3 count file
   local zip="gzip -1"
   command -v pigz > /dev/null && zip="pigz -1 -p 2"
-  gzip -dc 2> /dev/null | awk -v n="$1" -v cf="$3" '{print} NR>=n{exit} END{print NR > cf}' | ${zip} > "$2"
+  gzip -dc 2> /dev/null | awk -v n="$1" -v cf="$3" -v bf="$3.bad" '
+    {print}
+    NR % 4 == 1 && substr($0, 1, 1) != "@" {b++}
+    NR % 4 == 2 {l = length($0)}
+    NR % 4 == 3 && substr($0, 1, 1) != "+" {b++}
+    NR % 4 == 0 && length($0) != l {b++}
+    NR >= n {exit}
+    END {print NR > cf; print b + 0 > bf}' | ${zip} > "$2"
   local st=("${PIPESTATUS[@]}")
   echo "${st[0]}" > "$3.gz"  # gzip exit: 0 only if the stream ended with a valid CRC
+  [ "$(cat "$3.bad" 2> /dev/null || echo 1)" = 0 ] || echo 0 > "$3"  # malformed: report 0 lines, so it is refetched
 }
 fetch_sub() {
   local url="$1" md5="$2" size="$3" dest="$4"
@@ -150,7 +162,7 @@ fetch_sub() {
     # a complete file with fewer reads than N passes whole (its MD5 was checked)
     if [ "${got}" -eq "${lines}" ] || { [ "${full_ok}" = 1 ] && [ $((got % 4)) -eq 0 ] && [ "${got}" -gt 0 ] && [ "$(cat "${cnt}.gz")" = 0 ]; }; then
       mv "${tmp}" "${dest}" && echo "${SUBSAMPLE_PAIRS}" > "${dest}.sub" && touch "${dest}.ok"
-      rm -f "${cnt}" "${cnt}.gz" "${dest}.part" "${dest}.part.err"
+      rm -f "${cnt}" "${cnt}.gz" "${cnt}.bad" "${dest}.part" "${dest}.part.err"
       echo "${dest}" >> "${DONE_LOG}"
       return 0
     fi
@@ -166,7 +178,7 @@ fetch_sub() {
     # cut at 4N lines: curl and gzip are stopped by the closed pipe, which is expected
     if [ "${got}" -eq "${lines}" ] || { [ "${got}" -gt 0 ] && [ $((got % 4)) -eq 0 ] && [ "${rc[0]}" -eq 0 ] && [ "$(cat "${cnt}.gz")" = 0 ]; }; then
       mv "${tmp}" "${dest}" && echo "${SUBSAMPLE_PAIRS}" > "${dest}.sub" && touch "${dest}.ok"
-      rm -f "${cnt}" "${cnt}.gz" "${tmp}.err"
+      rm -f "${cnt}" "${cnt}.gz" "${cnt}.bad" "${tmp}.err"
       echo "${dest}" >> "${DONE_LOG}"
       return 0
     fi
@@ -174,7 +186,7 @@ fetch_sub() {
     if grep -q "error: 403" "${tmp}.err" 2> /dev/null; then
       echo "403 (throttled?), waiting $((300 * tries)) s: ${url}" >&2; sleep $((300 * tries))
     else
-      echo "incomplete (${got} of ${lines} lines; curl exit ${rc[0]}: $(tr '\n' ' ' < "${tmp}.err")), waiting $((60 * tries)) s: ${url}" >&2
+      echo "incomplete or malformed (${got} of ${lines} lines, bad records $(cat "${cnt}.bad" 2> /dev/null); curl exit ${rc[0]}: $(tr '\n' ' ' < "${tmp}.err")), waiting $((60 * tries)) s: ${url}" >&2
       sleep $((60 * tries))
     fi
   done

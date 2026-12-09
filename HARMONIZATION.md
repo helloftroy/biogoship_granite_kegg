@@ -26,6 +26,18 @@ SingleM profile so far. Not yet applied to any external set, and not yet tested 
 | Genus (no-rank) comparison | `scripts/amplicon_vs_singlem.py` | `data/results/amplicon_vs_singlem/` |
 | Rank-matched units | `scripts/rank_matched.py` | `data/results/rank_matched/` |
 
+## Why two 16S references (SILVA and GTDB)
+
+Both are used only for the 16S amplicons. SingleM's metagenome profiles use GTDB alone, inside its metapackage.
+- **GTDB SSU (r232)** gives the 16S the same names as SingleM, which matching needs.
+- **SILVA 138.2** covers what GTDB's 16S file lacks:
+  - chloroplast, mitochondria and eukaryote sequences, for the filter (A4);
+  - many marine lineages known only from MAGs, without 16S, which GTDB SINTAX then misplaces (B2);
+  - SAR11, where GTDB SINTAX is unsure even at phylum (B3).
+
+SILVA alone would not work, because its names do not match SingleM's (SAR11 "Clade Ia" against GTDB genera). A
+translation would be needed anyway, and the crosswalk (B3) is that translation, learned from the data.
+
 ## Decisions
 
 ### A. Amplicon processing (`amplicon_16s.sbatch`, `amplicon_16s.py`)

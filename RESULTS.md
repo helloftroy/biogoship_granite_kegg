@@ -12582,6 +12582,54 @@ failed again with the same error. Example: emo_bon ERR14888978 on the `_2` file,
 is not the cause. SingleM still records "STDERR was: None". `cluster/diamond_debug.sbatch` (CLUSTER.md X14) reruns
 diamond as SingleM calls it, with stderr kept, and checks the read file.
 
+**Diamond, cause found (job 96519, 2026-12-09): the read files are malformed, not SingleM.** The diamond debug job ran
+on emo_bon ERR14888978 `_2.fastq.gz`, a 20 M-pair subsample written 2026-11-23:
+- **The file:** gzip OK and 80,000,000 lines, but it is not valid FASTQ. Read lengths run from 0 to 10,661,350;
+  2,942,884 sequence lines hold characters other than ACGTN; 1,397,582 records have sequence and quality of different
+  lengths; 2,943,396 headers are bad.
+- **Diamond:** "Loading query sequences... Error: Invalid character in sequence: 'F'". A quality line was read as a
+  sequence once the records went out of frame. Diamond reads the query in blocks, so it fails at the first bad block
+  (block 6 here). That is why `_1` could pass and `_2` fail.
+
+The subsample check in `download_reads.sbatch` (`cut_stream`) counted lines only, so the file passed as complete.
+
+**The 25 SingleM failures are exactly the 25 runs whose KO-pipeline input fell short.** The KO pipeline's pairs_in is
+below the expected min(read pairs, 20 M) for exactly these runs and no others: Tara Pacific 5 of 82, EMO BON 12 of 130,
+JGI 8 of 89. Its input stopped at the first bad record (counts in round thousands), so for these runs the KO profiles of
+R90-R120 rest on only the clean start of the file:
+
+| Set | run: pairs read by the KO pipeline / expected |
+|---|---|
+| Tara Pacific | ERR11733796 0.493, ERR11733709 0.498, ERR11733637 0.399, ERR11733853 0.547, ERR12071049 0.378 |
+| EMO BON | ERR14888978 0.853, ERR14888977 0.660, ERR13954739 0.735, ERR14888798 0.806, ERR14888975 0.069, ERR14888972 0.882, ERR14888973 0.745, ERR14888899 0.480, ERR13955092 0.137, ERR14888679 0.975, ERR13954276 0.005 (103,000 pairs), ERR14888793 0.360 |
+| JGI | SRR8361104 0.600, SRR8361102 0.078, SRR7054528 0.038 (765,000 pairs), SRR8361517 0.530, SRR8361371 0.706, SRR8360548 0.230, SRR8360547 0.825, SRR7608232 0.552 |
+
+The start of a file is a random subset of its reads, so composition should be unbiased, only noisier. That matters
+mainly for the runs with few pairs left (ERR13954276, SRR7054528, ERR14888975, SRR8361102, ERR13955092). They are 25 of
+the 301 external runs used in the R93-R120 evaluations. Not re-run: the KO pipeline is being replaced, and the SingleM
+profiles of these runs will be complete once the files are fetched again.
+
+**Fixes:**
+1. `download_reads.sbatch` `cut_stream` now checks every record: an `@` header, a `+` separator, and sequence and
+   quality of equal length. Any bad record rejects the file, which is then fetched again. Tested on a good and a broken
+   file.
+2. `cluster/validate_fastq.sbatch` (CLUSTER.md X15) checks every subsampled file of the given sets (`ALL=1` for all
+   files). With `FIX=1` it sets bad files aside as `.bad` and clears their markers, so the next download fetches them.
+   Full-size files passed ENA's MD5 and need no check.
+
+The cause of the corruption is not known. All 25 files are subsamples, and the subsample can come from an earlier
+partial `.part` file or from a cut stream.
+
+**Why both SILVA and GTDB (user question, 2026-12-09).** Both are used only for the 16S amplicons. SingleM uses GTDB
+alone, inside its metapackage. GTDB SSU gives the 16S the same names as SingleM, which matching requires. SILVA covers
+what GTDB's 16S file lacks:
+- chloroplast, mitochondria and eukaryote sequences, for the filter;
+- many marine lineages known only from MAGs, without 16S, which GTDB then misplaces (R124, R125);
+- SAR11, where SINTAX on GTDB is unsure even at phylum.
+
+SILVA alone would not do: its names do not match SingleM (SAR11 Clade Ia against GTDB genera), so a crosswalk would be
+needed anyway. Recorded in HARMONIZATION.md.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

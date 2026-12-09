@@ -12423,6 +12423,81 @@ two methods: pooled 0.29, I07N 0.37, I09N 0.21.
    The test that decides is the Granite skill of 16S-derived vs SingleM-derived profiles on I07N and I09N, each cruise
    held out. It waits for the rest of SingleM on those two cruises.
 
+**Follow-up (user questions, 2026-12-08): is SingleM vs KO at Spearman 0.8 rough, can the 44% be fixed, and how would a
+16S → SingleM map reach unpaired samples?**
+
+*SingleM vs KO, by abundance* (203 Bio-GO-SHIP runs). Median within-sample Spearman, keeping genera above a share on
+both sides:
+
+| Genera kept | Spearman | Genera per sample (typical) |
+|---|---:|---:|
+| all | 0.79 | 58 |
+| > 0.1% | 0.86 | 46 |
+| > 0.5% | 0.85 | 17 |
+| > 1% | 0.88 | 8 |
+
+So the low tail comes from rare genera, which are counting noise on both sides.
+
+What a model uses is each genus across samples. For the 16 genera in ≥ 90% of runs, the median Spearman of log shares
+across samples is 0.85 pooled and 0.80 within a cruise:
+- Prochlorococcus 0.89 (0.85 within a cruise);
+- Pelagibacter 0.70 (0.76);
+- Actinomarina 0.93 (0.88);
+- SAR86A 0.89 (0.89);
+- CACNXK01 0.92 (0.76);
+- HIMB59 0.86 (0.76);
+- TMED112 0.92 (0.86);
+- CACNXQ01 0.28 (0.45).
+
+*Where the 16S reads without a GTDB genus go* (share of all prokaryote 16S reads, by SILVA label):
+- SAR11 (Pelagibacterales): Clade Ia 0.105, Clade I with no subclade 0.091, Clade Ib 0.052, Clade II 0.017.
+- Candidatus Actinomarina 0.035.
+- Prochlorococcus MIT9313 0.015.
+- AEGEAN-169 0.014.
+- Synechococcus CC9902 0.011.
+- Marine Group II 0.010.
+- no SILVA label 0.012.
+
+Most of the gap is genera that GTDB splits by whole-genome distance (SAR11 into Pelagibacter, Pelagilacustribacter,
+...; Prochlorococcus into _A, _B, ...), which a ~370 bp V4-V5 fragment cannot tell apart. Lineages with no 16S in GTDB
+(Actinomarina) add to it.
+
+Share of prokaryote reads with a name, median per run:
+- GTDB ≥ 0.8 with the phylum check (current): 0.573;
+- GTDB ≥ 0.5 with the phylum check: 0.735;
+- SILVA ≥ 0.8: 0.456;
+- SILVA ≥ 0.5: 0.611;
+- SILVA family ≥ 0.8: 0.888.
+
+So a different database or cutoff does not close the gap. The fix is to compare at the rank 16S can resolve. Each ASV
+is assigned to its deepest confident GTDB node (genus, else family, ...), and SingleM, whose profile is hierarchical
+too, is summed onto the same nodes (e.g. SAR11 as GTDB family Pelagibacteraceae; all Prochlorococcus together).
+Planned as the next version of the comparison.
+
+*Unpaired samples.*
+- **What the map learns.** It maps a 16S composition to SingleM's units. Per-taxon multiplicative biases (16S copy
+  number, primer match, extraction) are constants that become fixed offsets in log space, so they are learned once
+  from the paired samples and apply to any sample with the same primer pair.
+- **What it cannot learn: shifts per study or batch.** One example is the Prochlorococcus offset between cruises
+  (R124). Those need per-study handling: a study intercept, centring per study, or a few-shot calibration with a
+  handful of metagenomes from that study.
+- **Other primer pairs need their own paired data.**
+
+Samples in the FAIRe candidates with both a metagenome and amplicon runs: 1,534 in 14 studies. Largest:
+- Bio-GO-SHIP 899 (16S and nifH);
+- PRJEB40903 338 (10 site-days);
+- PRJNA1163745 106 (3);
+- PRJEB54611 55 (41; in the new metagenome set);
+- PRJEB22348 45 (18);
+- PRJNA222777 18 (15; in the set).
+
+Primer pairs are not checked yet; the amplicon job detects them.
+
+*Diamond failures (user log, 2026-12-08).* The traceback shows the failing call: `diamond blastx` prefilter on the raw
+`_1.fastq.gz`, with block size 0.5, `--target-indexed`, `-c1` and 16 threads. Diamond's own error line is above the
+traceback, between "Masking reference" and "Traceback", and is still needed. Memory (OOM) is also to be checked with
+`sacct`.
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

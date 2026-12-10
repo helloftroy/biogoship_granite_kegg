@@ -12654,6 +12654,10 @@ NMF cache, rerun R93-R105 and Figure 4, and report both versions.
   stream with 8,596,168 bad records, probably how the November files went bad.
 - Added (764af68): sequence lines with characters other than ACGTN now also count as bad records, in the download and
   in `validate_fastq.sbatch`. diamond rejects these ("Invalid character in sequence").
+- EMO BON validation with FIX=1 (job 96670, `logs/fastq_check_20261210_093019.tsv`): 13 malformed files, 248 ok. The
+  13 files are the 12 failed runs (ERR13955092 has both files bad). Each holds exactly 20,000,000 records, so the old
+  line count passed them. The bad-line counts run from 1,371,157 (ERR14888679_1) to 56,018,966 (ERR13954276_2); a line
+  can count more than once. The files are set aside as `.bad`. JGI was not in this run's SETS, so it still needs one.
 
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 

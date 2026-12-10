@@ -130,7 +130,7 @@ fetch() {
 # Done files get <file>.ok plus <file>.sub (holds N), so the mapping job sees them.
 # R125: 25 subsampled files (Tara 5, EMO BON 12, JGI 8) passed the line count but were not valid FASTQ (records out of
 # frame, a 10.6 M-character line; SingleM's diamond failed on them, the KO pipeline read only their clean start). Every
-# record is now checked (@ header, + separator, sequence and quality of equal length); any bad record rejects the file
+# record is now checked (@ header, + separator, sequence of ACGTN only, sequence and quality of equal length); any bad record rejects the file
 # (count in $3.bad; the caller treats bad > 0 as incomplete).
 cut_stream() {  # stdin: fastq.gz bytes; $1 lines wanted, $2 output, $3 count file
   local zip="gzip -1"
@@ -138,7 +138,7 @@ cut_stream() {  # stdin: fastq.gz bytes; $1 lines wanted, $2 output, $3 count fi
   gzip -dc 2> /dev/null | awk -v n="$1" -v cf="$3" -v bf="$3.bad" '
     {print}
     NR % 4 == 1 && substr($0, 1, 1) != "@" {b++}
-    NR % 4 == 2 {l = length($0)}
+    NR % 4 == 2 {l = length($0); if ($0 ~ /[^ACGTNacgtn]/) b++}
     NR % 4 == 3 && substr($0, 1, 1) != "+" {b++}
     NR % 4 == 0 && length($0) != l {b++}
     NR >= n {exit}

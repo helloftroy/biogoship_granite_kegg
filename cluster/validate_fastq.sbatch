@@ -31,7 +31,7 @@ check_one() {
   [ -f "${f}.sub" ] && n="$(cat "${f}.sub")"
   read -r rec bad < <(gzip -dc "${f}" 2> /dev/null | awk '
     NR % 4 == 1 && substr($0, 1, 1) != "@" {b++}
-    NR % 4 == 2 {l = length($0)}
+    NR % 4 == 2 {l = length($0); if ($0 ~ /[^ACGTNacgtn]/) b++}
     NR % 4 == 3 && substr($0, 1, 1) != "+" {b++}
     NR % 4 == 0 && length($0) != l {b++}
     END {printf "%d %d\n", int(NR / 4), b + 0}')

@@ -12640,6 +12640,21 @@ of README.md. It lists the affected runs and samples and what enters the paper:
 It also sets out how to update: re-map and re-count from the X15 downloads, rebuild the external targets and the joint
 NMF cache, rerun R93-R105 and Figure 4, and report both versions.
 
+**X15 progress (2026-12-10).**
+- The first validation run (`logs/fastq_check_20261209_094804.tsv`) covered Tara Pacific only: 7 malformed files, 158 ok.
+  Those were re-downloaded with the record check (job 96569), and Tara Pacific is now 84 of 84 runs profiled.
+- EMO BON and JGI were not validated, so their malformed files kept their `.ok`/`.sub` markers (dated 2026-11-23 and
+  11-26) and the download skipped them. SingleM then failed again on the same files: EMO BON 118 of 131 profiled
+  (12 failed, 1 run not downloaded); JGI 82 of 90 (6 failed, 2 started on the old files). Validation with FIX=1 on these
+  two sets is running; then re-download and re-profile.
+- JGI, 82 profiled runs, against the current KO genus reads (81 with both): Spearman 0.85 (0.81-0.89); Bray-Curtis 0.20
+  (0.15-0.27); SingleM share in matched genera 0.91; KO share 0.77; Bacteria + Archaea reads 67.8%; placed at genus or
+  deeper 0.94.
+- The download log shows the check rejecting streams: transfers cut mid-record (counted as 1 bad record), and one
+  stream with 8,596,168 bad records, probably how the November files went bad.
+- Added (764af68): sequence lines with characters other than ACGTN now also count as bad records, in the download and
+  in `validate_fastq.sbatch`. diamond rejects these ("Invalid character in sequence").
+
 ## R101 addendum (Figure 1 redo, team feedback 2026-12-07): every gene's best predictor, case studies, and Granite R² by kind of function
 
 Request: replace Figure 1b (BRITE categories) with an all-gene view, core and patchy (hurdle) genes, showing for each

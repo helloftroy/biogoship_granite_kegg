@@ -12889,3 +12889,83 @@ up as CLUSTER.md X16 (cluster/redo_malformed.sh; old outputs kept in data/extern
 before/after comparison). After the new counts arrive: external targets, joint NMF (cache genus_reads_rows.pkl deleted
 first), R93–R95, R103, R105, Figure 4 and Table 1 rebuilt, with old and new values reported here. Depth-harmonization
 test (R99): the 6 affected runs will be dropped (74 of 80 kept) rather than redone.
+
+## R105 addendum (2026-12-11): external results rebuilt after re-mapping the 25 malformed runs (R125, CLUSTER.md X16)
+
+What was redone:
+- **Runs:** 24 of the 25 runs were re-mapped and re-counted from the X15 re-downloads. Every one now reads 20,000,000
+  pairs; before, they read 0.5–98% of that.
+- **ERR12071049** (Tara, TARA_SAMEA6044210) was mapped but not counted. Its old files are kept. That sample is not in
+  tara_pacific_samples.csv (it has no tile), so it enters no analysis.
+- **Old outputs** are in data/results/malformed_before/: the targets, joint_nmf, few_shot, harmonize, offset_causes,
+  Figure 4 and S7, and runs/<set>_old.tar.
+- **Rebuilt, in order:** external_targets → joint_nmf (cache deleted first) → joint_states_summary → state_profiles →
+  state_environment → few_shot_external → few_shot_extended → harmonize_results → offset_causes →
+  joint_states_figure. All exited 0.
+- **Harmonization test:** now 74 runs (Tara 28, EMO BON 28, Monterey Bay 18). The 6 runs whose cut versions came from
+  malformed files are dropped (`MALFORMED` in scripts/harmonize_results.py).
+
+**Targets** (50% coverage, KO counts per sample, median):
+
+| Set | Old | New |
+|---|---:|---:|
+| EMO BON | 10,866,213 (122 samples) | 11,480,614 (123 samples) |
+| JGI | 17,291,941 | 17,692,990 |
+| Tara Pacific | 18,718,270 | 18,834,452 |
+
+EMO BON gains one sample: a redone run now passes the KO-count filter. Its 3–200 µm fraction count goes from 58 to 59.
+
+**Joint k = 8 states:**
+- Same order and identity. Every per-dataset mean state fraction moved by ≤ 0.0013.
+- Stability: mean 0.9939 → 0.9938, minimum 0.9802 → 0.9799.
+- State 3's "home" (the dataset with the highest mean fraction) flips from Bio-GO-SHIP to Tara Pacific, 0.0911 vs 0.0914; it was a tie before too.
+- Table 1: state 1 goes from 352 to 353 rows (Bio-GO-SHIP 334 → 335). One Bio-GO-SHIP tile changed its dominant state,
+  from "none" to state 1. All other states have the same counts. Environment medians move ≤ 0.03 °C, and the
+  quoted values are unchanged.
+
+**Figure 4: numbers quoted in the legend (old → new)**
+
+| Quantity | Old | New |
+|---|---:|---:|
+| a: share not captured, Bio-GO-SHIP / Tara / EMO BON / Monterey | 7.6 / 6.6 / 28.5 / 8.7% | 7.6 / 6.6 / 28.4 / 8.6% (EMO BON label 29% → 28%) |
+| c: Bio-GO-SHIP model alone, pooled state R², Tara / EMO BON / Monterey | 0.264 / −1.150 / −19.817 | 0.260 / −1.146 / −19.899 |
+| c: Tara refitted (pooled ×10 + offset) at 30 / 60 | 0.407 / 0.514 | 0.406 / 0.510 |
+| c: EMO BON refitted at 10 / 20; local mean at 20 | 0.117 / 0.187; 0.107 | 0.115 / 0.186; 0.107 |
+| c: Monterey local-residual model (BGS + local ridge) at 25 / 30 / 33 | 0.056 / 0.188 / 0.247 | 0.055 / 0.198 / 0.243 |
+| c: Monterey local mean / refitted at 30 | −0.109 / −0.375 | −0.104 / −0.372 |
+| c: Bio-GO-SHIP within-cruise state skill (dotted) | 0.52 | 0.516 |
+| d: Tara at 30, states c4 / c5 / c1 / c7 | 0.433 / 0.448 / 0.604 / 0.550 | 0.429 / 0.441 / 0.602 / 0.552 |
+| d: Bio-GO-SHIP c7 (newly stratified temperate) | 0.316 | 0.314 |
+| d: EMO BON at 20, c1 / c2 / c6 | 0.488 / 0.399 / 0.364 | 0.487 / 0.387 / 0.364 |
+| d: Monterey at 30, c8 (cool temperate coastal) / c7 | 0.198 / 0.265 | 0.226 / 0.266 |
+
+Legend text changed:
+- EMO BON not captured: 29% → 28%.
+- Monterey Bay off-scale value: −19.8 → −19.9.
+- Monterey: 0.19 at 30 (0.25 at 33) → 0.20 (0.24); local mean −0.11 → −0.10; refitted −0.38 → −0.37.
+- Bio-GO-SHIP c7: 0.32 → 0.31.
+- Monterey c8: 0.20 → 0.23.
+
+All other Figure 4 statements hold: Tara 0.26, 0.41 and 0.51; EMO BON passes zero at about 10 samples and reaches 0.19 vs
+0.11; ranges 0.43–0.60 and 0.36–0.49. KO few-shot curves (extended_summary.csv, not in the figure): median |diff| 0.0034. The largest is Monterey Bay's
+Bio-GO-SHIP-only score at n = 33, −4.702 → −4.864. Among methods that use local samples, the largest is EMO BON local ridge at n = 25, −0.394 → −0.478 (max |diff| 0.084).
+
+**Supplementary Figure S7 (harmonization, 74 runs) (old 80 runs → new 74):**
+
+| Quantity | Old | New |
+|---|---:|---:|
+| Mean state change from cutting, p … d | 0.0035–0.0117 | 0.0038–0.0121 |
+| Share of Tara offset removed, 5 Bio-GO-SHIP states, max | 9.4% (d) | 10.6% (d) |
+| Removed, 8 states, range over sets and versions | −9.8% to +3.8% | −10.2% to +4.8% |
+| KO offsets grow, range | 12.2–77.7% | 13.2–81.2% |
+| KO counts in the ~3.6 M cut | 2.12–2.87 M | 2.12–2.84 M |
+| KO counts per pair at 9.6 M, external medians | 0.832–0.885 | 0.823–0.895 |
+
+The legend now reads: 74 runs (Tara 28, EMO BON 28, Monterey Bay 18; 6 dropped), 2.1–2.8 M, at most 11%, −10% to +5%,
+13–81%, 0.82–0.90. The conclusion is unchanged: matching depth and length does not remove the external offsets.
+
+offset_causes (R98): state offsets move by ≤ 0.0015, filter pairs by ≤ 0.018, and depth slopes by ≤ 0.0001. No
+conclusion changes.
+
+**Overall:** as expected, the malformed files made the affected samples noisier but not biased. No conclusion of
+R93–R95, R98, R103 or R105 changes.

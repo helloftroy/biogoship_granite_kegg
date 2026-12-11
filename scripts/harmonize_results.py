@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """R99 results: do the external offsets shrink when external reads are made to look like Bio-GO-SHIP reads?
 
-Runs: the 80 of data/external/harmonize/plan.tsv (Tara 30, EMO BON 0.2-3 um 30, JGI Monterey Bay 20). Per run, four
+Runs: the 80 of data/external/harmonize/plan.tsv (Tara 30, EMO BON 0.2-3 um 30, JGI Monterey Bay 20) minus the 6
+made from malformed subsampled files (MALFORMED, R125): 74. Per run, four
 versions, all mapped and counted with the unchanged pipeline:
   original  first 20 M pairs (data/external/<set>/)
   d         first n_d pairs (Bio-GO-SHIP median KO counts at the run's own yield)
@@ -43,6 +44,9 @@ SETNAME = {"tara_pacific": "Tara Pacific", "emo_bon": "EMO BON 0.2-3", "jgi_flin
 LAB = {"tara_pacific": "Tara Pacific", "emo_bon": "EMO BON", "jgi_flinkstrom": "JGI"}
 ORDER = oc.ORDER
 NAMES = oc.NAMES
+# R125: these 6 runs' original subsampled FASTQ was malformed, so all their harmonized versions were cut from a
+# truncated file; dropped (RESULTS.md R101 note, 2026-12-11) rather than redone
+MALFORMED = {"ERR11733637", "ERR11733796", "ERR14888679", "ERR14888973", "SRR8360548", "SRR8361104"}
 LOG: list = []
 
 
@@ -64,6 +68,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     pd.set_option("display.width", 250)
     plan = pd.read_csv(EXT / "harmonize" / "plan.tsv", sep="\t")
+    plan = plan[~plan["run"].isin(MALFORMED)].reset_index(drop=True)  # cut versions made from malformed files
+    say(f"runs: {len(plan)} (dropped {len(MALFORMED)} made from malformed subsampled files, R125)")
     m8, G, cols = oc.joint_model()
     W8 = pd.read_csv(REPO / "data" / "results" / "joint_nmf" / "weights_k8.csv", index_col=0)[[f"c{i}" for i in range(1, 9)]]
     ks = pd.read_csv(REPO / "data" / "targets" / "ko_samples.csv").set_index("sample_key")

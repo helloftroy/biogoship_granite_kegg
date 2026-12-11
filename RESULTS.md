@@ -12865,3 +12865,27 @@ as the second example but are only 4–8 KOs with weakly dominant carriers (main
 R101 addendum part 5, note (2026-12-07): Figure 1a, b now print temperature and raw satellite separately; shares are
 rounded by largest remainder so the three printed values sum to 100: core 75 / 12 / 13 (exact 75.2 / 11.4 / 13.4),
 patchy 71 / 14 / 15 (exact 70.6 / 14.1 / 15.3).
+
+R59 addendum (2026-12-10): Granite + temperature does not use temperature where temperature is the better input. This is
+a limit of the model form, not evidence that adding temperature hurts. Per-KO pooled held-out R² of the 3,933 core
+KOs (leave-one-cruise-out, `cv` penalty; predictions_clr_all_{granite,temp,baseline}_cv.npz):
+- 279 KOs where temperature beats Granite PCs by > 0.05: medians temperature 0.168, Granite 0.080, Granite + temperature
+  0.114. Granite + temperature reaches within 0.01 of temperature for only 10.4% of them.
+- 23 KOs with temperature ≥ 0.1 and Granite < 0.05 (none with temperature ≥ 0.2): medians temperature 0.122, Granite
+  0.026, Granite + temperature 0.035.
+- All KOs: Granite + temperature minus the better of the two single inputs, median −0.0054; within 0.01 of the better
+  one for 59.9%, more than 0.05 below it for 9.5%.
+- Patchy KOs (Figure 1b, fig1_gene_best.csv): 36 with temperature ≥ 0.1 and NMF route < 0.05 (3 with temperature ≥
+  0.2); core: 4 by the same rule. Granite + temperature was not scored for patchy KOs.
+- Why: one ridge penalty for the 32 Granite PCs and the temperature spline together. The penalty that suits the PCs
+  shrinks the temperature terms too, and the many PCs absorb part of the temperature signal less efficiently than the
+  spline does. A model with separate penalties per block, or a blend of the two single-input predictions weighted on
+  training cruises, would be expected to reach at least the better single input for most KOs. Not run.
+- Wording for the paper: say "temperature adds little on top of Granite in a single ridge model", not "combining
+  inputs makes predictions worse"; R59's pooled tie (17.60 vs 17.51) stays as reported.
+
+R101 note (2026-12-10), external reads: X15 re-download of the 25 malformed runs is done (user). KO pipeline redo set
+up as CLUSTER.md X16 (cluster/redo_malformed.sh; old outputs kept in data/external/<set>/malformed_old/ for the
+before/after comparison). After the new counts arrive: external targets, joint NMF (cache genus_reads_rows.pkl deleted
+first), R93–R95, R103, R105, Figure 4 and Table 1 rebuilt, with old and new values reported here. Depth-harmonization
+test (R99): the 6 affected runs will be dropped (74 of 80 kept) rather than redone.

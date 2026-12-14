@@ -13036,3 +13036,19 @@ dated ≥ 2016 rows: 16S 12,718; metagenome + mixed 8,870.
 The largest losses for metagenomes are the date (pre-2016 or no full date) and the run step: 8,661 rows that pass every
 other filter have no SRA / ENA / DDBJ run (JGI IMG, GSA and similar). After that, ENA's library strategy puts 4,410 new
 samples (plus 912 already used) as true WGS. For 16S the losses are spread over coordinates, date, depth and medium.
+
+**Map redone on the "at sea" set** (user, 2026-12-14: use the 35,183 / 14,547 numbers for now, refine later).
+`scripts/faire_at_sea.py` → `data/external/faire_candidates/at_sea_samples.csv.gz` (76,919 study × sample rows): the
+R122 filters up to "at sea". Reads in SRA / ENA / DDBJ are not required. There is no reanalysis removal, and samples
+already used (Bio-GO-SHIP, Tara, EMO BON, JGI) are kept. Assay is the study's FAIRe label (mixed with metagenomes); the
+marker comes from `study_markers.csv`.
+
+| On the map | Samples | Studies | Site-days | Map points |
+|---|---:|---:|---:|---:|
+| Metagenome + mixed studies | 14,547 | 37 | 1,750 | 1,353 |
+| 16S amplicons (incl. both) | 35,183 | 233 | 4,982 | 1,463 (16S only) |
+| 18S amplicons (incl. both) | 15,667 | 93 | 3,222 | 316 (18S only) |
+| studies with both 16S and 18S | 12,981 | 62 | 2,716 | 1,234 |
+
+The metagenome study count is low (37, against 231 by ENA runs in the first version) because most small studies carry
+no assay label in FAIRe; the ENA-run version counted them by their runs. The first version's counts are kept above.

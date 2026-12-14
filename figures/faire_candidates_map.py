@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Coverage project: map of the FAIRe samples we plan to add (larger case), metagenomes and 16S / 18S metabarcoding.
+"""Coverage project R126: map of the FAIRe samples we plan to draw on, metagenomes and 16S / 18S metabarcoding.
 
-Larger case = every FAIRe candidate sample (scripts/faire_candidates.py, R122 criteria: coordinates, a full date in
-2016 or later, surface or depth not given, sea water), both documentation buckets, no minimum study size, not already
-used (Bio-GO-SHIP, Tara Pacific, EMO BON, JGI). Assay from the sample's ENA runs (a sample with both kinds counts under
-each). Marker per study from scripts/faire_marker_classes.py; a study with both markers counts under 16S and 18S.
-Metabarcoding with other markers (12S, COI, ITS ...) or none recorded is left off the map and counted in the log.
+Set (user, 2026-12-14): FAIRe samples passing the R122 filters up to "at sea" (coordinates, full date 2016 or later,
+surface or depth not given, water medium, at sea), reads in SRA / ENA / DDBJ not required, samples already used kept
+(scripts/faire_at_sea.py -> data/external/faire_candidates/at_sea_samples.csv.gz). Assay is the study's FAIRe assay
+(mixed studies with the metagenomes); metabarcoding marker per study (scripts/faire_marker_classes.py); a study with both
+markers counts under 16S and 18S. Metabarcoding with other or no recorded markers is left off.
 No title on the figure (titles go in the text).
 Output: figures/output/faire_candidates_map.{png,pdf}; counts in figures/output/faire_candidates_map_counts.txt
 Usage: ~/miniforge3/bin/python3 figures/faire_candidates_map.py
@@ -18,6 +18,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.collections import PolyCollection  # noqa: E402
 
@@ -40,35 +41,20 @@ INK, MUTED, LAND, OCEAN = "#1f1f1e", "#6b6a64", "#e4e2dc", "#fcfcfb"
 
 
 def load():
-    s = pd.read_csv(CAND / "samples.csv", low_memory=False)
-    mk = pd.read_csv(CAND / "study_markers.csv").set_index("internal_study_id").marker
-    s = s[s.assay.isin(["metabarcoding", "metagenome"]) & ~s.already_used].copy()
-    s["marker"] = s.internal_study_id.map(mk).fillna("unknown")
-    s["group"] = s.marker.where(s.assay == "metabarcoding", "metagenome")
-    return s
+    s = pd.read_csv(CAND / "at_sea_samples.csv.gz")
+    s["marker"] = np.select([s.has_16s & s.has_18s, s.has_16s, s.has_18s], ["16S+18S", "16S", "18S"], "other")
+    s["group"] = np.where(s.study_assay.isin(["metagenome", "mixed"]), "metagenome",
+                          np.where(s.study_assay.eq("metabarcoding"), s.marker, "none"))
+    return s[s.group.isin(["metagenome", "16S", "18S", "16S+18S"])]
 
 
 def main():
     s = load()
-    mb = s[s.assay == "metabarcoding"]
-    n = {
-        "metagenome": (s.group == "metagenome").sum(),
-        "16S": mb.marker.isin(["16S", "16S+18S"]).sum(),
-        "18S": mb.marker.isin(["18S", "16S+18S"]).sum(),
-        "both": (mb.marker == "16S+18S").sum(),
-        "other": (mb.marker == "other").sum(),
-        "unknown": (mb.marker == "unknown").sum(),
-    }
-    studies = {
-        "metagenome": s[s.group == "metagenome"].internal_study_id.nunique(),
-        "16S": mb[mb.marker.isin(["16S", "16S+18S"])].internal_study_id.nunique(),
-        "18S": mb[mb.marker.isin(["18S", "16S+18S"])].internal_study_id.nunique(),
-    }
-    sitedays = {
-        "metagenome": s[s.group == "metagenome"].event.nunique(),
-        "16S": mb[mb.marker.isin(["16S", "16S+18S"])].event.nunique(),
-        "18S": mb[mb.marker.isin(["18S", "16S+18S"])].event.nunique(),
-    }
+    sel = {"metagenome": s.group.eq("metagenome"), "16S": s.group.isin(["16S", "16S+18S"]),
+           "18S": s.group.isin(["18S", "16S+18S"]), "both": s.group.eq("16S+18S")}
+    n = {k: int(v.sum()) for k, v in sel.items()}
+    studies = {k: s[v].internal_study_id.nunique() for k, v in sel.items()}
+    sitedays = {k: s[v].event.nunique() for k, v in sel.items()}
 
     fig = plt.figure(figsize=(10, 6.1))
     ax = fig.add_axes([0, 0.17, 1, 0.83])

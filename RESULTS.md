@@ -13011,3 +13011,28 @@ Caveats:
 - The marker is per study, so a study that ran both 16S and 18S counts all of its samples under both.
 - The ENA-text step matches words such as "bacteria" or "eukaryote" in descriptions, so a few studies may be called
   16S / 18S from their topic rather than their primers.
+
+**Addendum: where the full database goes** (user question 2026-12-14: FAIRe holds ~97,000 16S and ~84,000 metagenome
+samples; why so few here?). The 2026-12-04 strict export is the newest snapshot. The R122 sample filters, run on all of
+it, by the study's FAIRe assay (study × sample rows; "16S" = metabarcoding studies whose assay text names 16S; mixed
+studies counted with metagenomes):
+
+| Step | 16S studies | other metabarcoding | metagenome + mixed | other / unknown |
+|---|---:|---:|---:|---:|
+| all rows | 161,755 | 33,519 | 111,027 | 187,743 |
+| sample, not control | 160,039 | 33,290 | 110,905 | 186,430 |
+| coordinates | 129,125 | 28,116 | 80,963 | 106,873 |
+| full date (day) | 99,520 | 20,140 | 59,531 | 80,465 |
+| 2016 or later | 66,151 | 15,218 | 31,088 | 44,453 |
+| surface (≤ 10 m) or depth not given | 53,433 | 10,922 | 22,218 | 32,732 |
+| water medium | 39,035 | 7,654 | 18,004 | 23,816 |
+| at sea | 35,183 | 5,958 | 14,547 | 21,231 |
+| runs in SRA / ENA / DDBJ | 31,071 | 5,861 | 5,886 | 19,263 |
+
+Year of samples with coordinates (any date form): 16S studies ≥ 2016 83,419, 2010-15 37,969, ≤ 2009 4,843, no year
+2,894; metagenome + mixed ≥ 2016 46,980, 2010-15 21,044, ≤ 2009 11,917, no year 1,022. Deeper than 10 m among the
+dated ≥ 2016 rows: 16S 12,718; metagenome + mixed 8,870.
+
+The largest losses for metagenomes are the date (pre-2016 or no full date) and the run step: 8,661 rows that pass every
+other filter have no SRA / ENA / DDBJ run (JGI IMG, GSA and similar). After that, ENA's library strategy puts 4,410 new
+samples (plus 912 already used) as true WGS. For 16S the losses are spread over coordinates, date, depth and medium.

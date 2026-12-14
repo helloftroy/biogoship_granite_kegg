@@ -12969,3 +12969,45 @@ conclusion changes.
 
 **Overall:** as expected, the malformed files made the affected samples noisier but not biased. No conclusion of
 R93–R95, R98, R103 or R105 changes.
+
+## R126. Map of the FAIRe samples planned for the coverage project, larger case (2026-12-14; coverage project)
+
+**What is counted.** Every FAIRe candidate sample from R122 (coordinates, a full date in 2016 or later, surface or depth
+not given, sea water), both documentation buckets, no minimum study size. Samples of sets already used are left out
+(Bio-GO-SHIP, Tara Pacific, EMO BON, JGI: 1,836). The assay comes from the sample's ENA runs, so a sample with both
+kinds counts under each. Figure: `figures/output/faire_candidates_map.{png,pdf}` (`figures/faire_candidates_map.py`);
+counts in `figures/output/faire_candidates_map_counts.txt`.
+
+**Marker per study** (`scripts/faire_marker_classes.py` → `data/external/faire_candidates/study_markers.csv`).
+`studies.csv` cuts target_gene at 40 characters and has none for 175 metabarcoding studies. So the marker is read from
+all FAIRe assay text of the study (target_gene, subfragment, assay names, primer names, run-level assay names), by
+regex for 16S / prokaryote primers and 18S / eukaryote primers. Studies with neither also get their ENA study title and
+description (`ena_study_text.csv`, 188 projects fetched from the ENA portal API).
+
+Metabarcoding samples (34,900, not already used) by marker:
+
+| Marker | FAIRe text only | + ENA text |
+|---|---:|---:|
+| 16S | 12,965 | 15,944 |
+| 16S + 18S | 6,796 | 8,205 |
+| 18S | 2,378 | 4,004 |
+| other (12S, COI, ITS, ...) | 2,603 | 3,662 |
+| unknown | 10,158 | 3,085 |
+
+**On the map:**
+
+| | Samples | Studies | Site-days | Map points (0.01° sites) |
+|---|---:|---:|---:|---:|
+| Metagenomes | 4,410 | 231 | 982 | 545 |
+| 16S amplicons (incl. studies with both) | 24,149 | 274 | 5,338 | 1,106 (16S only) |
+| 18S amplicons (incl. studies with both) | 12,209 | 129 | 3,667 | 590 (18S only) |
+| studies with both 16S and 18S | 8,205 | | | 1,163 |
+
+Left off the map: 3,662 amplicon samples with other markers, 3,085 with no marker recorded anywhere. The metagenome
+count is all candidate metagenome samples. The first download set (R122: Illumina paired, ≥ 1 M pairs, studies with
+≥ 20 site-days) is 331 of them.
+
+Caveats:
+- The marker is per study, so a study that ran both 16S and 18S counts all of its samples under both.
+- The ENA-text step matches words such as "bacteria" or "eukaryote" in descriptions, so a few studies may be called
+  16S / 18S from their topic rather than their primers.

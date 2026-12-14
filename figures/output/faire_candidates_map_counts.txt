@@ -1,0 +1,16 @@
+metagenome	4410
+16S	24149
+18S	12209
+both	8205
+other	3662
+unknown	3085
+studies_metagenome	231
+studies_16S	274
+studies_18S	129
+sitedays_metagenome	982
+sitedays_16S	5338
+sitedays_18S	3667
+map_sites_16S	1106
+map_sites_16S+18S	1163
+map_sites_18S	590
+map_sites_metagenome	545

@@ -13052,3 +13052,17 @@ marker comes from `study_markers.csv`.
 
 The metagenome study count is low (37, against 231 by ENA runs in the first version) because most small studies carry
 no assay label in FAIRe; the ENA-run version counted them by their runs. The first version's counts are kept above.
+
+R101 note (2026-12-15), methods check of the 1,215 main-model tiles (main_model.setup unit; fixed position;
+"prefer-SST" rule, which after the OSTIA fill is the closest-in-time clear tile because every tile then has SST):
+- Time gap: all cruises ≤ 2.99 days except I09N 2016 (`search_products.py --section-max-days I09N=10`): all 54 of its
+  tiles are 3.35–9.50 days from sampling (median 6.3). Overall 54 of 1,215 tiles (4.4%) are more than 3 days away.
+- Position: 520 tiles centred, 695 shifted to the nearest clear window; offset median 2.66 km, 90th percentile 14.5,
+  maximum 19.5 km. Clear fraction 0.80–1.00 (median 0.81).
+- SST source: 928 same-overpass SLSTR, 31 SLSTR from another daytime overpass, 256 all-OSTIA (cruise-median SLSTR −
+  OSTIA offset; 9 tiles whose own offset was rejected used the cruise offset). No same-overpass tile had OSTIA-filled
+  pixels.
+- Tile dates 2016-04-27 to 2025-04-23; 1,416 samples (in-situ temperature required) → 1,215 tiles.
+- PISCES nitrate / phosphate: all 2,014 values from cmems_mod_glo_bgc_my_0.25deg_P1D-m (GLOBAL_MULTIYEAR_BGC_001_029),
+  bilinear (2 nearest-valid), model level nearest the sample depth (0.5–6.5 m).
+- Methods draft with these details added to PAPER_FIGURES.md ("Methods (draft)").

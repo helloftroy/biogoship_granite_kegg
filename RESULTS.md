@@ -13161,3 +13161,77 @@ results text
   - **Conclusion:** narrow genes are easier on average only because the narrow genes are mostly those of two
     predictable carriers (Prochlorococcus, Micromonas). Breadth per se is not a consistent predictor; the identity of the
     carrier is.
+
+## R95 addendum (2026-12-15): functional signatures of the eight joint community states
+
+**Method** (scripts/state_functions.py; outputs data/results/joint_nmf/state_functions_{genus,ko,pathway,panel}.csv
+and state_functions.txt, which holds the full lists):
+- **Rows:** the 1,404 joint-NMF rows (Bio-GO-SHIP 1,215, Tara Pacific 79, EMO BON 63, JGI 47).
+- **KO composition per row:** all KO reads from the cov50 level-6 files (every KO and taxon), divided by the row's
+  total, with samples averaged per row. 14,236 KOs are seen in at least 2% of rows.
+- **State profiles:** for each KO, non-negative least squares of its row shares on the eight state fractions
+  (weights_k8.csv). Each profile is renormalised to sum to 1, so it is the KO composition of a hypothetical pure sample
+  of that state. The unmixing reproduces 0.439 of the KO-share variance across rows.
+- **Genus profiles:** the refitted joint components, squared and normalised. They match weights_k8 at r = 1.000 for
+  all eight states.
+- **Enrichment:** log2 of the state's share over the mean of the other seven, with a floor of 1e-5. Only KOs with at
+  least 1e-4 (100 reads per million) in the state are ranked.
+- **Caveats:**
+  - Non-negative least squares gives sparse solutions, so an exact 0 means "not attributed to this state", not
+    "absent".
+  - Prochlorococcus is its own state, so photosynthesis genes of the background states (1, 3) are near 0.
+  - States 7 and 8 rest mainly on external rows.
+
+**Per state (display order; genera by share of the state; reads per million KO reads in brackets):**
+1. **Warm, nitrate-depleted low latitudes.** Genera: Pelagibacter 21.8%, Actinomarina 15.1%, Pelagibacter_A 3.7%,
+   UBA1014 3.7%.
+   - Enriched: cobalt/nickel transport cbiM (+3.8, [304]) and cbiQ; manganese transport mntB; glutamine kinase;
+     sortase srtA; ganPQ oligosaccharide transport; α-glucoside transport aglE; archaeal flagellin flaI; mannitol
+     mtlD; enediyne polyketide synthase sgcE; L-lactate dehydrogenase LDH.
+   - Panel: pstS [1306]; amt [2578]; glnA [3256]; aerobic anoxygenic phototrophy (AAP) pufL/M [~54]; dmdA [549].
+2. **Prochlorococcus.** Prochlorococcus_A 85.5%.
+   - Enriched: pcbA (+4.0, [1103]); NDH-1 ndhA/B/H; alkane synthesis (K14330, K14331); class II ribonucleotide
+     reductase nrdJ [2443]; Mn and Zn transport (mntB, ABC.ZM.S); clock sasA; desaturases FAD6 and FAD3;
+     lycopene ε-cyclase lcyE; nifV; mrr.
+   - Panel: rbcL [1951], prk [1132], ccmK [210]; urtA [1657], ureC [2416], ntcA [892], narB [398], nirA [328];
+     pstS [1253], phoA [877]; fur [1318], isiB [643]; no tmm, fdoG or dmdA.
+3. **Subtropical open ocean, lowest chlorophyll.** Genera: Pelagibacter 28.1%, AG-339-G14 11.2%, HIMB59 8.0%,
+   SAR86A 4.5%.
+   - Enriched: K07395 (+3.8); glutaminase glsA; polyamine catabolism aguA and aguB; sarcosine dehydrogenase SARDH;
+     the C–P lyase operon phnG/H/I/J/K/L/M (phnJ [151]); oxalate uctC; tartrate ttuC; fructose transport frcC; melA.
+   - Panel: highest dmdA [973]; photosynthesis 0.
+4. **Cool, deep-mixed subtropical.** Genera: Prochlorococcus_B 23.4%, Prochlorococcus_A 16.7%, other 15.9%, MGIIb-O5,
+   Alteromonas.
+   - Enriched: pcbB/E/H/F (+3.7 to +5.1); photosystem I psaC, psaJ, psaI; phycoerythrin bilin lyases cpeY and cpeZ;
+     nickel superoxide dismutase sodN; catalase katE; petC; mntA.
+   - Panel: pstS [18] (lowest of the low-latitude states); mcp [770]; cheA [122]; nasA [87].
+5. **Cold, phosphate-replete high latitudes.** Genera: other 31.2%, Pelagibacter 14.4%, HTCC2207 8.6%,
+   SCGC-AAA076-P13 8.0%, Planktomarina 5.0%, Micromonas 4.3%, Pseudothioglobus 2.9%.
+   - Enriched: eukaryotic flagellar and cell-cycle genes: axonemal dynein DNAH [2607], HYDIN, IFT172, NEK kinases,
+     TOP2, nucleolar RNA processing (NOP2, UTP20).
+   - Panel: pstS 0, phnD 0, ppk 0; eukaryotic nitrate reductase NR [72] and LHCA1 [66] (both highest); fdoG [1434].
+6. **Newly stratified temperate open ocean.** Genera: Parasynechococcus 23.6%, MED-G52 16.1%, Pelagibacter 10.0%,
+   Synechococcus_C 4.5%, Ostreococcus 3.7%.
+   - Enriched: phycobilisome apcE, cpcG, cpcC; glucosylglycerol-phosphate synthase; mcyD; chitobiose transport chiE;
+     sodium–phosphate transporter SLC20A; eukaryotic cell-cycle genes.
+   - Panel: cpeA [152] (highest); psbA [1753]; antenna-protein pathway +2.24; bacterial chemotaxis −1.96 (fliC, cheA
+     and mcp all 0).
+7. **Nearshore, large size fraction.** Genera: other 82.1%, Parasynechococcus 4.7%.
+   - Enriched: histones H2A, H1, H3 and H4; eukaryotic ribosomal proteins; metazoan genes (myosin heavy chain,
+     tropomyosin, protocadherins, olfactory receptors); HSP70; EDS1 and SAUR; flu; α-2-macroglobulin yfhM; cpaF; nifA.
+   - Panel: mcp [1913], cheA [413], fliC [685] (all highest); phoD [1185], ppk [1560]; nasA [199], nirK [284],
+     amoA [37], nifH [10]; FTR [274], ferritin [68]; no afuA, tmm or dmdA.
+8. **Cool temperate coastal.** Genera: Amylibacter 18.3%, SCGC-AAA160-P02 10.9%, Luminiphilus 5.6%, UBA10364 5.0%,
+   Pseudothioglobus 4.9%, Planktomarina 4.8%.
+   - Enriched: oligo-1,6-glucosidase IMA; sugar and polyol transport (aglK, xylF/H, smoF, mapA); dimethylamine
+     monooxygenase dmmC; sulfoacetaldehyde dehydrogenase sauS; arcD; pduP; soxA.
+   - Panel: pufL [98] and pufM [90] (highest); soxB [350] (highest); psbA [50]; ntcA, pcb and NR 0.
+
+**Summary:**
+- The states differ less in their most abundant genes, which are shared housekeeping genes, than in:
+  1. photosynthetic machinery: high-light versus low-light Prochlorococcus, Synechococcus phycobilisomes, and
+     eukaryotic or anoxygenic phototrophs;
+  2. phosphorus strategy: C–P lyase in the gyre state, pst in the warm states, no pst in the cold state;
+  3. nitrogen sources: urea and ntcA in Prochlorococcus, nitrate (eukaryotic NR, nasA) in the cold and coastal states;
+  4. heterotroph lifestyle: SAR11 polyamine, DMSP and C1 genes in the open-ocean states; chemotaxis and motility,
+     sugars and sulfonates in the coastal states.

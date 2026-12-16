@@ -36,6 +36,7 @@ PAPER_FIGURES.md (RESULTS.md R100 lists the old names).
 | Paper Figure 1: gene by gene (shortened) + BRITE categories | `figures/fig1_function.py` | `figures/output/old/fig1_function.png`, `.pdf` (superseded, moved to old/) | RESULTS.md R100 |
 | Paper Figure 1 (redo): best predictor of every gene + case studies (option 1); Granite R² by kind of function (option 2) | `figures/fig1_genes.py` (after `scripts/patchy_inputs.py`) | `figures/output/old/fig1_genes.png`, `.pdf`; `figures/output/old/fig1_alt_function_types.png`, `.pdf` (superseded, moved to old/; still run for `fig1_gene_best.csv`, which fig1_v6.py reads, and a rerun rewrites them in figures/output/) | RESULTS.md R101 addendum |
 | Paper Figure 1 draft v6 (R² / ceiling; scatter, coverage, category × domain, carrier strips) and Supplementary Figure S8 (groupings) | `figures/fig1_v6.py` (after `scripts/patchy_inputs.py`, `scripts/route_predictions.py`, `figures/fig1_genes.py`) | `figures/output/fig1_v6.png`, `.pdf`; `figures/output/figS8_predictability_groupings.png`, `.pdf` | RESULTS.md R101 addendum parts 3–5 |
+| Paper Figure 1 draft v7: a, b as bars of KOs per best-skill bin coloured by the winning input (with and without the coverage panel) | `figures/fig1_v7.py` (after `figures/fig1_v6.py` inputs) | `figures/output/fig1_v7.png`, `.pdf`; `figures/output/fig1_v7_noc.png`, `.pdf` | RESULTS.md R101 addendum part 6 |
 | Paper Figure S1a: gene by gene, all KOs | `figures/make_ko_heatmap.py --main --columns inputs --all-rows --name figS1a_gene_by_gene_full` | `figures/output/figS1a_gene_by_gene_full.png`, `.pdf` | RESULTS.md R100 |
 
 Colours shared by the prediction figures: Granite embedding blue `#2a78d6`, raw
@@ -357,4 +358,3 @@ See PAPER_FIGURES.md (order and legends). Figure 2 is `make_ko_heatmap.py --main
   reflectance (ranks within cruise); f, presence AUC of nif/amo/nasA by input.
 - **Regenerate:** needs R85, R87 (`pho_case.py`), R83 (`pigment_band_check.py`, writes pe_pc_tiles.csv), main-model
   added_fields and hurdle focus models; then `OMP_NUM_THREADS=4 python scripts/case_study_figure.py` (~2 min).
-| Paper Figure 1 draft v7: a, b as bars of KOs per best-skill bin coloured by the winning input (with and without the coverage panel) | `figures/fig1_v7.py` (after `figures/fig1_v6.py` inputs) | `figures/output/fig1_v7.png`, `.pdf`; `figures/output/fig1_v7_noc.png`, `.pdf` | RESULTS.md R101 addendum part 6 |

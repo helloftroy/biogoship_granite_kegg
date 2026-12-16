@@ -7,9 +7,10 @@ a, b  Core and patchy KOs binned by their best skill (the highest R2 / ceiling o
 c     (only with --with-c) the coverage curve of v6.
 d, e  as v6: category x read domain heatmap; carrier strips.
 
-Variants written: fig1_v7 (a, b and c in the top row) and fig1_v7_noc (a, b only, wider).
+Variants written: fig1_v7 (a, b and c in the top row), fig1_v7_noc (a, b only, wider) and fig1_v8 (the chosen
+2026-12-15 layout: a, b bars, c carrier strips; heatmap dropped, its numbers in the results text).
 Inputs: as figures/fig1_v6.py.
-Outputs: figures/output/fig1_v7.{png,pdf}, fig1_v7_noc.{png,pdf}; data/results/main_model/fig1_v7_bins.csv
+Outputs: figures/output/fig1_v7.{png,pdf}, fig1_v7_noc.{png,pdf}, fig1_v8.{png,pdf}; data/results/main_model/fig1_v7_bins.csv
 Usage:   OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 figures/fig1_v7.py
 """
 
@@ -119,6 +120,32 @@ def build(best, d, hm, sets, names, with_c: bool, tag: str):
     return tabs
 
 
+def build_final(best, d, sets):
+    """fig1_v8: a, b binned bars; c carrier strips (the category x domain heatmap dropped, its numbers in the text)."""
+    fig = plt.figure(figsize=(7.2, 6.2))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1, 1.05], hspace=0.34, left=0.09, right=0.985, top=0.92, bottom=0.08)
+    r1 = gs[0].subgridspec(1, 2, wspace=0.32)
+    for j, st in enumerate(("core", "patchy")):
+        ax = fig.add_subplot(r1[j])
+        binned(ax, bins(best[best["set"] == st]))
+        ax.set_ylabel("Best R² / ceiling of the gene" if j == 0 else "")
+        ax.text(0.5, 1.02, "Core genes (all tiles)" if st == "core" else "Patchy genes (where present)", transform=ax.transAxes,
+                ha="center", va="bottom", fontsize=6.6, color=MUTED)
+        letter(ax, "ab"[j], x=-0.2)
+    fig.legend(handles=[Patch(color=c, label=l) for l, c in (("Granite via community states highest", GRAN),
+                        ("In-situ temperature highest", TEMP), ("Raw satellite highest", SAT), ("No input above 0", GREY))],
+               loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.995), fontsize=6.3, columnspacing=1.5,
+               handlelength=1.2, handleheight=0.8)  # fmt: skip
+    r2 = gs[1].subgridspec(1, 3, wspace=0.0, width_ratios=[0.42, 1.0, 0.25])
+    ax = fig.add_subplot(r2[1])
+    st = strips(ax, d, sets)
+    letter(ax, "c", x=-0.42, y=1.04)
+    for ext in ("png", "pdf"):
+        fig.savefig(OUT / f"fig1_v8.{ext}", dpi=300)
+    plt.close(fig)
+    return st
+
+
 def main():
     style()
     brite = pd.read_csv(ROOT / "data/reference/kegg_brite_ko00001.csv")
@@ -134,6 +161,7 @@ def main():
             "ribosome": set(brite.loc[(brite["B"] == "Translation") & brite["C"].str.contains("Ribosome", na=False), "ko"])}  # fmt: skip
     tabs = build(best, d, hm, sets, names, True, "v7")
     build(best, d, hm, sets, names, False, "v7_noc")
+    build_final(best, d, sets)
     out = pd.concat({k: v.assign(total=v.sum(axis=1)) for k, v in tabs.items()}, names=["set", "bin"])
     out.to_csv(RES / "main_model" / "fig1_v7_bins.csv")
     print(out.to_string())

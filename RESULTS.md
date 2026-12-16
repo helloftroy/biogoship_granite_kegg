@@ -13096,3 +13096,68 @@ panel c, fig1_v7_noc without it; table data/results/main_model/fig1_v7_bins.csv)
 - Granite leads every bin from 0 to 60% for both sets: core 77–85%, patchy 60–84%.
 - Temperature leads only the core 70–80% bin (42 of 53 KOs, the cyanobacterial photosynthesis / clock block of R59), and
   60–70% is split (Granite 56%).
+
+R101 addendum part 7 (2026-12-15): Figure 1 final layout, Supplementary Table S1, and gene-level numbers for the
+results text
+- **Figure 1 = fig1_v8** (figures/fig1_v7.py `build_final`): a, b binned bars (part 6); c carrier strips. The category
+  × domain heatmap and the coverage curve are dropped; their numbers go in the text (heatmap: eukaryotic KOs 0.50–0.56
+  of the ceiling within every category with ≥ 10 of them, prokaryotic mostly 0.12–0.21; coverage: Granite reaches a
+  quarter of the ceiling for 38.2% of core KOs, raw satellite 27.0%, temperature 21.7%, time & place 12.0%).
+- **Supplementary Table S1**: tables/table_S_gene_predictability.csv (scripts/gene_table.py), 9,516 rows (3,933 core,
+  5,583 patchy; 212 KOs in both). Columns are listed in the PAPER_FIGURES.md legend.
+- **Taxonomic breadth**: scripts/ko_breadth.py → data/results/ko_carrier/ko_breadth.csv. Per KO, genus-level KO reads
+  are pooled over 2,018 libraries. The effective number of genera is the exponential of the Shannon entropy. Across
+  9,529 KOs: median 8.5 genera (IQR 4.6–19.3); top-genus share median 0.37.
+- Gene numbers, full printout in data/results/main_model/gene_text_numbers.txt:
+  - **Highest Granite R², core.** 92 core KOs have R² ≥ 0.5, and 91.3% of them are carried mainly by Prochlorococcus
+    (top-genus share 0.83–0.97). Top 10, R² (ceiling):
+    - mntB 0.68 (0.95), hoxH 0.68 (0.97), ndhJ 0.67, mntC 0.66;
+    - acyl-ACP reductase K14330 0.66;
+    - kaiB 0.65, mviM 0.65, ecfT 0.65, menI (E3.1.2.28) 0.64;
+    - ndhK, ndhD, cpeS, pipX, ndhA, ntcA, nrdJ 0.64.
+
+    Temperature is close for these genes (0.63–0.74).
+  - **Best non-Prochlorococcus prokaryotic genes:** Actinomarina ganQ 0.62, hyfH 0.59, cbiM 0.59, ganP 0.56, dapdh
+    0.55; Pelagibacter aguB 0.51 and K07395 0.51; mtsT 0.49.
+  - **Eukaryotic genes (all Micromonas-carried at the top):** SPOP 0.49 (skill 0.72), MDN1 0.49, SETD3, DRS2, XRN1
+    0.47 (skill 0.83), DDX5 0.46, ERK 0.45, RAD54 0.45.
+  - **Patchy, abundance where present:** PPP4R1 0.65 (Micromonas), USP36/42 0.60, PPP2R1 0.58 (Emiliania), THOC1,
+    RTEL1, SENP1 (Fragilariopsis), DNAI2 0.57.
+  - **Skill ≥ 0.5, core:** 420 KOs. Carriers: Micromonas 162, Prochlorococcus 141, Pelagibacter 29, Actinomarina 12,
+    Pelagomonas 10, Bathycoccus 8.
+  - **Median Granite skill by top genus (core, ≥ 25 KOs):**
+    - Micromonas 0.52 (275 KOs), Pelagomonas 0.40, Prochlorococcus 0.28 (885), AG-339-G14 0.24, Actinomarina 0.20,
+      MGIIa 0.20, SAR86A 0.19, Pelagibacter 0.17 (755), Parasynechococcus 0.14;
+    - MED-G52 0.09, Luminiphilus 0.05, AAA536-G10 0.04, MB11C04 −0.00.
+  - **High-ceiling core KOs that no input predicts:** 699 of the 3,550 core KOs with a ceiling ≥ 0.5 have best skill
+    < 0.05; 656 of them are prokaryotic.
+    - Carriers: Pelagibacter 140 (20%, against 19% of all core KOs), Prochlorococcus 91, AAA536-G10 55, MED-G52 38.
+    - Motility and chemotaxis (72 core KOs matched by name): median skill 0.03, and 43 of them are in this group (fliC
+      ceiling 0.90, fliM, flhF, cheW, mcp −0.31).
+    - Formate and C1 metabolism: fdoG, fdoH, FDH (−0.15), fdhD, tmm, soxA. nirK −0.07.
+  - **Marker genes (skill Granite / temperature / raw satellite):**
+    - phosphorus: phnD 0.46 / 0.45 / 0.35; pstS 0.38 / 0.34 / 0.50; pstB 0.39 / 0.30 / 0.50; alkaline phosphatase
+      phoA (K01077) −0.07 / −0.18 / 0.06;
+    - nitrogen: narB 0.42 / 0.43 / 0.33; ureC 0.27 / 0.39 / 0.31; urtA 0.22; nirA 0.03;
+    - stress, photosynthesis and other: dnaK 0.45 / 0.33 / 0.42; rbcL 0.21; groEL 0.16; psbA 0.02; cspA 0.08;
+      HSP20 −0.06;
+    - patchy, where present: nifH (Trichodesmium, 28% of tiles) −0.04; nosZ −0.16; pmoA-amoA (Nitrosopelagicus, 16%)
+      −0.37; phnJ 0.02.
+  - **Temperature-led core KOs with best skill ≥ 0.6:** 85, of which Prochlorococcus 58, Micromonas 13, Actinomarina 7.
+    Examples: ATPeF1A, AFG1, osmC, WDR5, kaiB, HSPA1, ndhD, gap2.
+  - **Breadth against Granite skill:**
+    - Core: Spearman ρ(log effective genera, skill) −0.236 (p 7e-51); top-genus share +0.258. Quartiles from narrowest
+      to widest (1.2–11.1, 11.2–21.5, 21.5–36.8, 36.8–143.6 genera): medians 0.337 / 0.158 / 0.165 / 0.169.
+    - Within core domains: prokaryotic ρ −0.124 (quartile medians 0.222 / 0.127 / 0.170 / 0.159); mixed +0.013 (not
+      significant); eukaryotic +0.151 (0.499 / 0.522 / 0.502 / 0.550).
+    - The narrowest core quartile is mostly Prochlorococcus 334 and Micromonas 200, then Pelagibacter 110. Median skill
+      within it: Micromonas 0.53, Prochlorococcus 0.37, Pelagomonas 0.37, Actinomarina 0.34, MGIIa 0.20,
+      Parasynechococcus 0.16.
+    - Carrier-genus fixed effects (genera with ≥ 10 KOs) cut the OLS slope per e-fold of breadth from −0.073 to −0.038.
+      Within single carriers (26 genera with ≥ 25 KOs) the median ρ is +0.045, ranging from −0.455 (Actinomarina) and
+      −0.317 (Prochlorococcus) to +0.45 (MED-G13).
+    - Patchy: ρ −0.096. Quartile medians 0.210 / 0.361 / 0.304 / 0.073 (not monotonic). Within eukaryotic patchy KOs,
+      wider is better: ρ +0.338, 0.293 → 0.480.
+  - **Conclusion:** narrow genes are easier on average only because the narrow genes are mostly those of two
+    predictable carriers (Prochlorococcus, Micromonas). Breadth per se is not a consistent predictor; the identity of the
+    carrier is.

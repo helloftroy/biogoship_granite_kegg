@@ -357,3 +357,4 @@ See PAPER_FIGURES.md (order and legends). Figure 2 is `make_ko_heatmap.py --main
   reflectance (ranks within cruise); f, presence AUC of nif/amo/nasA by input.
 - **Regenerate:** needs R85, R87 (`pho_case.py`), R83 (`pigment_band_check.py`, writes pe_pc_tiles.csv), main-model
   added_fields and hurdle focus models; then `OMP_NUM_THREADS=4 python scripts/case_study_figure.py` (~2 min).
+| Paper Figure 1 draft v7: a, b as bars of KOs per best-skill bin coloured by the winning input (with and without the coverage panel) | `figures/fig1_v7.py` (after `figures/fig1_v6.py` inputs) | `figures/output/fig1_v7.png`, `.pdf`; `figures/output/fig1_v7_noc.png`, `.pdf` | RESULTS.md R101 addendum part 6 |

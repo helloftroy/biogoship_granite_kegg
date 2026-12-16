@@ -13066,3 +13066,33 @@ R101 note (2026-12-15), methods check of the 1,215 main-model tiles (main_model.
 - PISCES nitrate / phosphate: all 2,014 values from cmems_mod_glo_bgc_my_0.25deg_P1D-m (GLOBAL_MULTIYEAR_BGC_001_029),
   bilinear (2 nearest-valid), model level nearest the sample depth (0.5–6.5 m).
 - Methods draft with these details added to PAPER_FIGURES.md ("Methods (draft)").
+
+R101 addendum part 6 (2026-12-15): Figure 1a, b as binned bars (figures/fig1_v7.py → fig1_v7 with the coverage
+panel c, fig1_v7_noc without it; table data/results/main_model/fig1_v7_bins.csv).
+- What it shows: each KO is binned by its best skill, the highest R²/ceiling among Granite via community states,
+  temperature and raw satellite (bins of 0.1; values above 1 go in the top bin). Bars count KOs, split by which input
+  scores highest (no margin). The "< 0" row is grey: there no input beats the mean, so the "winner" is only the least
+  bad.
+- Shares among KOs with skill above 0 (largest-remainder rounding):
+  - core (3,414 of 3,933): Granite 79%, temperature 11%, raw satellite 10% (exact 78.65 / 11.19 / 10.16; KOs 2,685 /
+    382 / 347);
+  - patchy (4,539 of 5,583): 75 / 13 / 12% (74.64 / 12.89 / 12.47; KOs 3,388 / 585 / 566).
+  - Including the < 0 row, the v6 numbers stand (75 / 12 / 13 and 71 / 14 / 15).
+
+| Best skill | Core: Granite | Temp. | Sat. | Total | Patchy: Granite | Temp. | Sat. | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| < 0 | 273 | 67 | 179 | 519 | 556 | 201 | 287 | 1,044 |
+| 0–10% | 496 | 67 | 81 | 644 | 465 | 175 | 131 | 771 |
+| 10–20% | 652 | 67 | 99 | 818 | 466 | 133 | 88 | 687 |
+| 20–30% | 599 | 52 | 56 | 707 | 499 | 70 | 79 | 648 |
+| 30–40% | 382 | 33 | 39 | 454 | 523 | 72 | 91 | 686 |
+| 40–50% | 275 | 33 | 36 | 344 | 573 | 64 | 81 | 718 |
+| 50–60% | 203 | 45 | 15 | 263 | 660 | 46 | 76 | 782 |
+| 60–70% | 59 | 36 | 10 | 105 | 183 | 20 | 19 | 222 |
+| 70–80% | 8 | 42 | 3 | 53 | 13 | 2 | 0 | 15 |
+| 80–90% | 3 | 5 | 3 | 11 | 1 | 1 | 0 | 2 |
+| 90–100% | 8 | 2 | 5 | 15 | 5 | 2 | 1 | 8 |
+
+- Granite leads every bin from 0 to 60% for both sets: core 77–85%, patchy 60–84%.
+- Temperature leads only the core 70–80% bin (42 of 53 KOs, the cyanobacterial photosynthesis / clock block of R59), and
+  60–70% is split (Granite 56%).

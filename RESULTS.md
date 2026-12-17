@@ -13235,3 +13235,44 @@ and state_functions.txt, which holds the full lists):
   3. nitrogen sources: urea and ntcA in Prochlorococcus, nitrate (eukaryotic NR, nasA) in the cold and coastal states;
   4. heterotroph lifestyle: SAR11 polyamine, DMSP and C1 genes in the open-ocean states; chemotaxis and motility,
      sugars and sulfonates in the coastal states.
+
+## R127. SingleM vs KO-pipeline targets through Granite (R119 step 2): script built, dry run on 203 profiles (2026-12-17; coverage project)
+
+**Status.** The full public Bio-GO-SHIP set (935 libraries) is downloaded and profiled on Morrill (user, 2026-12-17). The
+Mac still holds only the first 203 profiles, so this is a dry run of the script, not the test.
+
+**Script** `scripts/singlem_granite_test.py` → `data/results/singlem_granite/`. Same samples, tiles and model for every
+target set: Granite 32 PCs, ridge with the per-target "cv" penalty, technical part removed as in `main_model.setup`,
+every cruise held out in turn. Targets (CLR, features in ≥ 90% of the samples used):
+- `ko_current`: the paper's genus targets;
+- `ko_prok`: KO-pipeline Bacteria + Archaea genera;
+- `singlem`: SingleM genera;
+- `matched_ko` / `matched_singlem`: the genera prevalent on both sides, CLR over that shared set (paired per-genus R²);
+- states: Hellinger NMF k = 8 on each source's genus shares (genera in ≥ 50%), fractions predicted the same way.
+
+**Dry run** (203 samples, 142 tiles; C13.5 72, I09N 68, I07N 49, P18 10, AMT28 3, AE1319 1). With three cruises
+dominating, held-out skill is negative for every target set, the current one included (median genus R² −0.129). So
+these numbers say nothing about the comparison yet.
+
+| Target | Genera | Pooled explained | Median genus R² |
+|---|---:|---:|---:|
+| ko_current | 429 | −0.179 | −0.129 |
+| ko_prok | 298 | −0.160 | −0.132 |
+| singlem | 20 | −0.275 | −0.260 |
+| matched_ko | 16 | −0.209 | −0.051 |
+| matched_singlem | 16 | −0.252 | −0.158 |
+| states_ko_prok (k = 8) | — | −0.113 | — |
+| states_singlem (k = 8) | — | −0.048 | — |
+
+**What the dry run does show: SingleM sees far fewer genera per sample.**
+
+| | Genera per sample (median) | in ≥ 90% of samples | ≥ 50% | ≥ 25% | Share of reads in the ≥ 50% genera |
+|---|---:|---:|---:|---:|---:|
+| SingleM | 64 | 20 | 53 | 82 | 0.951 |
+| KO pipeline (prokaryotes) | 722 | 298 | 574 | 875 | 0.999 |
+
+SingleM places reads of about 59 single-copy marker genes, so a genus below roughly one marker read per sample drops to
+zero. The KO pipeline maps all reads to a 605 GB reference and keeps the rare tail. The abundant community (95% of
+SingleM coverage) is shared. But per-genus targets shrink from ~300 to ~20 genera at the 90% rule. This matters for the
+R119 bar: "median genus R²" must be compared on the matched genera, not on each side's own set. Options if the long tail
+is needed: targets at family or order rank, a lower prevalence rule, or SingleM's OTU table instead of the taxonomy.

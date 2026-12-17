@@ -13462,8 +13462,8 @@ limit now.
 
 **Database.** Prebuilt Kraken2 + Bracken index of GTDB r226 species representatives (Langmead index zone, AWS; "Latest:
 October 2026 update" table). Entry `k2_gtdb_genome_reps_20250609`: built 2025-06-09, archive 500.9 GB, index 644.0 GB,
-Bracken k-mer distributions for 50, 75, 100, 150, 200, 250 and 300-mers. The same release as SingleM's metapackage
-(r232 is SingleM's; r226 is the newest prebuilt Kraken2 GTDB). The older GTDB r220 build (387 GB archive, 497 GB
+Bracken k-mer distributions for 50, 75, 100, 150, 200, 250 and 300-mers. One GTDB release behind SingleM
+(r232); r226 is the newest prebuilt Kraken2 GTDB index. The older GTDB r220 build (387 GB archive, 497 GB
 index) was not chosen. The index lives in RAM, so profiling needs nodes with more than ~680 GB; the setup job prints
 node memory per partition.
 

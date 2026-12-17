@@ -1,0 +1,17 @@
+test,features,tiles,median_r2_pooled,median_r2_within_cruise,explained_pooled
+genus | cruise: 16S -> 16S,54,187,-1.13691,-0.11418,-2.02718
+genus | cruise: KO -> KO,54,187,-0.83138,-0.11331,-2.04464
+genus | cruise: 16S raw -> KO,54,187,-3.82972,-0.12484,-5.28463
+genus | cruise: 16S + offset -> KO,54,187,-0.89087,-0.12484,-2.13931
+genus | blocks: 16S -> 16S,54,187,-0.0295,-0.04624,-0.03014
+genus | blocks: KO -> KO,54,187,0.01365,-0.04701,-0.10218
+genus | blocks: 16S raw -> KO,54,187,-1.05635,-0.04042,-2.85912
+genus | blocks: 16S + offset -> KO,54,187,-0.05304,-0.05955,-0.07967
+units | cruise: 16S -> 16S,32,187,-1.51514,-0.29806,-1.86614
+units | cruise: KO -> KO,32,187,-1.0908,-0.22272,-1.71798
+units | cruise: 16S raw -> KO,32,187,-3.17404,-0.1781,-5.56827
+units | cruise: 16S + offset -> KO,32,187,-1.05126,-0.1781,-1.71507
+units | blocks: 16S -> 16S,32,187,-0.03942,-0.05661,-0.02915
+units | blocks: KO -> KO,32,187,-0.08508,-0.12352,-0.06498
+units | blocks: 16S raw -> KO,32,187,-1.92863,-0.04428,-4.31537
+units | blocks: 16S + offset -> KO,32,187,-0.07109,-0.0954,-0.05996

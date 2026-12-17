@@ -1,0 +1,22 @@
+Variant: rank order, SingleM source profile, flagged runs kept
+SingleM profiles 935, KO genus samples 935, in main-model set and both: 935
+  by cruise: C13.5/A13.5-2020 249, I09N-2016 239, I07N-2018 235, P18-2016 102, AMT28-2018 62, NH1418-2014 23, AE1319-2013 13, BVAL46-2011 12
+Genera in >= 90%: current 253, KO prokaryote 127, SingleM 18, matched on both 15
+  ko_current        253 genera, 526 tiles: pooled explained 0.069, median genus R2 -0.038 (IQR -0.101-0.137)
+  ko_prok           127 genera, 526 tiles: pooled explained 0.076, median genus R2 0.039 (IQR -0.109-0.273)
+  singlem            18 genera, 526 tiles: pooled explained -0.040, median genus R2 -0.130 (IQR -0.262-0.089)
+  matched_ko         15 genera, 526 tiles: pooled explained -0.014, median genus R2 -0.036 (IQR -0.240-0.071)
+  matched_singlem    15 genera, 526 tiles: pooled explained -0.019, median genus R2 -0.128 (IQR -0.229-0.071)
+  states_ko_prok states: 218 genera in >= 50% of samples
+  states_ko_prok   pooled state explained -0.081; per-state R2 0.23 0.57 -0.23 -0.23 -0.05 -0.06 -0.41 -0.40
+  states_singlem states: 39 genera in >= 50% of samples
+  states_singlem   pooled state explained 0.129; per-state R2 0.11 0.29 0.07 -0.11 -0.05 0.24 -0.09 -0.02
+Matched genera (15): median R2 KO -0.036, SingleM -0.128; median paired difference -0.005 (IQR -0.081 to +0.058); SingleM higher for 6 of 15
+Median genus / state R2 by held-out cruise:
+target       ko_current  ko_prok  matched_ko  matched_singlem  singlem  states_ko_prok  states_singlem
+cruise                                                                                                
+AMT28            -0.037   -0.004      -0.320           -0.525   -0.529          -0.186          -0.339
+C13.5/A13.5      -0.041   -0.029      -0.268           -0.243   -0.234          -0.538           0.052
+I07N             -0.187   -0.315      -0.430           -0.621   -0.662          -0.704          -0.359
+I09N             -0.283   -0.553      -0.647           -0.862   -0.888          -1.557          -0.507
+P18              -0.076    0.050      -0.251           -0.217   -0.179          -0.054          -0.026

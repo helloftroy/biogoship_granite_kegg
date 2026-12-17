@@ -13339,3 +13339,116 @@ P18 is the clearest case: mean CLR difference Marinisoma −1.03 (other cruises 
 −0.31 to +0.26), Actinomarina −0.89 (others −0.21 to −0.45). So SingleM adds per-cruise offsets that a held-out cruise
 cannot learn. This is on top of low-count noise from about 59 markers. Library type does not explain it: P18 is all one
 instrument (OBI_2631, 102), as are C13.5 (249) and I07N (235).
+
+## R128. Quick checks: can SingleM be rescued? (2026-12-17; coverage project)
+
+**Request (user, 2026-12-17).** Try cheap variants of the SingleM targets before moving to another profiler.
+`scripts/singlem_granite_test.py` options: `--rank family|order`, `--source otu`, `--drop-flagged`. Each variant writes to
+`data/results/singlem_granite/<rank>_<source>[_noflag]/`; log `logs/singlem_quick_checks.log`. The `otu` source takes
+read counts (`num_hits`) per taxon from SingleM's OTU table, using each OTU's own taxonomy. That is deeper than the
+condensed profile, and true counts, so the pseudocount is half a read as on the KO side. The flagged runs are the
+8 from `singlem_check.py` (R127). Same 935 samples, 526 tiles (522 without flagged), model as R127.
+
+Matched features (prevalent on both sides, CLR over the shared set), median held-out R²:
+
+| Variant | Features in ≥ 90%, KO / SingleM / both | Matched KO | Matched SingleM | Paired diff, median (IQR) | SingleM higher | Pooled explained, KO / SingleM |
+|---|---|---:|---:|---|---:|---|
+| genus, profile (R127) | 350 / 25 / 17 | 0.183 | −0.140 | −0.116 (−0.417 to +0.111) | 8 / 17 | 0.113 / −0.025 |
+| genus, profile, flagged dropped | 357 / 25 / 17 | 0.201 | −0.096 | −0.110 (−0.382 to +0.103) | 8 / 17 | 0.115 / −0.020 |
+| genus, OTU counts | 350 / 85 / 57 | 0.092 | 0.031 | −0.089 (−0.243 to +0.043) | 20 / 57 | 0.189 / 0.077 |
+| family, profile | 195 / 28 / 22 | 0.020 | −0.070 | −0.034 (−0.160 to +0.067) | 8 / 22 | 0.115 / 0.028 |
+| family, OTU counts | 195 / 78 / 50 | 0.001 | −0.063 | −0.046 (−0.134 to +0.058) | 21 / 50 | 0.031 / −0.027 |
+| order, profile | 127 / 18 / 15 | −0.036 | −0.128 | −0.005 (−0.081 to +0.058) | 6 / 15 | −0.014 / −0.019 |
+
+Each side's own feature set (median R²; pooled explained):
+- genus OTU: SingleM 85 genera 0.070 (pooled 0.084), against KO prokaryote 0.110 (0.203).
+- family profile: SingleM −0.077 (0.002), KO 0.008 (0.039).
+- order profile: SingleM −0.130 (−0.040), KO 0.039 (0.076).
+- family OTU: SingleM −0.025 (−0.026).
+
+NMF states (k = 8), pooled explained, KO / SingleM:
+
+| Variant | KO | SingleM |
+|---|---:|---:|
+| genus profile (R127) | 0.194 | 0.131 |
+| genus profile, flagged dropped | −0.040 | 0.154 |
+| genus OTU | 0.194 | 0.069 |
+| family profile | −0.101 | 0.190 |
+| family OTU | −0.101 | −0.074 |
+| order profile | −0.081 | 0.129 |
+
+**Reading.**
+- **The OTU counts close most of the gap at genus.** Paired difference −0.089 against −0.116; 57 matched genera instead
+  of 17; median 0.031 against KO 0.092. Still 0.06 short of KO, and the bar is 0.02.
+- **Coarser ranks shrink the gap mostly because the KO side loses skill too.** At order, KO's matched median is
+  −0.036. Granite's genus-level signal is not recovered.
+- **Dropping the 8 flagged runs changes nothing** (paired difference −0.110).
+- **The NMF state score is unstable.** The KO states move from 0.194 to −0.040 when 4 tiles are removed (flagged
+  dropped), and between ranks. A single k = 8 NMF fit on ~500 tiles is not a stable yardstick. It needs several seeds
+  and matched states before it can be part of the bar. The per-feature matched R² is stable: KO matched 0.183 → 0.201
+  without the flagged runs.
+
+**Verdict.** No quick variant passes. The best SingleM version (genus, OTU counts) is still 0.06 below the KO pipeline on
+the same genera. Next: a pilot with a whole-read profiler (Kraken2 + Bracken on GTDB, user 2026-12-17).
+
+## R129. 16S amplicons vs KO-pipeline targets through Granite on I07N + I09N (HARMONIZATION.md T1-T7, KO in place of SingleM) (2026-12-17; coverage project)
+
+**Set-up** (`scripts/amplicon_granite_test.py` → `data/results/amplicon_granite/`).
+- **Samples.** 440 samples with a 16S amplicon run and a KO-target metagenome in the main model's set (I07N-2018 227,
+  I09N-2016 213), on 187 tiles. Prokaryotes only on both sides.
+- **Features.** CLR over the features in ≥ 90% of samples on both sides, so both sides have the same columns:
+  - genus: 54 genera, GTDB suffixes dropped;
+  - rank-matched units: 32 units, from a new cut with the KO pooled genus reads as the second side (tau 0.8; 160 units;
+    KO prokaryote genus reads placed in a unit, median 0.876). KO genera named *_X stop at their family.
+- **Targets.** Tile means, with no metagenome technical correction (it is a read-depth term for metagenomes), so both
+  sides are treated alike.
+- **Model.** Granite 32 PCs, ridge with a per-target penalty by inner CV. Two cruises give ~90 tiles each, too few for
+  the main model's 64-component PCA. So scaling and PCA are fitted, without targets, on all Bio-GO-SHIP tiles outside
+  the held-out part (1,215 tiles minus the test).
+
+Two hold-out designs:
+- **cruise:** one cruise held out (T3, two folds; inner CV over 5 latitude blocks of the training cruise);
+- **blocks:** both cruises pooled, 5 latitude blocks held out in turn (inner CV over the other blocks).
+
+The merging test (T6) trains on 16S and scores against KO on the held-out part:
+- "16S raw": 16S CLR as is;
+- "16S + offset": shifted by the per-feature mean KO − 16S difference over the training pairs.
+
+| Test | Features | Median R² pooled | Median R² within cruise | Pooled explained |
+|---|---:|---:|---:|---:|
+| genus, cruise: 16S → 16S | 54 | −1.137 | −0.114 | −2.027 |
+| genus, cruise: KO → KO | 54 | −0.831 | −0.113 | −2.045 |
+| genus, cruise: 16S raw → KO | 54 | −3.830 | −0.125 | −5.285 |
+| genus, cruise: 16S + offset → KO | 54 | −0.891 | −0.125 | −2.139 |
+| genus, blocks: 16S → 16S | 54 | −0.030 | −0.046 | −0.030 |
+| genus, blocks: KO → KO | 54 | 0.014 | −0.047 | −0.102 |
+| genus, blocks: 16S raw → KO | 54 | −1.056 | −0.040 | −2.859 |
+| genus, blocks: 16S + offset → KO | 54 | −0.053 | −0.060 | −0.080 |
+| units, cruise: 16S → 16S | 32 | −1.515 | −0.298 | −1.866 |
+| units, cruise: KO → KO | 32 | −1.091 | −0.223 | −1.718 |
+| units, cruise: 16S raw → KO | 32 | −3.174 | −0.178 | −5.568 |
+| units, cruise: 16S + offset → KO | 32 | −1.051 | −0.178 | −1.715 |
+| units, blocks: 16S → 16S | 32 | −0.039 | −0.057 | −0.029 |
+| units, blocks: KO → KO | 32 | −0.085 | −0.124 | −0.065 |
+| units, blocks: 16S raw → KO | 32 | −1.929 | −0.044 | −4.315 |
+| units, blocks: 16S + offset → KO | 32 | −0.071 | −0.095 | −0.060 |
+
+Per-feature pooled R² (blocks design) is in `feature_r2.csv`. The best KO → KO genera are GCA-002684695 0.470,
+CACNXQ01 0.352, AG-339-G14 0.320 and MGIIa-L3 0.301; 16S → 16S for the same genera: 0.007, −0.361, −0.091, −0.127.
+
+**Reading.**
+1. **This test bed has almost no Granite signal, even for the KO pipeline.** With one cruise held out, every target
+   fails (KO → KO median −0.831), because training on one Indian Ocean cruise does not carry over to the other. With
+   latitude blocks, KO → KO is about zero (genus 0.014, units −0.085). Two cruises and 187 tiles are too few and too
+   alike to rank 16S against KO on Granite skill. Even the full 935-sample set gives modest genus skill (R127: median
+   0.110).
+2. **What it does show: 16S needs the per-feature offset.** Uncorrected 16S used as KO training data is far worse than
+   anything else (genus blocks −1.056; units −1.929), because the 16S / metagenome log-ratio differs by feature (copy
+   number, primers). With the offset learned from the paired training samples, 16S training data scores about the same
+   as KO training data (genus blocks −0.053 against 0.014; units −0.071 against −0.085). The within-cruise columns
+   agree: the offset removes a level, not a pattern.
+3. **Rank-matched units vs genus:** no difference at this power level.
+
+**What would test it properly.** The realistic use is adding a 16S study to the KO-trained model. So: train on the other
+cruises' KO targets plus I07N / I09N as either KO or 16S + offset, and score the I07N / I09N latitude blocks against KO.
+That gives the model its full signal and asks whether 16S-derived data substitute for metagenomes. Not run yet.

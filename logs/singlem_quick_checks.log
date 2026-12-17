@@ -1,0 +1,116 @@
+=== --source otu
+Variant: rank genus, SingleM source otu, flagged runs kept
+SingleM profiles 935, KO genus samples 935, in main-model set and both: 935
+  by cruise: C13.5/A13.5-2020 249, I09N-2016 239, I07N-2018 235, P18-2016 102, AMT28-2018 62, NH1418-2014 23, AE1319-2013 13, BVAL46-2011 12
+Genera in >= 90%: current 429, KO prokaryote 350, SingleM 85, matched on both 57
+  ko_current        429 genera, 526 tiles: pooled explained 0.177, median genus R2 0.064 (IQR -0.073-0.313)
+  ko_prok           350 genera, 526 tiles: pooled explained 0.203, median genus R2 0.110 (IQR -0.072-0.350)
+  singlem            85 genera, 526 tiles: pooled explained 0.084, median genus R2 0.070 (IQR -0.137-0.213)
+  matched_ko         57 genera, 526 tiles: pooled explained 0.189, median genus R2 0.092 (IQR -0.099-0.414)
+  matched_singlem    57 genera, 526 tiles: pooled explained 0.077, median genus R2 0.031 (IQR -0.149-0.181)
+  states_ko_prok states: 727 genera in >= 50% of samples
+  states_ko_prok   pooled state explained 0.194; per-state R2 0.44 0.32 -0.00 -0.09 0.23 0.59 -0.35 -0.11
+  states_singlem states: 260 genera in >= 50% of samples
+  states_singlem   pooled state explained 0.069; per-state R2 0.30 0.39 0.16 -0.01 -0.14 0.07 -0.15 -0.01
+Matched genera (57): median R2 KO 0.092, SingleM 0.031; median paired difference -0.089 (IQR -0.243 to +0.043); SingleM higher for 20 of 57
+Median genus / state R2 by held-out cruise:
+target       ko_current  ko_prok  matched_ko  matched_singlem  singlem  states_ko_prok  states_singlem
+cruise                                                                                                
+AMT28             0.002    0.087       0.081            0.065    0.107           0.004           0.179
+C13.5/A13.5      -0.004    0.018       0.055            0.016   -0.035           0.111          -0.062
+I07N             -0.208   -0.297      -0.455           -0.358   -0.300          -0.727          -0.586
+I09N             -0.440   -0.532      -0.782           -0.776   -0.657          -1.805          -1.197
+P18               0.027    0.111       0.300           -0.155   -0.001          -0.021          -0.274
+=== --rank family
+Variant: rank family, SingleM source profile, flagged runs kept
+SingleM profiles 935, KO genus samples 935, in main-model set and both: 935
+  by cruise: C13.5/A13.5-2020 249, I09N-2016 239, I07N-2018 235, P18-2016 102, AMT28-2018 62, NH1418-2014 23, AE1319-2013 13, BVAL46-2011 12
+Genera in >= 90%: current 315, KO prokaryote 195, SingleM 28, matched on both 22
+  ko_current        315 genera, 526 tiles: pooled explained 0.027, median genus R2 -0.032 (IQR -0.113-0.124)
+  ko_prok           195 genera, 526 tiles: pooled explained 0.039, median genus R2 0.008 (IQR -0.122-0.186)
+  singlem            28 genera, 526 tiles: pooled explained 0.002, median genus R2 -0.077 (IQR -0.250-0.150)
+  matched_ko         22 genera, 526 tiles: pooled explained 0.115, median genus R2 0.020 (IQR -0.051-0.216)
+  matched_singlem    22 genera, 526 tiles: pooled explained 0.028, median genus R2 -0.070 (IQR -0.262-0.206)
+  states_ko_prok states: 353 genera in >= 50% of samples
+  states_ko_prok   pooled state explained -0.101; per-state R2 0.32 -0.16 -0.23 -0.30 -0.11 -0.40 0.29 -0.17
+  states_singlem states: 52 genera in >= 50% of samples
+  states_singlem   pooled state explained 0.190; per-state R2 0.00 0.43 -0.31 0.14 0.65 -0.06 0.20 0.26
+Matched genera (22): median R2 KO 0.020, SingleM -0.070; median paired difference -0.034 (IQR -0.160 to +0.067); SingleM higher for 8 of 22
+Median genus / state R2 by held-out cruise:
+target       ko_current  ko_prok  matched_ko  matched_singlem  singlem  states_ko_prok  states_singlem
+cruise                                                                                                
+AMT28            -0.058   -0.060      -0.184           -0.050   -0.044          -0.333          -0.150
+C13.5/A13.5      -0.086   -0.076      -0.069           -0.145   -0.082          -0.304           0.006
+I07N             -0.218   -0.359      -0.347           -0.450   -0.487          -1.020          -0.078
+I09N             -0.353   -0.663      -0.598           -1.198   -0.758          -1.534          -1.325
+P18              -0.069    0.001       0.019           -0.119   -0.213          -0.526           0.013
+=== --rank order
+Variant: rank order, SingleM source profile, flagged runs kept
+SingleM profiles 935, KO genus samples 935, in main-model set and both: 935
+  by cruise: C13.5/A13.5-2020 249, I09N-2016 239, I07N-2018 235, P18-2016 102, AMT28-2018 62, NH1418-2014 23, AE1319-2013 13, BVAL46-2011 12
+Genera in >= 90%: current 253, KO prokaryote 127, SingleM 18, matched on both 15
+  ko_current        253 genera, 526 tiles: pooled explained 0.069, median genus R2 -0.038 (IQR -0.101-0.137)
+  ko_prok           127 genera, 526 tiles: pooled explained 0.076, median genus R2 0.039 (IQR -0.109-0.273)
+  singlem            18 genera, 526 tiles: pooled explained -0.040, median genus R2 -0.130 (IQR -0.262-0.089)
+  matched_ko         15 genera, 526 tiles: pooled explained -0.014, median genus R2 -0.036 (IQR -0.240-0.071)
+  matched_singlem    15 genera, 526 tiles: pooled explained -0.019, median genus R2 -0.128 (IQR -0.229-0.071)
+  states_ko_prok states: 218 genera in >= 50% of samples
+  states_ko_prok   pooled state explained -0.081; per-state R2 0.23 0.57 -0.23 -0.23 -0.05 -0.06 -0.41 -0.40
+  states_singlem states: 39 genera in >= 50% of samples
+  states_singlem   pooled state explained 0.129; per-state R2 0.11 0.29 0.07 -0.11 -0.05 0.24 -0.09 -0.02
+Matched genera (15): median R2 KO -0.036, SingleM -0.128; median paired difference -0.005 (IQR -0.081 to +0.058); SingleM higher for 6 of 15
+Median genus / state R2 by held-out cruise:
+target       ko_current  ko_prok  matched_ko  matched_singlem  singlem  states_ko_prok  states_singlem
+cruise                                                                                                
+AMT28            -0.037   -0.004      -0.320           -0.525   -0.529          -0.186          -0.339
+C13.5/A13.5      -0.041   -0.029      -0.268           -0.243   -0.234          -0.538           0.052
+I07N             -0.187   -0.315      -0.430           -0.621   -0.662          -0.704          -0.359
+I09N             -0.283   -0.553      -0.647           -0.862   -0.888          -1.557          -0.507
+P18              -0.076    0.050      -0.251           -0.217   -0.179          -0.054          -0.026
+=== --drop-flagged
+Variant: rank genus, SingleM source profile, flagged runs dropped
+Leaving out 8 flagged runs: SRR12479875, SRR12479891, SRR12479946, SRR12479993, SRR12480120, SRR12480121, SRR12480178, SRR13122181
+SingleM profiles 927, KO genus samples 935, in main-model set and both: 927
+  by cruise: C13.5/A13.5-2020 248, I09N-2016 238, I07N-2018 232, P18-2016 99, AMT28-2018 62, NH1418-2014 23, AE1319-2013 13, BVAL46-2011 12
+Genera in >= 90%: current 429, KO prokaryote 357, SingleM 25, matched on both 17
+  ko_current        429 genera, 522 tiles: pooled explained 0.180, median genus R2 0.071 (IQR -0.070-0.320)
+  ko_prok           357 genera, 522 tiles: pooled explained 0.205, median genus R2 0.107 (IQR -0.075-0.352)
+  singlem            25 genera, 522 tiles: pooled explained 0.032, median genus R2 -0.071 (IQR -0.144-0.083)
+  matched_ko         17 genera, 522 tiles: pooled explained 0.115, median genus R2 0.201 (IQR -0.088-0.329)
+  matched_singlem    17 genera, 522 tiles: pooled explained -0.020, median genus R2 -0.096 (IQR -0.171--0.052)
+  states_ko_prok states: 730 genera in >= 50% of samples
+  states_ko_prok   pooled state explained -0.040; per-state R2 0.15 0.41 -0.07 -0.14 0.15 -0.32 -0.09 -0.22
+  states_singlem states: 74 genera in >= 50% of samples
+  states_singlem   pooled state explained 0.154; per-state R2 -0.22 0.54 0.25 -0.07 0.42 0.24 -0.09 0.39
+Matched genera (17): median R2 KO 0.201, SingleM -0.096; median paired difference -0.110 (IQR -0.382 to +0.103); SingleM higher for 8 of 17
+Median genus / state R2 by held-out cruise:
+target       ko_current  ko_prok  matched_ko  matched_singlem  singlem  states_ko_prok  states_singlem
+cruise                                                                                                
+AMT28             0.013    0.088       0.325            0.005    0.057          -0.111           0.136
+C13.5/A13.5      -0.004    0.015      -0.002           -0.033   -0.034          -0.400           0.184
+I07N             -0.204   -0.297      -0.338           -0.211   -0.319          -0.512          -0.593
+I09N             -0.448   -0.512      -0.649           -0.643   -0.933          -1.409          -2.055
+P18               0.049    0.128       0.101           -0.518   -0.252          -0.531          -0.052
+=== --rank family --source otu
+Variant: rank family, SingleM source otu, flagged runs kept
+SingleM profiles 935, KO genus samples 935, in main-model set and both: 935
+  by cruise: C13.5/A13.5-2020 249, I09N-2016 239, I07N-2018 235, P18-2016 102, AMT28-2018 62, NH1418-2014 23, AE1319-2013 13, BVAL46-2011 12
+Genera in >= 90%: current 315, KO prokaryote 195, SingleM 78, matched on both 50
+  ko_current        315 genera, 526 tiles: pooled explained 0.027, median genus R2 -0.032 (IQR -0.113-0.124)
+  ko_prok           195 genera, 526 tiles: pooled explained 0.039, median genus R2 0.008 (IQR -0.122-0.186)
+  singlem            78 genera, 526 tiles: pooled explained -0.026, median genus R2 -0.025 (IQR -0.144-0.126)
+  matched_ko         50 genera, 526 tiles: pooled explained 0.031, median genus R2 0.001 (IQR -0.129-0.210)
+  matched_singlem    50 genera, 526 tiles: pooled explained -0.027, median genus R2 -0.063 (IQR -0.170-0.152)
+  states_ko_prok states: 353 genera in >= 50% of samples
+  states_ko_prok   pooled state explained -0.101; per-state R2 0.32 -0.16 -0.23 -0.30 -0.11 -0.40 0.29 -0.17
+  states_singlem states: 213 genera in >= 50% of samples
+  states_singlem   pooled state explained -0.074; per-state R2 -0.19 -0.11 0.11 -0.20 0.02 -0.34 0.12 0.30
+Matched genera (50): median R2 KO 0.001, SingleM -0.063; median paired difference -0.046 (IQR -0.134 to +0.058); SingleM higher for 21 of 50
+Median genus / state R2 by held-out cruise:
+target       ko_current  ko_prok  matched_ko  matched_singlem  singlem  states_ko_prok  states_singlem
+cruise                                                                                                
+AMT28            -0.058   -0.060      -0.114           -0.126   -0.067          -0.333          -0.147
+C13.5/A13.5      -0.086   -0.076      -0.065           -0.054   -0.075          -0.304          -0.054
+I07N             -0.218   -0.359      -0.362           -0.412   -0.315          -1.020          -0.884
+I09N             -0.353   -0.663      -0.989           -0.648   -0.506          -1.534          -2.464
+P18              -0.069    0.001      -0.052           -0.142   -0.133          -0.526          -0.231

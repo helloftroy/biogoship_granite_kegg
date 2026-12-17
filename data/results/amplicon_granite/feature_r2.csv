@@ -1,0 +1,689 @@
+test,feature,r2_pooled,r2_within
+genus | cruise: 16S -> 16S,AAA300-D14,-0.15793,-0.00887
+genus | cruise: 16S -> 16S,AG-339-G14,-0.20902,0.03324
+genus | cruise: 16S -> 16S,Actinomarina,-1.5738,0.00085
+genus | cruise: 16S -> 16S,CACIIZ01,-4.18792,-2.41527
+genus | cruise: 16S -> 16S,CACIJG01,-0.03993,-0.02252
+genus | cruise: 16S -> 16S,CACLCV01,-1.05446,-0.03603
+genus | cruise: 16S -> 16S,CACNXK01,-2.9122,-0.86746
+genus | cruise: 16S -> 16S,CACNXQ01,-1.16314,-0.05266
+genus | cruise: 16S -> 16S,CACNYO01,-1.6672,-0.00595
+genus | cruise: 16S -> 16S,GCA-002684695,-5.95188,-2.50868
+genus | cruise: 16S -> 16S,GCA-002690875,-0.49776,-0.01307
+genus | cruise: 16S -> 16S,GCA-002700125,-3.76181,-0.88487
+genus | cruise: 16S -> 16S,GCA-002701455,-2.68541,-0.37621
+genus | cruise: 16S -> 16S,GCA-002704185,-0.56557,-0.01317
+genus | cruise: 16S -> 16S,GCA-002708715,-6.04323,-1.55705
+genus | cruise: 16S -> 16S,GCA-002715585,-1.37998,-0.04488
+genus | cruise: 16S -> 16S,GCA-002727735,-5.47078,-2.90826
+genus | cruise: 16S -> 16S,GCA-2716345,-0.92351,0.00041
+genus | cruise: 16S -> 16S,GCA-2862225,-0.00028,-0.00023
+genus | cruise: 16S -> 16S,GCA-2862585,-0.61216,-0.58183
+genus | cruise: 16S -> 16S,GCA-2862715,-0.68826,-0.12736
+genus | cruise: 16S -> 16S,HIMB11,-0.88733,-0.05085
+genus | cruise: 16S -> 16S,HIMB114,-1.79943,-1.1224
+genus | cruise: 16S -> 16S,JCVI-SCAAA005,-1.95231,-0.35179
+genus | cruise: 16S -> 16S,Luminiphilus,-2.07129,-0.02554
+genus | cruise: 16S -> 16S,MED-G09,-1.82485,-0.01452
+genus | cruise: 16S -> 16S,MED-G10,-0.45312,-0.10101
+genus | cruise: 16S -> 16S,MED-G13,-0.40264,-0.16386
+genus | cruise: 16S -> 16S,MED-G16,-0.24963,-0.14611
+genus | cruise: 16S -> 16S,MED-G82,0.01475,0.04563
+genus | cruise: 16S -> 16S,MGIIa-L2,-0.28224,-0.29429
+genus | cruise: 16S -> 16S,MGIIa-L3,-1.63975,-0.51501
+genus | cruise: 16S -> 16S,MGIIb-N1,-1.02303,-0.02482
+genus | cruise: 16S -> 16S,MS024-2A,0.01452,0.01083
+genus | cruise: 16S -> 16S,Marinisoma,-0.54867,-0.013
+genus | cruise: 16S -> 16S,Marisimplicoccus,-1.17915,0.16897
+genus | cruise: 16S -> 16S,Pelagibacter,-2.70454,0.05697
+genus | cruise: 16S -> 16S,Polaribacter,-1.11067,-0.38335
+genus | cruise: 16S -> 16S,Poseidonia,-0.33402,-0.20982
+genus | cruise: 16S -> 16S,Prochlorococcus,-8.3003,-1.55696
+genus | cruise: 16S -> 16S,TMED112,-5.92573,-1.99973
+genus | cruise: 16S -> 16S,TMED144,-2.14422,-0.73747
+genus | cruise: 16S -> 16S,TMED54,-5.61047,-1.97736
+genus | cruise: 16S -> 16S,TMED80,-2.27643,-0.32391
+genus | cruise: 16S -> 16S,TMED96,-0.40571,-0.01957
+genus | cruise: 16S -> 16S,UBA1014,-2.39102,-1.04145
+genus | cruise: 16S -> 16S,UBA11663,-0.32114,-0.09083
+genus | cruise: 16S -> 16S,UBA4421,-0.34538,-0.14853
+genus | cruise: 16S -> 16S,UBA5951,-0.04288,-0.03481
+genus | cruise: 16S -> 16S,UBA724,-3.33544,-1.24822
+genus | cruise: 16S -> 16S,UBA7377,-0.50613,0.05194
+genus | cruise: 16S -> 16S,UBA8309,-3.76871,-1.15995
+genus | cruise: 16S -> 16S,UBA8316,-0.54327,-0.03704
+genus | cruise: 16S -> 16S,Vibrio,-4.26733,-4.05131
+genus | cruise: KO -> KO,AAA300-D14,-0.7326,0.04513
+genus | cruise: KO -> KO,AG-339-G14,-0.42382,-0.11973
+genus | cruise: KO -> KO,Actinomarina,-1.67864,-0.0498
+genus | cruise: KO -> KO,CACIIZ01,-3.76284,-2.18169
+genus | cruise: KO -> KO,CACIJG01,-0.2426,-0.11058
+genus | cruise: KO -> KO,CACLCV01,-0.14989,0.06742
+genus | cruise: KO -> KO,CACNXK01,-1.21463,-0.28856
+genus | cruise: KO -> KO,CACNXQ01,-0.91706,-0.11604
+genus | cruise: KO -> KO,CACNYO01,-4.05007,-0.32666
+genus | cruise: KO -> KO,GCA-002684695,-4.77515,-2.5416
+genus | cruise: KO -> KO,GCA-002690875,-0.60393,-0.09372
+genus | cruise: KO -> KO,GCA-002700125,-3.88923,-0.87889
+genus | cruise: KO -> KO,GCA-002701455,-1.27529,-0.06679
+genus | cruise: KO -> KO,GCA-002704185,-0.11996,0.00012
+genus | cruise: KO -> KO,GCA-002708715,-2.12746,5e-05
+genus | cruise: KO -> KO,GCA-002715585,-1.36556,-0.02076
+genus | cruise: KO -> KO,GCA-002727735,-4.13258,-1.56132
+genus | cruise: KO -> KO,GCA-2716345,-0.67569,-0.04333
+genus | cruise: KO -> KO,GCA-2862225,-1.62519,-1.25978
+genus | cruise: KO -> KO,GCA-2862585,-0.67792,-0.07282
+genus | cruise: KO -> KO,GCA-2862715,-0.46579,0.01747
+genus | cruise: KO -> KO,HIMB11,0.0056,0.00701
+genus | cruise: KO -> KO,HIMB114,-3.58555,-1.50785
+genus | cruise: KO -> KO,JCVI-SCAAA005,-2.30251,-0.72965
+genus | cruise: KO -> KO,Luminiphilus,-1.66974,-0.49114
+genus | cruise: KO -> KO,MED-G09,-1.71942,-0.00343
+genus | cruise: KO -> KO,MED-G10,-1.03184,-0.49425
+genus | cruise: KO -> KO,MED-G13,-0.24227,0.03039
+genus | cruise: KO -> KO,MED-G16,-0.33815,0.02051
+genus | cruise: KO -> KO,MED-G82,-0.04921,-0.00854
+genus | cruise: KO -> KO,MGIIa-L2,-0.7457,-0.34418
+genus | cruise: KO -> KO,MGIIa-L3,-0.39559,-0.02377
+genus | cruise: KO -> KO,MGIIb-N1,-1.1834,-0.10603
+genus | cruise: KO -> KO,MS024-2A,-0.30549,-0.27537
+genus | cruise: KO -> KO,Marinisoma,-1.92755,-0.6724
+genus | cruise: KO -> KO,Marisimplicoccus,-0.01348,0.10049
+genus | cruise: KO -> KO,Pelagibacter,-0.38396,0.10481
+genus | cruise: KO -> KO,Polaribacter,-0.26489,0.0226
+genus | cruise: KO -> KO,Poseidonia,-0.25527,-0.0145
+genus | cruise: KO -> KO,Prochlorococcus,-0.579,-0.02067
+genus | cruise: KO -> KO,TMED112,-4.6449,-1.40948
+genus | cruise: KO -> KO,TMED144,-2.71522,-0.64647
+genus | cruise: KO -> KO,TMED54,-1.3499,-0.74693
+genus | cruise: KO -> KO,TMED80,-1.9177,-0.50259
+genus | cruise: KO -> KO,TMED96,-0.56999,-0.46602
+genus | cruise: KO -> KO,UBA1014,-3.38828,-1.08563
+genus | cruise: KO -> KO,UBA11663,-0.57546,-0.10759
+genus | cruise: KO -> KO,UBA4421,0.06374,0.03722
+genus | cruise: KO -> KO,UBA5951,-0.04917,-0.03741
+genus | cruise: KO -> KO,UBA724,-1.88586,-0.51637
+genus | cruise: KO -> KO,UBA7377,-0.68164,-0.16558
+genus | cruise: KO -> KO,UBA8309,-2.77535,-0.39417
+genus | cruise: KO -> KO,UBA8316,-0.33972,-0.26705
+genus | cruise: KO -> KO,Vibrio,-4.92688,-9.68379
+genus | cruise: 16S raw -> KO,AAA300-D14,-5.09927,0.11659
+genus | cruise: 16S raw -> KO,AG-339-G14,-1.37692,0.1012
+genus | cruise: 16S raw -> KO,Actinomarina,-9.80469,0.00036
+genus | cruise: 16S raw -> KO,CACIIZ01,-12.18667,-6.60461
+genus | cruise: 16S raw -> KO,CACIJG01,-0.44401,-0.0288
+genus | cruise: 16S raw -> KO,CACLCV01,-12.08069,0.04714
+genus | cruise: 16S raw -> KO,CACNXK01,-1.55092,-0.60815
+genus | cruise: 16S raw -> KO,CACNXQ01,-0.97627,-0.01272
+genus | cruise: 16S raw -> KO,CACNYO01,-3.93815,0.00143
+genus | cruise: 16S raw -> KO,GCA-002684695,-14.45841,-5.01769
+genus | cruise: 16S raw -> KO,GCA-002690875,-4.45138,-0.02912
+genus | cruise: 16S raw -> KO,GCA-002700125,-5.88709,-1.21716
+genus | cruise: 16S raw -> KO,GCA-002701455,-21.80159,-0.58103
+genus | cruise: 16S raw -> KO,GCA-002704185,-0.69207,-0.03375
+genus | cruise: 16S raw -> KO,GCA-002708715,-6.38695,-1.10826
+genus | cruise: 16S raw -> KO,GCA-002715585,-1.06824,-0.03891
+genus | cruise: 16S raw -> KO,GCA-002727735,-4.676,-3.1593
+genus | cruise: 16S raw -> KO,GCA-2716345,-0.56026,0.00031
+genus | cruise: 16S raw -> KO,GCA-2862225,-0.00033,-6e-05
+genus | cruise: 16S raw -> KO,GCA-2862585,-12.56514,-0.48653
+genus | cruise: 16S raw -> KO,GCA-2862715,-2.02273,-0.1184
+genus | cruise: 16S raw -> KO,HIMB11,-43.57853,0.01207
+genus | cruise: 16S raw -> KO,HIMB114,-2.66507,-0.71869
+genus | cruise: 16S raw -> KO,JCVI-SCAAA005,-2.32283,-0.26648
+genus | cruise: 16S raw -> KO,Luminiphilus,-1.67893,0.00809
+genus | cruise: 16S raw -> KO,MED-G09,-4.98535,-0.01927
+genus | cruise: 16S raw -> KO,MED-G10,-2.30321,-0.23837
+genus | cruise: 16S raw -> KO,MED-G13,-3.72128,-0.10068
+genus | cruise: 16S raw -> KO,MED-G16,-2.24965,-0.13128
+genus | cruise: 16S raw -> KO,MED-G82,-2.87699,0.0111
+genus | cruise: 16S raw -> KO,MGIIa-L2,-0.32129,-0.19569
+genus | cruise: 16S raw -> KO,MGIIa-L3,-4.1937,-0.06793
+genus | cruise: 16S raw -> KO,MGIIb-N1,-2.28979,-0.02686
+genus | cruise: 16S raw -> KO,MS024-2A,-0.94404,-0.05214
+genus | cruise: 16S raw -> KO,Marinisoma,-22.42616,-0.04998
+genus | cruise: 16S raw -> KO,Marisimplicoccus,-1.93495,-0.51459
+genus | cruise: 16S raw -> KO,Pelagibacter,-11.4986,-0.05913
+genus | cruise: 16S raw -> KO,Polaribacter,-29.25022,-1.33724
+genus | cruise: 16S raw -> KO,Poseidonia,-0.50747,-0.16854
+genus | cruise: 16S raw -> KO,Prochlorococcus,-6.87991,-0.75376
+genus | cruise: 16S raw -> KO,TMED112,-4.95856,-2.90042
+genus | cruise: 16S raw -> KO,TMED144,-2.26319,-0.63233
+genus | cruise: 16S raw -> KO,TMED54,-18.07871,-0.87602
+genus | cruise: 16S raw -> KO,TMED80,-4.41928,-0.17151
+genus | cruise: 16S raw -> KO,TMED96,-0.5425,-0.26549
+genus | cruise: 16S raw -> KO,UBA1014,-6.02904,-1.34464
+genus | cruise: 16S raw -> KO,UBA11663,-0.17345,-0.06313
+genus | cruise: 16S raw -> KO,UBA4421,-4.32792,-0.09105
+genus | cruise: 16S raw -> KO,UBA5951,-1.19255,0.01502
+genus | cruise: 16S raw -> KO,UBA724,-5.74582,-2.46351
+genus | cruise: 16S raw -> KO,UBA7377,-3.24541,0.13656
+genus | cruise: 16S raw -> KO,UBA8309,-1.14259,-0.40907
+genus | cruise: 16S raw -> KO,UBA8316,-7.92987,-0.50183
+genus | cruise: 16S raw -> KO,Vibrio,-4.96253,-2.76568
+genus | cruise: 16S + offset -> KO,AAA300-D14,-0.86497,0.11659
+genus | cruise: 16S + offset -> KO,AG-339-G14,0.00392,0.1012
+genus | cruise: 16S + offset -> KO,Actinomarina,-1.04266,0.00036
+genus | cruise: 16S + offset -> KO,CACIIZ01,-6.43363,-6.60461
+genus | cruise: 16S + offset -> KO,CACIJG01,-0.09367,-0.0288
+genus | cruise: 16S + offset -> KO,CACLCV01,-0.63672,0.04714
+genus | cruise: 16S + offset -> KO,CACNXK01,-2.24213,-0.60815
+genus | cruise: 16S + offset -> KO,CACNXQ01,-0.91677,-0.01272
+genus | cruise: 16S + offset -> KO,CACNYO01,-2.72816,0.00143
+genus | cruise: 16S + offset -> KO,GCA-002684695,-8.31121,-5.01769
+genus | cruise: 16S + offset -> KO,GCA-002690875,-0.70107,-0.02912
+genus | cruise: 16S + offset -> KO,GCA-002700125,-4.35592,-1.21716
+genus | cruise: 16S + offset -> KO,GCA-002701455,-3.78872,-0.58103
+genus | cruise: 16S + offset -> KO,GCA-002704185,-0.28327,-0.03375
+genus | cruise: 16S + offset -> KO,GCA-002708715,-5.23037,-1.10826
+genus | cruise: 16S + offset -> KO,GCA-002715585,-1.27963,-0.03891
+genus | cruise: 16S + offset -> KO,GCA-002727735,-5.86512,-3.1593
+genus | cruise: 16S + offset -> KO,GCA-2716345,-0.77233,0.00031
+genus | cruise: 16S + offset -> KO,GCA-2862225,-6e-05,-6e-05
+genus | cruise: 16S + offset -> KO,GCA-2862585,-0.58561,-0.48653
+genus | cruise: 16S + offset -> KO,GCA-2862715,-0.80303,-0.1184
+genus | cruise: 16S + offset -> KO,HIMB11,-0.04984,0.01207
+genus | cruise: 16S + offset -> KO,HIMB114,-2.38535,-0.71869
+genus | cruise: 16S + offset -> KO,JCVI-SCAAA005,-1.9304,-0.26648
+genus | cruise: 16S + offset -> KO,Luminiphilus,-1.45035,0.00809
+genus | cruise: 16S + offset -> KO,MED-G09,-1.57836,-0.01927
+genus | cruise: 16S + offset -> KO,MED-G10,-0.78596,-0.23837
+genus | cruise: 16S + offset -> KO,MED-G13,-0.47872,-0.10068
+genus | cruise: 16S + offset -> KO,MED-G16,-0.32202,-0.13128
+genus | cruise: 16S + offset -> KO,MED-G82,-0.11263,0.0111
+genus | cruise: 16S + offset -> KO,MGIIa-L2,-0.47714,-0.19569
+genus | cruise: 16S + offset -> KO,MGIIa-L3,-0.66589,-0.06793
+genus | cruise: 16S + offset -> KO,MGIIb-N1,-1.07957,-0.02686
+genus | cruise: 16S + offset -> KO,MS024-2A,-0.03584,-0.05214
+genus | cruise: 16S + offset -> KO,Marinisoma,-0.50771,-0.04998
+genus | cruise: 16S + offset -> KO,Marisimplicoccus,-2.67541,-0.51459
+genus | cruise: 16S + offset -> KO,Pelagibacter,-0.58219,-0.05913
+genus | cruise: 16S + offset -> KO,Polaribacter,-1.96947,-1.33724
+genus | cruise: 16S + offset -> KO,Poseidonia,-0.31286,-0.16854
+genus | cruise: 16S + offset -> KO,Prochlorococcus,-0.95988,-0.75376
+genus | cruise: 16S + offset -> KO,TMED112,-8.21198,-2.90042
+genus | cruise: 16S + offset -> KO,TMED144,-3.20165,-0.63233
+genus | cruise: 16S + offset -> KO,TMED54,-2.12329,-0.87602
+genus | cruise: 16S + offset -> KO,TMED80,-1.68532,-0.17151
+genus | cruise: 16S + offset -> KO,TMED96,-0.28401,-0.26549
+genus | cruise: 16S + offset -> KO,UBA1014,-4.32152,-1.34464
+genus | cruise: 16S + offset -> KO,UBA11663,-0.57328,-0.06313
+genus | cruise: 16S + offset -> KO,UBA4421,-0.29936,-0.09105
+genus | cruise: 16S + offset -> KO,UBA5951,0.00997,0.01502
+genus | cruise: 16S + offset -> KO,UBA724,-6.47081,-2.46351
+genus | cruise: 16S + offset -> KO,UBA7377,-0.48344,0.13656
+genus | cruise: 16S + offset -> KO,UBA8309,-2.56147,-0.40907
+genus | cruise: 16S + offset -> KO,UBA8316,-0.81246,-0.50183
+genus | cruise: 16S + offset -> KO,Vibrio,-3.91617,-2.76568
+genus | blocks: 16S -> 16S,AAA300-D14,-0.06938,-0.06484
+genus | blocks: 16S -> 16S,AG-339-G14,-0.09102,-0.07537
+genus | blocks: 16S -> 16S,Actinomarina,-0.10726,-0.10238
+genus | blocks: 16S -> 16S,CACIIZ01,-0.06686,-0.22369
+genus | blocks: 16S -> 16S,CACIJG01,-0.02872,-0.02441
+genus | blocks: 16S -> 16S,CACLCV01,-0.07298,-0.09074
+genus | blocks: 16S -> 16S,CACNXK01,0.0886,-0.08293
+genus | blocks: 16S -> 16S,CACNXQ01,-0.36065,-0.86222
+genus | blocks: 16S -> 16S,CACNYO01,-0.16736,-0.1071
+genus | blocks: 16S -> 16S,GCA-002684695,0.00673,-0.18552
+genus | blocks: 16S -> 16S,GCA-002690875,-0.25239,-0.16818
+genus | blocks: 16S -> 16S,GCA-002700125,0.18706,-0.1249
+genus | blocks: 16S -> 16S,GCA-002701455,-0.05135,-0.05995
+genus | blocks: 16S -> 16S,GCA-002704185,-0.05956,-0.03494
+genus | blocks: 16S -> 16S,GCA-002708715,0.22626,-0.02327
+genus | blocks: 16S -> 16S,GCA-002715585,0.15134,-0.03092
+genus | blocks: 16S -> 16S,GCA-002727735,0.05034,-0.02528
+genus | blocks: 16S -> 16S,GCA-2716345,-0.26439,-0.27158
+genus | blocks: 16S -> 16S,GCA-2862225,-0.03027,-0.02531
+genus | blocks: 16S -> 16S,GCA-2862585,-0.02041,-0.01865
+genus | blocks: 16S -> 16S,GCA-2862715,-0.06152,-0.0467
+genus | blocks: 16S -> 16S,HIMB11,0.10376,-0.09781
+genus | blocks: 16S -> 16S,HIMB114,0.22972,0.1026
+genus | blocks: 16S -> 16S,JCVI-SCAAA005,0.13688,-0.01366
+genus | blocks: 16S -> 16S,Luminiphilus,0.09456,-0.07783
+genus | blocks: 16S -> 16S,MED-G09,-0.1029,-0.19571
+genus | blocks: 16S -> 16S,MED-G10,-0.0318,-0.00405
+genus | blocks: 16S -> 16S,MED-G13,0.09573,0.08182
+genus | blocks: 16S -> 16S,MED-G16,-0.04737,-0.04577
+genus | blocks: 16S -> 16S,MED-G82,0.07336,0.06081
+genus | blocks: 16S -> 16S,MGIIa-L2,0.10463,0.08252
+genus | blocks: 16S -> 16S,MGIIa-L3,-0.12716,-0.11403
+genus | blocks: 16S -> 16S,MGIIb-N1,0.09451,-0.00086
+genus | blocks: 16S -> 16S,MS024-2A,0.11858,0.03223
+genus | blocks: 16S -> 16S,Marinisoma,-0.24377,-0.31773
+genus | blocks: 16S -> 16S,Marisimplicoccus,0.18973,0.19075
+genus | blocks: 16S -> 16S,Pelagibacter,-0.2341,-0.11929
+genus | blocks: 16S -> 16S,Polaribacter,-0.14263,-0.1978
+genus | blocks: 16S -> 16S,Poseidonia,-0.13752,-0.11692
+genus | blocks: 16S -> 16S,Prochlorococcus,0.02197,0.00961
+genus | blocks: 16S -> 16S,TMED112,0.00869,-0.02619
+genus | blocks: 16S -> 16S,TMED144,-0.17746,-0.17642
+genus | blocks: 16S -> 16S,TMED54,0.03483,-0.16303
+genus | blocks: 16S -> 16S,TMED80,0.23075,-0.02806
+genus | blocks: 16S -> 16S,TMED96,0.11178,-0.01302
+genus | blocks: 16S -> 16S,UBA1014,0.09703,0.06989
+genus | blocks: 16S -> 16S,UBA11663,-0.05967,-0.03841
+genus | blocks: 16S -> 16S,UBA4421,0.16355,0.1312
+genus | blocks: 16S -> 16S,UBA5951,-0.03052,-0.03065
+genus | blocks: 16S -> 16S,UBA724,-0.09083,-0.07063
+genus | blocks: 16S -> 16S,UBA7377,0.32242,0.1797
+genus | blocks: 16S -> 16S,UBA8309,-0.36338,-0.90359
+genus | blocks: 16S -> 16S,UBA8316,0.21978,0.01714
+genus | blocks: 16S -> 16S,Vibrio,-0.38084,-1.35661
+genus | blocks: KO -> KO,AAA300-D14,0.10703,0.10254
+genus | blocks: KO -> KO,AG-339-G14,0.32013,0.32622
+genus | blocks: KO -> KO,Actinomarina,-0.07436,-0.04203
+genus | blocks: KO -> KO,CACIIZ01,0.09527,-0.34029
+genus | blocks: KO -> KO,CACIJG01,-0.01111,-0.00889
+genus | blocks: KO -> KO,CACLCV01,0.08057,0.05073
+genus | blocks: KO -> KO,CACNXK01,0.08857,-0.03452
+genus | blocks: KO -> KO,CACNXQ01,0.35198,0.14132
+genus | blocks: KO -> KO,CACNYO01,-0.20092,-0.28617
+genus | blocks: KO -> KO,GCA-002684695,0.4704,0.1375
+genus | blocks: KO -> KO,GCA-002690875,-0.71092,-0.33546
+genus | blocks: KO -> KO,GCA-002700125,0.26365,-0.27896
+genus | blocks: KO -> KO,GCA-002701455,-0.10558,-0.11104
+genus | blocks: KO -> KO,GCA-002704185,-0.00429,0.03472
+genus | blocks: KO -> KO,GCA-002708715,0.24396,-0.01637
+genus | blocks: KO -> KO,GCA-002715585,0.25071,0.10477
+genus | blocks: KO -> KO,GCA-002727735,0.1098,0.00173
+genus | blocks: KO -> KO,GCA-2716345,-0.4231,-0.44804
+genus | blocks: KO -> KO,GCA-2862225,-0.11014,-0.10295
+genus | blocks: KO -> KO,GCA-2862585,-0.07983,-0.06457
+genus | blocks: KO -> KO,GCA-2862715,0.02593,0.02014
+genus | blocks: KO -> KO,HIMB11,0.12315,0.11736
+genus | blocks: KO -> KO,HIMB114,0.16339,-0.25226
+genus | blocks: KO -> KO,JCVI-SCAAA005,0.24489,0.17746
+genus | blocks: KO -> KO,Luminiphilus,0.21544,-0.09627
+genus | blocks: KO -> KO,MED-G09,-0.30073,-0.29006
+genus | blocks: KO -> KO,MED-G10,-2.33127,-2.36092
+genus | blocks: KO -> KO,MED-G13,-0.09973,-0.09474
+genus | blocks: KO -> KO,MED-G16,0.07011,0.037
+genus | blocks: KO -> KO,MED-G82,-0.12738,-0.1441
+genus | blocks: KO -> KO,MGIIa-L2,-0.22174,-0.17469
+genus | blocks: KO -> KO,MGIIa-L3,0.30113,0.26584
+genus | blocks: KO -> KO,MGIIb-N1,-0.40162,-0.56666
+genus | blocks: KO -> KO,MS024-2A,-0.12306,-0.13853
+genus | blocks: KO -> KO,Marinisoma,-0.25633,-0.29172
+genus | blocks: KO -> KO,Marisimplicoccus,0.05769,0.05377
+genus | blocks: KO -> KO,Pelagibacter,0.07925,0.12719
+genus | blocks: KO -> KO,Polaribacter,0.06533,-0.00498
+genus | blocks: KO -> KO,Poseidonia,-0.13388,-0.11001
+genus | blocks: KO -> KO,Prochlorococcus,0.02859,-0.00837
+genus | blocks: KO -> KO,TMED112,-0.02287,-0.03685
+genus | blocks: KO -> KO,TMED144,-0.08264,-0.07679
+genus | blocks: KO -> KO,TMED54,-0.10663,-0.08944
+genus | blocks: KO -> KO,TMED80,0.18347,-0.01137
+genus | blocks: KO -> KO,TMED96,-0.03108,-0.08789
+genus | blocks: KO -> KO,UBA1014,-0.31186,-0.67083
+genus | blocks: KO -> KO,UBA11663,0.1793,0.03696
+genus | blocks: KO -> KO,UBA4421,0.12642,0.09726
+genus | blocks: KO -> KO,UBA5951,0.00138,-0.00052
+genus | blocks: KO -> KO,UBA724,-0.19242,-0.16062
+genus | blocks: KO -> KO,UBA7377,0.23543,0.08169
+genus | blocks: KO -> KO,UBA8309,0.23105,-0.05199
+genus | blocks: KO -> KO,UBA8316,-0.10654,-0.12626
+genus | blocks: KO -> KO,Vibrio,-0.87846,-2.29051
+genus | blocks: 16S raw -> KO,AAA300-D14,-7.3806,-0.07317
+genus | blocks: 16S raw -> KO,AG-339-G14,-1.87152,-0.02716
+genus | blocks: 16S raw -> KO,Actinomarina,-14.71951,-0.10185
+genus | blocks: 16S raw -> KO,CACIIZ01,-0.81547,-0.67715
+genus | blocks: 16S raw -> KO,CACIJG01,-0.48894,-0.00853
+genus | blocks: 16S raw -> KO,CACLCV01,-6.0773,-0.0983
+genus | blocks: 16S raw -> KO,CACNXK01,-0.16944,-0.05148
+genus | blocks: 16S raw -> KO,CACNXQ01,-1.5561,0.02417
+genus | blocks: 16S raw -> KO,CACNYO01,-5.76696,-0.13184
+genus | blocks: 16S raw -> KO,GCA-002684695,-1.18274,-0.17574
+genus | blocks: 16S raw -> KO,GCA-002690875,-4.98304,-0.14842
+genus | blocks: 16S raw -> KO,GCA-002700125,-0.0162,-0.23328
+genus | blocks: 16S raw -> KO,GCA-002701455,-10.88472,-0.0827
+genus | blocks: 16S raw -> KO,GCA-002704185,-0.2313,-0.01748
+genus | blocks: 16S raw -> KO,GCA-002708715,-0.27147,-0.04467
+genus | blocks: 16S raw -> KO,GCA-002715585,-0.95683,-0.02063
+genus | blocks: 16S raw -> KO,GCA-002727735,0.07326,-0.00725
+genus | blocks: 16S raw -> KO,GCA-2716345,-0.40353,-0.24934
+genus | blocks: 16S raw -> KO,GCA-2862225,-0.03802,-0.03618
+genus | blocks: 16S raw -> KO,GCA-2862585,-10.89601,-0.32163
+genus | blocks: 16S raw -> KO,GCA-2862715,-0.57803,-0.02041
+genus | blocks: 16S raw -> KO,HIMB11,-38.96109,-0.0162
+genus | blocks: 16S raw -> KO,HIMB114,-0.60275,0.02953
+genus | blocks: 16S raw -> KO,JCVI-SCAAA005,-0.20883,0.13047
+genus | blocks: 16S raw -> KO,Luminiphilus,-0.23199,0.07459
+genus | blocks: 16S raw -> KO,MED-G09,-0.54179,-0.4173
+genus | blocks: 16S raw -> KO,MED-G10,-0.56402,-0.41843
+genus | blocks: 16S raw -> KO,MED-G13,-1.93364,-0.02817
+genus | blocks: 16S raw -> KO,MED-G16,-2.43099,-0.01671
+genus | blocks: 16S raw -> KO,MED-G82,-3.67779,-0.03459
+genus | blocks: 16S raw -> KO,MGIIa-L2,-0.23398,0.04802
+genus | blocks: 16S raw -> KO,MGIIa-L3,-2.78307,-0.01735
+genus | blocks: 16S raw -> KO,MGIIb-N1,-3.30493,0.00015
+genus | blocks: 16S raw -> KO,MS024-2A,-1.08659,-0.07094
+genus | blocks: 16S raw -> KO,Marinisoma,-26.45886,-0.7644
+genus | blocks: 16S raw -> KO,Marisimplicoccus,-0.42279,0.00922
+genus | blocks: 16S raw -> KO,Pelagibacter,-15.68113,-0.21169
+genus | blocks: 16S raw -> KO,Polaribacter,-20.69523,-0.17552
+genus | blocks: 16S raw -> KO,Poseidonia,-0.48454,-0.06874
+genus | blocks: 16S raw -> KO,Prochlorococcus,-0.89694,0.02328
+genus | blocks: 16S raw -> KO,TMED112,-3.74825,-0.0027
+genus | blocks: 16S raw -> KO,TMED144,-0.32672,-0.08677
+genus | blocks: 16S raw -> KO,TMED54,-8.15663,-0.07016
+genus | blocks: 16S raw -> KO,TMED80,-1.20554,-0.02857
+genus | blocks: 16S raw -> KO,TMED96,-1.15444,-0.64302
+genus | blocks: 16S raw -> KO,UBA1014,-2.08512,0.07671
+genus | blocks: 16S raw -> KO,UBA11663,-0.2692,-0.0247
+genus | blocks: 16S raw -> KO,UBA4421,-3.11437,0.0899
+genus | blocks: 16S raw -> KO,UBA5951,-1.01495,-0.01935
+genus | blocks: 16S raw -> KO,UBA724,-0.12153,-0.08561
+genus | blocks: 16S raw -> KO,UBA7377,-0.73838,0.04061
+genus | blocks: 16S raw -> KO,UBA8309,-0.49419,-0.31652
+genus | blocks: 16S raw -> KO,UBA8316,-3.25126,-0.89725
+genus | blocks: 16S raw -> KO,Vibrio,-1.02611,-0.85693
+genus | blocks: 16S + offset -> KO,AAA300-D14,-0.05765,-0.05436
+genus | blocks: 16S + offset -> KO,AG-339-G14,-0.05148,-0.05162
+genus | blocks: 16S + offset -> KO,Actinomarina,-0.08296,-0.10178
+genus | blocks: 16S + offset -> KO,CACIIZ01,-0.17785,-0.6825
+genus | blocks: 16S + offset -> KO,CACIJG01,-0.01745,-0.01098
+genus | blocks: 16S + offset -> KO,CACLCV01,-0.04822,-0.06804
+genus | blocks: 16S + offset -> KO,CACNXK01,0.06594,-0.05963
+genus | blocks: 16S + offset -> KO,CACNXQ01,-0.06089,-0.1687
+genus | blocks: 16S + offset -> KO,CACNYO01,-0.19703,-0.1355
+genus | blocks: 16S + offset -> KO,GCA-002684695,0.04841,-0.21912
+genus | blocks: 16S + offset -> KO,GCA-002690875,-0.3241,-0.23536
+genus | blocks: 16S + offset -> KO,GCA-002700125,0.20552,-0.23596
+genus | blocks: 16S + offset -> KO,GCA-002701455,-0.09774,-0.09034
+genus | blocks: 16S + offset -> KO,GCA-002704185,-0.05248,-0.04177
+genus | blocks: 16S + offset -> KO,GCA-002708715,0.1135,-0.10021
+genus | blocks: 16S + offset -> KO,GCA-002715585,0.18113,-0.02712
+genus | blocks: 16S + offset -> KO,GCA-002727735,0.04671,-0.02025
+genus | blocks: 16S + offset -> KO,GCA-2716345,-0.27786,-0.27878
+genus | blocks: 16S + offset -> KO,GCA-2862225,-0.0577,-0.05384
+genus | blocks: 16S + offset -> KO,GCA-2862585,-0.38348,-0.35115
+genus | blocks: 16S + offset -> KO,GCA-2862715,-0.04601,-0.0345
+genus | blocks: 16S + offset -> KO,HIMB11,-0.04188,-0.05905
+genus | blocks: 16S + offset -> KO,HIMB114,0.16409,-0.04878
+genus | blocks: 16S + offset -> KO,JCVI-SCAAA005,0.10901,0.05284
+genus | blocks: 16S + offset -> KO,Luminiphilus,0.03372,0.0052
+genus | blocks: 16S + offset -> KO,MED-G09,-0.19566,-0.41468
+genus | blocks: 16S + offset -> KO,MED-G10,-0.65657,-0.43724
+genus | blocks: 16S + offset -> KO,MED-G13,-0.03022,-0.05947
+genus | blocks: 16S + offset -> KO,MED-G16,-0.01507,-0.01575
+genus | blocks: 16S + offset -> KO,MED-G82,-0.01624,-0.0415
+genus | blocks: 16S + offset -> KO,MGIIa-L2,-0.05881,0.01714
+genus | blocks: 16S + offset -> KO,MGIIa-L3,-0.19801,-0.16464
+genus | blocks: 16S + offset -> KO,MGIIb-N1,0.08216,-0.02203
+genus | blocks: 16S + offset -> KO,MS024-2A,-0.10985,-0.0809
+genus | blocks: 16S + offset -> KO,Marinisoma,-0.783,-0.71785
+genus | blocks: 16S + offset -> KO,Marisimplicoccus,-0.01407,-0.01169
+genus | blocks: 16S + offset -> KO,Pelagibacter,-0.29609,-0.24826
+genus | blocks: 16S + offset -> KO,Polaribacter,-0.13967,-0.18349
+genus | blocks: 16S + offset -> KO,Poseidonia,-0.10469,-0.08954
+genus | blocks: 16S + offset -> KO,Prochlorococcus,-0.06829,0.0144
+genus | blocks: 16S + offset -> KO,TMED112,0.04594,0.02177
+genus | blocks: 16S + offset -> KO,TMED144,-0.14753,-0.05721
+genus | blocks: 16S + offset -> KO,TMED54,-0.02431,-0.07064
+genus | blocks: 16S + offset -> KO,TMED80,0.15252,-0.04182
+genus | blocks: 16S + offset -> KO,TMED96,-0.89376,-0.79293
+genus | blocks: 16S + offset -> KO,UBA1014,0.02523,0.09169
+genus | blocks: 16S + offset -> KO,UBA11663,-0.0536,-0.04583
+genus | blocks: 16S + offset -> KO,UBA4421,0.07798,0.05989
+genus | blocks: 16S + offset -> KO,UBA5951,-0.03935,-0.03993
+genus | blocks: 16S + offset -> KO,UBA724,-0.1297,-0.07053
+genus | blocks: 16S + offset -> KO,UBA7377,0.2419,0.03174
+genus | blocks: 16S + offset -> KO,UBA8309,-0.13664,-0.34579
+genus | blocks: 16S + offset -> KO,UBA8316,-1.69332,-1.09903
+genus | blocks: 16S + offset -> KO,Vibrio,-0.26368,-0.87043
+units | cruise: 16S -> 16S,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L2,-0.31175,-0.25762
+units | cruise: 16S -> 16S,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L3,-1.94124,-0.4561
+units | cruise: 16S -> 16S,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__Poseidonia,-0.47544,-0.08535
+units | cruise: 16S -> 16S,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Thalassarchaeaceae;g__MGIIb-N1,-1.49758,-0.16426
+units | cruise: 16S -> 16S,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Acidimicrobiales,-0.11837,8e-05
+units | cruise: 16S -> 16S,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Actinomarinales;f__Actinomarinaceae;g__Actinomarina,-4.42892,-0.52499
+units | cruise: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Chitinophagales,-1.71714,-0.69857
+units | cruise: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Cytophagales;f__MED-G16;g__MED-G16,-0.10256,-0.04172
+units | cruise: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__BACL11,-2.33123,0.0001
+units | cruise: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Flavobacteriaceae,-3.73333,-0.92301
+units | cruise: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7312,-0.66366,-0.41298
+units | cruise: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7430,-3.45439,-0.58181
+units | cruise: 16S -> 16S,d__Bacteria;p__Bdellovibrionota;c__Bacteriovoracia;o__Bacteriovoracales;f__Bacteriovoracaceae,-1.32529,-0.07769
+units | cruise: 16S -> 16S,d__Bacteria;p__Bdellovibrionota;c__Bdellovibrionia;o__Bdellovibrionales,-0.25298,-0.09907
+units | cruise: 16S -> 16S,d__Bacteria;p__Chloroflexota;c__Dehalococcoidia,-4.3168,-1.2663
+units | cruise: 16S -> 16S,d__Bacteria;p__Cyanobacteriota;c__Cyanobacteriia;o__PCC-6307;f__Cyanobiaceae;g__Prochlorococcus_A,-6.04409,-0.48478
+units | cruise: 16S -> 16S,d__Bacteria;p__Desulfobacterota_D;c__UBA1144;o__UBA1144;f__UBA1144;g__GCA-002715585,-1.06436,-0.08365
+units | cruise: 16S -> 16S,d__Bacteria;p__Planctomycetota;c__Phycisphaerae;o__Phycisphaerales,-3.15683,-1.38211
+units | cruise: 16S -> 16S,d__Bacteria;p__Planctomycetota;c__Planctomycetia;o__Pirellulales;f__Pirellulaceae;g__GCA-2862225,-0.0243,-0.00026
+units | cruise: 16S -> 16S,d__Bacteria;p__Planctomycetota;c__UBA1135,-1.01156,-0.9492
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__AG-422-B15,-0.62826,-0.04555
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__GCA-002704185,-0.27524,0.01229
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__HIMB114,-2.52494,-0.92312
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__Pelagibacter,-2.71926,0.01598
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Puniceispirillales,-3.76835,-1.08542
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae,-0.06549,2e-05
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodospirillales,-0.14431,-0.05598
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Thalassobaculales;f__Thalassobaculaceae;g__GCA-002701455,-2.02918,-0.33741
+units | cruise: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria,-10.67767,-6.70626
+units | cruise: 16S -> 16S,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__JCVI-SCAAA005,-1.53271,-0.25871
+units | cruise: 16S -> 16S,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__UBA1014,-2.0077,-0.97216
+units | cruise: 16S -> 16S,d__Bacteria;p__Verrucomicrobiota,-1.31608,-0.65485
+units | cruise: KO -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L2,-0.64097,-0.3833
+units | cruise: KO -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L3,-0.58016,-0.02755
+units | cruise: KO -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__Poseidonia,-0.4215,-0.06768
+units | cruise: KO -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Thalassarchaeaceae;g__MGIIb-N1,-2.37418,-0.6815
+units | cruise: KO -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Acidimicrobiales,-1.29914,-0.68146
+units | cruise: KO -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Actinomarinales;f__Actinomarinaceae;g__Actinomarina,-2.32263,-0.13541
+units | cruise: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Chitinophagales,-2.56627,-0.10197
+units | cruise: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Cytophagales;f__MED-G16;g__MED-G16,-0.08291,-0.00352
+units | cruise: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__BACL11,-1.21153,-0.00011
+units | cruise: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Flavobacteriaceae,-1.46381,0.0567
+units | cruise: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7312,-0.4873,-0.38195
+units | cruise: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7430,-2.74247,-0.21893
+units | cruise: KO -> KO,d__Bacteria;p__Bdellovibrionota;c__Bacteriovoracia;o__Bacteriovoracales;f__Bacteriovoracaceae,-0.95558,-0.0009
+units | cruise: KO -> KO,d__Bacteria;p__Bdellovibrionota;c__Bdellovibrionia;o__Bdellovibrionales,-0.39886,-0.2265
+units | cruise: KO -> KO,d__Bacteria;p__Chloroflexota;c__Dehalococcoidia,-3.73028,-0.78798
+units | cruise: KO -> KO,d__Bacteria;p__Cyanobacteriota;c__Cyanobacteriia;o__PCC-6307;f__Cyanobiaceae;g__Prochlorococcus_A,-0.15349,-0.00143
+units | cruise: KO -> KO,d__Bacteria;p__Desulfobacterota_D;c__UBA1144;o__UBA1144;f__UBA1144;g__GCA-002715585,-0.9508,-0.02473
+units | cruise: KO -> KO,d__Bacteria;p__Planctomycetota;c__Phycisphaerae;o__Phycisphaerales,-2.5014,-0.72629
+units | cruise: KO -> KO,d__Bacteria;p__Planctomycetota;c__Planctomycetia;o__Pirellulales;f__Pirellulaceae;g__GCA-2862225,-1.0046,-0.93339
+units | cruise: KO -> KO,d__Bacteria;p__Planctomycetota;c__UBA1135,-1.68484,-0.29686
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__AG-422-B15,-0.88613,-0.2327
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__GCA-002704185,-0.01649,-0.00199
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__HIMB114,-3.5387,-1.43008
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__Pelagibacter,-1.15722,0.08187
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Puniceispirillales,-3.62887,-0.90001
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae,-0.83799,-0.08118
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodospirillales,-1.02438,-0.62278
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Thalassobaculales;f__Thalassobaculaceae;g__GCA-002701455,-0.77642,-0.09735
+units | cruise: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria,-3.19786,-1.2104
+units | cruise: KO -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__JCVI-SCAAA005,-2.12571,-0.69416
+units | cruise: KO -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__UBA1014,-3.53283,-1.19593
+units | cruise: KO -> KO,d__Bacteria;p__Verrucomicrobiota,-0.14755,-0.1421
+units | cruise: 16S raw -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L2,-0.52184,-0.18374
+units | cruise: 16S raw -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L3,-3.49167,-0.08403
+units | cruise: 16S raw -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__Poseidonia,-0.77525,-0.07335
+units | cruise: 16S raw -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Thalassarchaeaceae;g__MGIIb-N1,-3.22084,-0.16104
+units | cruise: 16S raw -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Acidimicrobiales,-9.99466,0.00014
+units | cruise: 16S raw -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Actinomarinales;f__Actinomarinaceae;g__Actinomarina,-3.12724,-0.40319
+units | cruise: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Chitinophagales,-7.78471,-1.58907
+units | cruise: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Cytophagales;f__MED-G16;g__MED-G16,-5.55324,-0.04108
+units | cruise: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__BACL11,-2.54697,4e-05
+units | cruise: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Flavobacteriaceae,-3.0324,-0.43498
+units | cruise: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7312,-0.72593,-0.42478
+units | cruise: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7430,-2.11249,-0.19451
+units | cruise: 16S raw -> KO,d__Bacteria;p__Bdellovibrionota;c__Bacteriovoracia;o__Bacteriovoracales;f__Bacteriovoracaceae,-7.36855,-0.01406
+units | cruise: 16S raw -> KO,d__Bacteria;p__Bdellovibrionota;c__Bdellovibrionia;o__Bdellovibrionales,-42.62246,-0.00574
+units | cruise: 16S raw -> KO,d__Bacteria;p__Chloroflexota;c__Dehalococcoidia,-7.73188,-1.4347
+units | cruise: 16S raw -> KO,d__Bacteria;p__Cyanobacteriota;c__Cyanobacteriia;o__PCC-6307;f__Cyanobiaceae;g__Prochlorococcus_A,-3.68337,-0.23595
+units | cruise: 16S raw -> KO,d__Bacteria;p__Desulfobacterota_D;c__UBA1144;o__UBA1144;f__UBA1144;g__GCA-002715585,-0.54994,-0.04442
+units | cruise: 16S raw -> KO,d__Bacteria;p__Planctomycetota;c__Phycisphaerae;o__Phycisphaerales,-1.46613,-0.74575
+units | cruise: 16S raw -> KO,d__Bacteria;p__Planctomycetota;c__Planctomycetia;o__Pirellulales;f__Pirellulaceae;g__GCA-2862225,-0.07243,-8e-05
+units | cruise: 16S raw -> KO,d__Bacteria;p__Planctomycetota;c__UBA1135,-3.96634,-1.40553
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__AG-422-B15,-20.49851,0.01478
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__GCA-002704185,-0.67694,-0.00998
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__HIMB114,-2.05792,-0.57624
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__Pelagibacter,-8.00226,0.00542
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Puniceispirillales,-0.92719,-0.34718
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae,-2.28031,-3e-05
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodospirillales,-21.02235,0.0266
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Thalassobaculales;f__Thalassobaculaceae;g__GCA-002701455,-27.2759,-0.48994
+units | cruise: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria,-5.52666,-4.30214
+units | cruise: 16S raw -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__JCVI-SCAAA005,-2.42984,-0.17246
+units | cruise: 16S raw -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__UBA1014,-7.26555,-1.24637
+units | cruise: 16S raw -> KO,d__Bacteria;p__Verrucomicrobiota,-2.60256,-0.2368
+units | cruise: 16S + offset -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L2,-0.30881,-0.18374
+units | cruise: 16S + offset -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L3,-0.92439,-0.08403
+units | cruise: 16S + offset -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__Poseidonia,-0.50849,-0.07335
+units | cruise: 16S + offset -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Thalassarchaeaceae;g__MGIIb-N1,-1.67511,-0.16104
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Acidimicrobiales,-0.52284,0.00014
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Actinomarinales;f__Actinomarinaceae;g__Actinomarina,-3.75849,-0.40319
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Chitinophagales,-4.36169,-1.58907
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Cytophagales;f__MED-G16;g__MED-G16,-0.1636,-0.04108
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__BACL11,-1.21237,4e-05
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Flavobacteriaceae,-3.39619,-0.43498
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7312,-0.44283,-0.42478
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7430,-2.36449,-0.19451
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Bdellovibrionota;c__Bacteriovoracia;o__Bacteriovoracales;f__Bacteriovoracaceae,-1.03796,-0.01406
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Bdellovibrionota;c__Bdellovibrionia;o__Bdellovibrionales,-0.04753,-0.00574
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Chloroflexota;c__Dehalococcoidia,-4.52053,-1.4347
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Cyanobacteriota;c__Cyanobacteriia;o__PCC-6307;f__Cyanobiaceae;g__Prochlorococcus_A,-0.40718,-0.23595
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Desulfobacterota_D;c__UBA1144;o__UBA1144;f__UBA1144;g__GCA-002715585,-0.92237,-0.04442
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Planctomycetota;c__Phycisphaerae;o__Phycisphaerales,-2.33617,-0.74575
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Planctomycetota;c__Planctomycetia;o__Pirellulales;f__Pirellulaceae;g__GCA-2862225,-0.02099,-8e-05
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Planctomycetota;c__UBA1135,-1.60569,-1.40553
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__AG-422-B15,-0.50378,0.01478
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__GCA-002704185,-0.03949,-0.00998
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__HIMB114,-2.90966,-0.57624
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__Pelagibacter,-0.78322,0.00542
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Puniceispirillales,-3.04357,-0.34718
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae,-0.60128,-3e-05
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodospirillales,-1.06456,0.0266
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Thalassobaculales;f__Thalassobaculaceae;g__GCA-002701455,-2.45572,-0.48994
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria,-8.12878,-4.30214
+units | cruise: 16S + offset -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__JCVI-SCAAA005,-1.57929,-0.17246
+units | cruise: 16S + offset -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__UBA1014,-4.13216,-1.24637
+units | cruise: 16S + offset -> KO,d__Bacteria;p__Verrucomicrobiota,-0.28662,-0.2368
+units | blocks: 16S -> 16S,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L2,0.02904,-0.01689
+units | blocks: 16S -> 16S,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L3,-0.02959,-0.03711
+units | blocks: 16S -> 16S,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__Poseidonia,-0.13161,-0.10982
+units | blocks: 16S -> 16S,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Thalassarchaeaceae;g__MGIIb-N1,0.18307,0.06161
+units | blocks: 16S -> 16S,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Acidimicrobiales,-0.05155,-0.04101
+units | blocks: 16S -> 16S,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Actinomarinales;f__Actinomarinaceae;g__Actinomarina,-0.05499,-0.05213
+units | blocks: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Chitinophagales,-0.02895,-0.04214
+units | blocks: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Cytophagales;f__MED-G16;g__MED-G16,-0.03935,-0.03475
+units | blocks: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__BACL11,-1.36654,-3.06143
+units | blocks: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Flavobacteriaceae,-0.03948,-0.06752
+units | blocks: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7312,-0.17784,-0.19545
+units | blocks: 16S -> 16S,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7430,-0.33864,-0.54574
+units | blocks: 16S -> 16S,d__Bacteria;p__Bdellovibrionota;c__Bacteriovoracia;o__Bacteriovoracales;f__Bacteriovoracaceae,-0.10838,-0.20941
+units | blocks: 16S -> 16S,d__Bacteria;p__Bdellovibrionota;c__Bdellovibrionia;o__Bdellovibrionales,-0.28546,-0.34729
+units | blocks: 16S -> 16S,d__Bacteria;p__Chloroflexota;c__Dehalococcoidia,0.17786,-0.23312
+units | blocks: 16S -> 16S,d__Bacteria;p__Cyanobacteriota;c__Cyanobacteriia;o__PCC-6307;f__Cyanobiaceae;g__Prochlorococcus_A,0.00988,-0.09602
+units | blocks: 16S -> 16S,d__Bacteria;p__Desulfobacterota_D;c__UBA1144;o__UBA1144;f__UBA1144;g__GCA-002715585,0.12685,-0.0311
+units | blocks: 16S -> 16S,d__Bacteria;p__Planctomycetota;c__Phycisphaerae;o__Phycisphaerales,0.15958,-0.00527
+units | blocks: 16S -> 16S,d__Bacteria;p__Planctomycetota;c__Planctomycetia;o__Pirellulales;f__Pirellulaceae;g__GCA-2862225,-0.00979,-0.00758
+units | blocks: 16S -> 16S,d__Bacteria;p__Planctomycetota;c__UBA1135,0.06031,-0.03587
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__AG-422-B15,0.07525,-0.07245
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__GCA-002704185,-0.06872,-0.05788
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__HIMB114,0.16147,-0.05256
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__Pelagibacter,-0.18153,-0.20059
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Puniceispirillales,-0.049,-0.07735
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae,-0.0595,-0.05533
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodospirillales,-0.06118,-0.06076
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Thalassobaculales;f__Thalassobaculaceae;g__GCA-002701455,-0.04049,-0.06241
+units | blocks: 16S -> 16S,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria,-0.05126,-0.18203
+units | blocks: 16S -> 16S,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__JCVI-SCAAA005,0.12095,1e-05
+units | blocks: 16S -> 16S,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__UBA1014,0.10672,0.08598
+units | blocks: 16S -> 16S,d__Bacteria;p__Verrucomicrobiota,-0.0321,-0.00178
+units | blocks: KO -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L2,-0.27025,-0.22704
+units | blocks: KO -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L3,0.30185,0.24791
+units | blocks: KO -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__Poseidonia,-0.17892,-0.15772
+units | blocks: KO -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Thalassarchaeaceae;g__MGIIb-N1,-0.38725,-0.64403
+units | blocks: KO -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Acidimicrobiales,-0.11346,-0.11481
+units | blocks: KO -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Actinomarinales;f__Actinomarinaceae;g__Actinomarina,-0.16893,-0.14498
+units | blocks: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Chitinophagales,0.05565,-0.17338
+units | blocks: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Cytophagales;f__MED-G16;g__MED-G16,-0.01024,-0.01915
+units | blocks: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__BACL11,-0.168,-0.18204
+units | blocks: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Flavobacteriaceae,-0.1185,-0.11211
+units | blocks: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7312,-0.09321,-0.07639
+units | blocks: KO -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7430,-0.41359,-0.38151
+units | blocks: KO -> KO,d__Bacteria;p__Bdellovibrionota;c__Bacteriovoracia;o__Bacteriovoracales;f__Bacteriovoracaceae,-0.16063,-0.2769
+units | blocks: KO -> KO,d__Bacteria;p__Bdellovibrionota;c__Bdellovibrionia;o__Bdellovibrionales,-0.07695,-0.07096
+units | blocks: KO -> KO,d__Bacteria;p__Chloroflexota;c__Dehalococcoidia,0.30445,-0.20961
+units | blocks: KO -> KO,d__Bacteria;p__Cyanobacteriota;c__Cyanobacteriia;o__PCC-6307;f__Cyanobiaceae;g__Prochlorococcus_A,-0.02633,-0.03307
+units | blocks: KO -> KO,d__Bacteria;p__Desulfobacterota_D;c__UBA1144;o__UBA1144;f__UBA1144;g__GCA-002715585,0.26331,0.13341
+units | blocks: KO -> KO,d__Bacteria;p__Planctomycetota;c__Phycisphaerae;o__Phycisphaerales,-0.04214,-0.1353
+units | blocks: KO -> KO,d__Bacteria;p__Planctomycetota;c__Planctomycetia;o__Pirellulales;f__Pirellulaceae;g__GCA-2862225,-0.06536,-0.06602
+units | blocks: KO -> KO,d__Bacteria;p__Planctomycetota;c__UBA1135,0.0115,-0.06842
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__AG-422-B15,0.09276,0.16854
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__GCA-002704185,0.12654,0.13215
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__HIMB114,-0.80399,-1.47087
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__Pelagibacter,-0.33162,-0.20611
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Puniceispirillales,0.10161,-0.13223
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae,-0.05192,-0.08909
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodospirillales,-0.20755,-0.49094
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Thalassobaculales;f__Thalassobaculaceae;g__GCA-002701455,-0.1038,-0.09327
+units | blocks: KO -> KO,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria,-1.03188,-1.07352
+units | blocks: KO -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__JCVI-SCAAA005,0.26989,0.2437
+units | blocks: KO -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__UBA1014,0.17793,-0.05727
+units | blocks: KO -> KO,d__Bacteria;p__Verrucomicrobiota,-0.32864,-0.31267
+units | blocks: 16S raw -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L2,-0.72532,-0.03993
+units | blocks: 16S raw -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L3,-1.88297,0.00982
+units | blocks: 16S raw -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__Poseidonia,-1.2205,-0.06963
+units | blocks: 16S raw -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Thalassarchaeaceae;g__MGIIb-N1,-4.42204,0.0467
+units | blocks: 16S raw -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Acidimicrobiales,-11.1144,-0.03813
+units | blocks: 16S raw -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Actinomarinales;f__Actinomarinaceae;g__Actinomarina,-2.46934,-0.14648
+units | blocks: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Chitinophagales,-3.10617,-0.07535
+units | blocks: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Cytophagales;f__MED-G16;g__MED-G16,-5.11759,-0.03503
+units | blocks: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__BACL11,-1.33486,-1.96312
+units | blocks: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Flavobacteriaceae,-0.02603,-0.05597
+units | blocks: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7312,-1.15275,-0.19189
+units | blocks: 16S raw -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7430,-2.46764,-0.38191
+units | blocks: 16S raw -> KO,d__Bacteria;p__Bdellovibrionota;c__Bacteriovoracia;o__Bacteriovoracales;f__Bacteriovoracaceae,-9.67089,-0.0428
+units | blocks: 16S raw -> KO,d__Bacteria;p__Bdellovibrionota;c__Bdellovibrionia;o__Bdellovibrionales,-44.8492,-0.03332
+units | blocks: 16S raw -> KO,d__Bacteria;p__Chloroflexota;c__Dehalococcoidia,-0.60813,-0.19877
+units | blocks: 16S raw -> KO,d__Bacteria;p__Cyanobacteriota;c__Cyanobacteriia;o__PCC-6307;f__Cyanobiaceae;g__Prochlorococcus_A,-0.12378,-0.00888
+units | blocks: 16S raw -> KO,d__Bacteria;p__Desulfobacterota_D;c__UBA1144;o__UBA1144;f__UBA1144;g__GCA-002715585,-0.45751,0.02085
+units | blocks: 16S raw -> KO,d__Bacteria;p__Planctomycetota;c__Phycisphaerae;o__Phycisphaerales,-0.22541,-0.04576
+units | blocks: 16S raw -> KO,d__Bacteria;p__Planctomycetota;c__Planctomycetia;o__Pirellulales;f__Pirellulaceae;g__GCA-2862225,-0.06525,-0.0055
+units | blocks: 16S raw -> KO,d__Bacteria;p__Planctomycetota;c__UBA1135,-2.16516,-0.10342
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__AG-422-B15,-14.09388,0.00326
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__GCA-002704185,-0.20659,-0.05092
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__HIMB114,0.10005,-0.08547
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__Pelagibacter,-1.97428,-0.16748
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Puniceispirillales,-0.44504,0.00023
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae,-2.64883,-0.04192
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodospirillales,-22.12386,0.02424
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Thalassobaculales;f__Thalassobaculaceae;g__GCA-002701455,-17.61195,-0.08949
+units | blocks: 16S raw -> KO,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria,-5.39978,-0.13764
+units | blocks: 16S raw -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__JCVI-SCAAA005,-0.61272,0.15548
+units | blocks: 16S raw -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__UBA1014,-3.55997,0.093
+units | blocks: 16S raw -> KO,d__Bacteria;p__Verrucomicrobiota,-1.21891,-0.05135
+units | blocks: 16S + offset -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L2,-0.13633,-0.08018
+units | blocks: 16S + offset -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__MGIIa-L3,-0.16018,-0.13481
+units | blocks: 16S + offset -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Poseidoniaceae;g__Poseidonia,-0.11526,-0.09717
+units | blocks: 16S + offset -> KO,d__Archaea;p__Thermoplasmatota;c__Poseidoniia;o__Poseidoniales;f__Thalassarchaeaceae;g__MGIIb-N1,0.16161,0.02435
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Acidimicrobiales,-0.0715,-0.04412
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Actinomycetota;c__Acidimicrobiia;o__Actinomarinales;f__Actinomarinaceae;g__Actinomarina,-0.10936,-0.20351
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Chitinophagales,-0.14733,-0.09798
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Cytophagales;f__MED-G16;g__MED-G16,-0.03789,-0.03747
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__BACL11,-1.35973,-1.97275
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Flavobacteriaceae,-0.07068,-0.09364
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7312,-0.23646,-0.17096
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__UBA7430,-0.33437,-0.46012
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Bdellovibrionota;c__Bacteriovoracia;o__Bacteriovoracales;f__Bacteriovoracaceae,-0.04103,-0.11453
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Bdellovibrionota;c__Bdellovibrionia;o__Bdellovibrionales,-0.1485,-0.09966
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Chloroflexota;c__Dehalococcoidia,0.21324,-0.20889
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Cyanobacteriota;c__Cyanobacteriia;o__PCC-6307;f__Cyanobiaceae;g__Prochlorococcus_A,-0.08446,-0.01241
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Desulfobacterota_D;c__UBA1144;o__UBA1144;f__UBA1144;g__GCA-002715585,0.12696,0.00503
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Planctomycetota;c__Phycisphaerae;o__Phycisphaerales,0.03749,-0.10586
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Planctomycetota;c__Planctomycetia;o__Pirellulales;f__Pirellulaceae;g__GCA-2862225,-0.01583,-0.01542
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Planctomycetota;c__UBA1135,0.02088,-0.12623
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__AG-422-B15,-0.18203,0.07408
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__GCA-002704185,-0.06578,-0.0622
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__HIMB114,0.09306,-0.14444
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Pelagibacterales;f__Pelagibacteraceae;g__Pelagibacter,-0.23582,-0.28509
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Puniceispirillales,-0.07006,-0.00777
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae,-0.06698,-0.03775
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodospirillales,-0.12727,-0.03806
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Thalassobaculales;f__Thalassobaculaceae;g__GCA-002701455,-0.09113,-0.10294
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria,-0.06158,-0.17996
+units | blocks: 16S + offset -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__JCVI-SCAAA005,0.08712,0.06465
+units | blocks: 16S + offset -> KO,d__Bacteria;p__SAR324;c__SAR324;o__SAR324;f__NAC60-12;g__UBA1014,0.02059,0.10407
+units | blocks: 16S + offset -> KO,d__Bacteria;p__Verrucomicrobiota,-0.09813,-0.08943

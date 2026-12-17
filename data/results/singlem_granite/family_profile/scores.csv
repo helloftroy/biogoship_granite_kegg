@@ -1,0 +1,8 @@
+target,kind,features,tiles,explained,median_r2,q25,q75
+ko_current,genus CLR,315,526,0.02736,-0.03166,-0.11306,0.12358
+ko_prok,genus CLR,195,526,0.03852,0.0081,-0.12242,0.18559
+singlem,genus CLR,28,526,0.00172,-0.07708,-0.24996,0.1503
+matched_ko,genus CLR,22,526,0.1152,0.01975,-0.05109,0.21592
+matched_singlem,genus CLR,22,526,0.02754,-0.06955,-0.26185,0.20635
+states_ko_prok,NMF k=8 fractions,8,526,-0.10071,-0.16658,-0.25001,-0.01111
+states_singlem,NMF k=8 fractions,8,526,0.19034,0.17085,-0.01369,0.30511

@@ -14,12 +14,19 @@ Target sets (CLR, half-count style pseudocount, features in >= 90% of the sample
                on each side: the like-for-like test (per-genus R2 paired)
 States: Hellinger NMF (k = 8, random_state 0) on each source's prokaryote genus shares (genera in >= 50% of samples),
 state fractions predicted the same way; pooled explained variance.
+Quick checks (R128, options): --rank family / order (KO side from <rank>_counts.tsv and taxa_<rank>_clr.csv);
+--source otu: SingleM read counts (num_hits) summed per taxon from the OTU table (each OTU's own taxonomy, so deeper
+than the condensed profile; true counts, so the KO-style pseudocount 0.5 / total); --drop-flagged: leave out runs
+flagged by scripts/singlem_check.py (coverage or markers far below the median). Each variant writes to OUT/<tag>.
 Bar (R119, proposed): median genus R2 and pooled state R2 of SingleM within 0.02 of the KO pipeline, or inside the
 spread over held-out cruises. To be confirmed by the user.
 Outputs: data/results/singlem_granite/{genus_r2.csv, matched_r2.csv, scores.csv, by_cruise.csv, summary.txt}
-Usage: OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/singlem_granite_test.py
+Usage: OMP_NUM_THREADS=4 ~/miniforge3/bin/python3 scripts/singlem_granite_test.py [--rank genus|family|order]
+       [--source profile|otu] [--drop-flagged]
 """
 
+import argparse
+import gzip
 import sys
 from pathlib import Path
 
@@ -30,7 +37,7 @@ from sklearn.decomposition import NMF
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 import main_model as mm  # noqa: E402
-from singlem_check import base, singlem_genera  # noqa: E402
+from singlem_check import base  # noqa: E402
 from water_mass_test import features  # noqa: E402
 
 SET = REPO / "data" / "external" / "biogoship_public"
@@ -40,6 +47,8 @@ PROK = ("Bacteria", "Archaea")
 BAD = ("uncultured", "unclassified", "environmental")
 MODELS = [("granite", "cv")]
 MIN_PREV, STATE_PREV, K = 0.9, 0.5, 8
+DEPTH = {"order": 4, "family": 5, "genus": 6}  # position in "Root; d__; p__; c__; o__; f__; g__"
+A = argparse.Namespace(rank="genus", source="profile", drop_flagged=False)
 LOG: list = []
 
 
@@ -48,23 +57,42 @@ def say(s=""):
     LOG.append(str(s))
 
 
+def sm_rank(path):
+    """Per-taxon SingleM abundance at A.rank, Bacteria + Archaea: profile coverage (rows at or below the rank) or OTU
+    read counts (num_hits, each OTU's own taxonomy)."""
+    if A.source == "otu":
+        with gzip.open(path / "otu.tsv.gz", "rt") as f:
+            p = pd.read_csv(f, sep="\t", usecols=["num_hits", "taxonomy"]).rename(columns={"num_hits": "v"})
+    else:
+        p = pd.read_csv(path / "profile.tsv", sep="\t", usecols=["coverage", "taxonomy"]).rename(columns={"coverage": "v"})
+    parts = p["taxonomy"].str.split("; ")
+    p = p[parts.str[1].str.replace("d__", "", regex=False).isin(PROK) & (parts.str.len() > DEPTH[A.rank])]
+    name = p["taxonomy"].str.split("; ").str[DEPTH[A.rank]].str[3:]
+    return p["v"].groupby(name).sum()
+
+
 def singlem_table(keys):
-    """Genus coverage shares per sample_key (Bacteria + Archaea), from every finished SingleM profile."""
+    """SingleM shares per sample_key at A.rank, and the per-sample total (read counts for --source otu)."""
     runs = pd.read_csv(SET / "reads" / "runs.csv", dtype=str).set_index("run_accession")["sample_id"]
-    rows = {}
+    flagged = set()
+    if A.drop_flagged:
+        chk = pd.read_csv(REPO / "data" / "results" / "singlem_check" / "biogoship_public_runs.csv")
+        flagged = set(chk.loc[chk["flags"].notna() & chk["flags"].astype(str).str.strip().ne(""), "run"])
+        say(f"Leaving out {len(flagged)} flagged runs: {', '.join(sorted(flagged))}")
+    rows, tot = {}, {}
     for d in sorted((SET / "singlem").iterdir()):
-        if not (d / "done").exists() or d.name not in runs.index:
+        if not (d / "done").exists() or d.name not in runs.index or d.name in flagged:
             continue
         lib = runs[d.name]
         if lib in keys.index:
-            g, _ = singlem_genera(d / "profile.tsv")
-            rows[keys[lib]] = g / g.sum()
-    return pd.DataFrame(rows).T.fillna(0.0)
+            g = sm_rank(d)
+            rows[keys[lib]], tot[keys[lib]] = g / g.sum(), g.sum()
+    return pd.DataFrame(rows).T.fillna(0.0), pd.Series(tot)
 
 
 def ko_table(keys):
     """KO-pipeline genus read shares per sample_key, Bacteria + Archaea, named genera only (as singlem_check.ko_genera)."""
-    c = pd.read_csv(TX / "genus_counts.tsv", sep="\t", index_col=0)
+    c = pd.read_csv(TX / f"{A.rank}_counts.tsv", sep="\t", index_col=0)
     c = c.loc[c.index.intersection(keys.index)]
     parts = c.columns.str.split(";")
     g = parts.str[-1].str.strip()
@@ -81,8 +109,10 @@ def clr(shares, pseudo):
     return pd.DataFrame(logs - logs.mean(1, keepdims=True), index=shares.index, columns=shares.columns)
 
 
-def sm_pseudo(sh):
-    return sh.where(sh > 0).min(1) / 2  # half the smallest non-zero share of the sample
+def sm_pseudo(sh, tot):
+    if A.source == "otu":
+        return 0.5 / tot.loc[sh.index]  # read counts: half a read, as the KO side
+    return sh.where(sh > 0).min(1) / 2  # coverage: half the smallest non-zero share of the sample
 
 
 def fit(name, table, fs, ks):
@@ -114,13 +144,24 @@ def states(shares, name):
 
 
 def main():
+    global OUT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rank", default="genus", choices=list(DEPTH))
+    ap.add_argument("--source", default="profile", choices=["profile", "otu"])
+    ap.add_argument("--drop-flagged", action="store_true")
+    a = ap.parse_args()
+    A.rank, A.source, A.drop_flagged = a.rank, a.source, a.drop_flagged
+    tag = "_".join([a.rank, a.source] + (["noflag"] if a.drop_flagged else []))
+    if tag != "genus_profile":
+        OUT = OUT / tag
     OUT.mkdir(parents=True, exist_ok=True)
+    say(f"Variant: rank {a.rank}, SingleM source {a.source}, flagged runs {'dropped' if a.drop_flagged else 'kept'}")
     smp = pd.read_csv(SET / "samples.csv")
     keys = smp.set_index("sample_id")["sample_key"]
     ks = pd.read_csv(REPO / "data" / "targets" / "ko_samples.csv").set_index("sample_key")
-    sm = singlem_table(keys)
+    sm, sm_tot = singlem_table(keys)
     ko, ko_tot = ko_table(keys)
-    cur = pd.read_csv(TX / "taxa_genus_clr.csv", index_col="sample_key")
+    cur = pd.read_csv(TX / f"taxa_{A.rank}_clr.csv", index_col="sample_key")
     common = sm.index.intersection(ko.index).intersection(ks.index).intersection(cur.index)
     say(f"SingleM profiles {len(sm)}, KO genus samples {len(ko)}, in main-model set and both: {len(common)}")
     say("  by cruise: " + ", ".join(f"{c} {n}" for c, n in ks.loc[common, "cruise"].value_counts().items()))
@@ -131,12 +172,12 @@ def main():
     def prevalent(t):
         return t.columns[(t > 0).mean() >= MIN_PREV]
 
-    t_sm = clr(sm[prevalent(sm)], sm_pseudo(sm))
+    t_sm = clr(sm[prevalent(sm)], sm_pseudo(sm, sm_tot))
     t_ko = clr(ko[prevalent(ko)], 0.5 / ko_tot)
     # like-for-like: base names on both sides, genera prevalent on both
     smb, kob = sm.T.groupby(sm.columns.map(base)).sum().T, ko.T.groupby(ko.columns.map(base)).sum().T
     both = prevalent(smb).intersection(prevalent(kob))
-    m_sm, m_ko = clr(smb[both], sm_pseudo(smb)), clr(kob[both], 0.5 / ko_tot)
+    m_sm, m_ko = clr(smb[both], sm_pseudo(smb, sm_tot)), clr(kob[both], 0.5 / ko_tot)
     say(f"Genera in >= {MIN_PREV:.0%}: current {cur.shape[1]}, KO prokaryote {t_ko.shape[1]}, SingleM {t_sm.shape[1]}, "
         f"matched on both {len(both)}")
 

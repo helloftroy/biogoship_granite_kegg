@@ -1,0 +1,23 @@
+Variant: rank genus, SingleM source profile, flagged runs dropped
+Leaving out 8 flagged runs: SRR12479875, SRR12479891, SRR12479946, SRR12479993, SRR12480120, SRR12480121, SRR12480178, SRR13122181
+SingleM profiles 927, KO genus samples 935, in main-model set and both: 927
+  by cruise: C13.5/A13.5-2020 248, I09N-2016 238, I07N-2018 232, P18-2016 99, AMT28-2018 62, NH1418-2014 23, AE1319-2013 13, BVAL46-2011 12
+Genera in >= 90%: current 429, KO prokaryote 357, SingleM 25, matched on both 17
+  ko_current        429 genera, 522 tiles: pooled explained 0.180, median genus R2 0.071 (IQR -0.070-0.320)
+  ko_prok           357 genera, 522 tiles: pooled explained 0.205, median genus R2 0.107 (IQR -0.075-0.352)
+  singlem            25 genera, 522 tiles: pooled explained 0.032, median genus R2 -0.071 (IQR -0.144-0.083)
+  matched_ko         17 genera, 522 tiles: pooled explained 0.115, median genus R2 0.201 (IQR -0.088-0.329)
+  matched_singlem    17 genera, 522 tiles: pooled explained -0.020, median genus R2 -0.096 (IQR -0.171--0.052)
+  states_ko_prok states: 730 genera in >= 50% of samples
+  states_ko_prok   pooled state explained -0.040; per-state R2 0.15 0.41 -0.07 -0.14 0.15 -0.32 -0.09 -0.22
+  states_singlem states: 74 genera in >= 50% of samples
+  states_singlem   pooled state explained 0.154; per-state R2 -0.22 0.54 0.25 -0.07 0.42 0.24 -0.09 0.39
+Matched genera (17): median R2 KO 0.201, SingleM -0.096; median paired difference -0.110 (IQR -0.382 to +0.103); SingleM higher for 8 of 17
+Median genus / state R2 by held-out cruise:
+target       ko_current  ko_prok  matched_ko  matched_singlem  singlem  states_ko_prok  states_singlem
+cruise                                                                                                
+AMT28             0.013    0.088       0.325            0.005    0.057          -0.111           0.136
+C13.5/A13.5      -0.004    0.015      -0.002           -0.033   -0.034          -0.400           0.184
+I07N             -0.204   -0.297      -0.338           -0.211   -0.319          -0.512          -0.593
+I09N             -0.448   -0.512      -0.649           -0.643   -0.933          -1.409          -2.055
+P18               0.049    0.128       0.101           -0.518   -0.252          -0.531          -0.052

@@ -1,0 +1,114 @@
+Pairs (16S run + KO-target metagenome, main-model sample): 440 (I07N-2018 227, I09N-2016 213)
+genus: 54 genera in >= 90% of samples on both sides
+units: 160 from the 16S + KO cut (tau 0.8); KO prokaryote genus reads placed in a unit, median 0.876; 32 units in >= 90% on both sides
+PCA reference: 1215 Bio-GO-SHIP tiles, 13 cruises
+genus: 54 features, 187 tiles
+units: 32 features, 187 tiles
+                              test  features  tiles  median_r2_pooled  median_r2_within_cruise  explained_pooled
+        genus | cruise: 16S -> 16S        54    187            -1.137                   -0.114            -2.027
+          genus | cruise: KO -> KO        54    187            -0.831                   -0.113            -2.045
+     genus | cruise: 16S raw -> KO        54    187            -3.830                   -0.125            -5.285
+genus | cruise: 16S + offset -> KO        54    187            -0.891                   -0.125            -2.139
+        genus | blocks: 16S -> 16S        54    187            -0.029                   -0.046            -0.030
+          genus | blocks: KO -> KO        54    187             0.014                   -0.047            -0.102
+     genus | blocks: 16S raw -> KO        54    187            -1.056                   -0.040            -2.859
+genus | blocks: 16S + offset -> KO        54    187            -0.053                   -0.060            -0.080
+        units | cruise: 16S -> 16S        32    187            -1.515                   -0.298            -1.866
+          units | cruise: KO -> KO        32    187            -1.091                   -0.223            -1.718
+     units | cruise: 16S raw -> KO        32    187            -3.174                   -0.178            -5.568
+units | cruise: 16S + offset -> KO        32    187            -1.051                   -0.178            -1.715
+        units | blocks: 16S -> 16S        32    187            -0.039                   -0.057            -0.029
+          units | blocks: KO -> KO        32    187            -0.085                   -0.124            -0.065
+     units | blocks: 16S raw -> KO        32    187            -1.929                   -0.044            -4.315
+units | blocks: 16S + offset -> KO        32    187            -0.071                   -0.095            -0.060
+Per feature, pooled R2 (largest KO -> KO first):
+test              genus | blocks: 16S + offset -> KO  genus | blocks: 16S -> 16S  genus | blocks: 16S raw -> KO  genus | blocks: KO -> KO
+feature                                                                                                                                  
+GCA-002684695                                  0.048                       0.007                         -1.183                     0.470
+CACNXQ01                                      -0.061                      -0.361                         -1.556                     0.352
+AG-339-G14                                    -0.051                      -0.091                         -1.872                     0.320
+MGIIa-L3                                      -0.198                      -0.127                         -2.783                     0.301
+GCA-002700125                                  0.206                       0.187                         -0.016                     0.264
+GCA-002715585                                  0.181                       0.151                         -0.957                     0.251
+JCVI-SCAAA005                                  0.109                       0.137                         -0.209                     0.245
+GCA-002708715                                  0.113                       0.226                         -0.271                     0.244
+UBA7377                                        0.242                       0.322                         -0.738                     0.235
+UBA8309                                       -0.137                      -0.363                         -0.494                     0.231
+Luminiphilus                                   0.034                       0.095                         -0.232                     0.215
+TMED80                                         0.153                       0.231                         -1.206                     0.183
+UBA11663                                      -0.054                      -0.060                         -0.269                     0.179
+HIMB114                                        0.164                       0.230                         -0.603                     0.163
+UBA4421                                        0.078                       0.164                         -3.114                     0.126
+HIMB11                                        -0.042                       0.104                        -38.961                     0.123
+GCA-002727735                                  0.047                       0.050                          0.073                     0.110
+AAA300-D14                                    -0.058                      -0.069                         -7.381                     0.107
+CACIIZ01                                      -0.178                      -0.067                         -0.815                     0.095
+CACNXK01                                       0.066                       0.089                         -0.169                     0.089
+CACLCV01                                      -0.048                      -0.073                         -6.077                     0.081
+Pelagibacter                                  -0.296                      -0.234                        -15.681                     0.079
+MED-G16                                       -0.015                      -0.047                         -2.431                     0.070
+Polaribacter                                  -0.140                      -0.143                        -20.695                     0.065
+Marisimplicoccus                              -0.014                       0.190                         -0.423                     0.058
+Prochlorococcus                               -0.068                       0.022                         -0.897                     0.029
+GCA-2862715                                   -0.046                      -0.062                         -0.578                     0.026
+UBA5951                                       -0.039                      -0.031                         -1.015                     0.001
+GCA-002704185                                 -0.052                      -0.060                         -0.231                    -0.004
+CACIJG01                                      -0.017                      -0.029                         -0.489                    -0.011
+TMED112                                        0.046                       0.009                         -3.748                    -0.023
+TMED96                                        -0.894                       0.112                         -1.154                    -0.031
+Actinomarina                                  -0.083                      -0.107                        -14.720                    -0.074
+GCA-2862585                                   -0.383                      -0.020                        -10.896                    -0.080
+TMED144                                       -0.148                      -0.177                         -0.327                    -0.083
+MED-G13                                       -0.030                       0.096                         -1.934                    -0.100
+GCA-002701455                                 -0.098                      -0.051                        -10.885                    -0.106
+UBA8316                                       -1.693                       0.220                         -3.251                    -0.107
+TMED54                                        -0.024                       0.035                         -8.157                    -0.107
+GCA-2862225                                   -0.058                      -0.030                         -0.038                    -0.110
+MS024-2A                                      -0.110                       0.119                         -1.087                    -0.123
+MED-G82                                       -0.016                       0.073                         -3.678                    -0.127
+Poseidonia                                    -0.105                      -0.138                         -0.485                    -0.134
+UBA724                                        -0.130                      -0.091                         -0.122                    -0.192
+CACNYO01                                      -0.197                      -0.167                         -5.767                    -0.201
+MGIIa-L2                                      -0.059                       0.105                         -0.234                    -0.222
+Marinisoma                                    -0.783                      -0.244                        -26.459                    -0.256
+MED-G09                                       -0.196                      -0.103                         -0.542                    -0.301
+UBA1014                                        0.025                       0.097                         -2.085                    -0.312
+MGIIb-N1                                       0.082                       0.095                         -3.305                    -0.402
+GCA-2716345                                   -0.278                      -0.264                         -0.404                    -0.423
+GCA-002690875                                 -0.324                      -0.252                         -4.983                    -0.711
+Vibrio                                        -0.264                      -0.381                         -1.026                    -0.878
+MED-G10                                       -0.657                      -0.032                         -0.564                    -2.331
+test                    units | blocks: 16S + offset -> KO  units | blocks: 16S -> 16S  units | blocks: 16S raw -> KO  units | blocks: KO -> KO
+feature                                                                                                                                        
+c__Dehalococcoidia                                   0.213                       0.178                         -0.608                     0.304
+g__MGIIa-L3                                         -0.160                      -0.030                         -1.883                     0.302
+g__JCVI-SCAAA005                                     0.087                       0.121                         -0.613                     0.270
+g__GCA-002715585                                     0.127                       0.127                         -0.458                     0.263
+g__UBA1014                                           0.021                       0.107                         -3.560                     0.178
+g__GCA-002704185                                    -0.066                      -0.069                         -0.207                     0.127
+o__Puniceispirillales                               -0.070                      -0.049                         -0.445                     0.102
+f__AG-422-B15                                       -0.182                       0.075                        -14.094                     0.093
+o__Chitinophagales                                  -0.147                      -0.029                         -3.106                     0.056
+c__UBA1135                                           0.021                       0.060                         -2.165                     0.011
+g__MED-G16                                          -0.038                      -0.039                         -5.118                    -0.010
+g__Prochlorococcus_A                                -0.084                       0.010                         -0.124                    -0.026
+o__Phycisphaerales                                   0.037                       0.160                         -0.225                    -0.042
+f__Rhodobacteraceae                                 -0.067                      -0.059                         -2.649                    -0.052
+g__GCA-2862225                                      -0.016                      -0.010                         -0.065                    -0.065
+o__Bdellovibrionales                                -0.149                      -0.285                        -44.849                    -0.077
+f__UBA7312                                          -0.236                      -0.178                         -1.153                    -0.093
+g__GCA-002701455                                    -0.091                      -0.040                        -17.612                    -0.104
+o__Acidimicrobiales                                 -0.071                      -0.052                        -11.114                    -0.113
+f__Flavobacteriaceae                                -0.071                      -0.039                         -0.026                    -0.118
+f__Bacteriovoracaceae                               -0.041                      -0.108                         -9.671                    -0.161
+f__BACL11                                           -1.360                      -1.367                         -1.335                    -0.168
+g__Actinomarina                                     -0.109                      -0.055                         -2.469                    -0.169
+g__Poseidonia                                       -0.115                      -0.132                         -1.221                    -0.179
+o__Rhodospirillales                                 -0.127                      -0.061                        -22.124                    -0.208
+g__MGIIa-L2                                         -0.136                       0.029                         -0.725                    -0.270
+p__Verrucomicrobiota                                -0.098                      -0.032                         -1.219                    -0.329
+g__Pelagibacter                                     -0.236                      -0.182                         -1.974                    -0.332
+g__MGIIb-N1                                          0.162                       0.183                         -4.422                    -0.387
+f__UBA7430                                          -0.334                      -0.339                         -2.468                    -0.414
+g__HIMB114                                           0.093                       0.161                          0.100                    -0.804
+c__Gammaproteobacteria                              -0.062                      -0.051                         -5.400                    -1.032

@@ -100,6 +100,14 @@ follow-up).
 | T6 | 16S → SingleM map | A per-unit log-ratio offset (copy number, primer and extraction bias, learned on the pairs) as the simple version. A learned map (16S units → SingleM units, ridge or NNLS) is the fuller one. Both are fit on one cruise and tested on the other |
 | T7 | Bar | Proposed: 16S-derived predictions within 0.05 of SingleM-derived ones in median per-unit R², and the rank-matched version not worse than genus. To be set by the user |
 
+**Update 2026-12-17 (R127-R129).** SingleM failed the R119 bar, so the Granite test was run with the KO-pipeline
+targets in place of SingleM (`scripts/amplicon_granite_test.py`, R129). On I07N + I09N alone even the KO targets have
+almost no held-out skill (one cruise held out: median R² −0.83; latitude blocks: 0.01), so this test bed cannot rank 16S
+against KO. It does show that 16S needs the per-feature offset (T6). Uncorrected 16S used as KO training data gives
+median R² −1.06 (genus, blocks); with the offset it gives −0.05, about the same as KO (0.01). The proper test is next:
+the KO model of the other cruises, with I07N / I09N added as KO or as 16S + offset. The metagenome profiler for new sets
+is open again (Kraken2 pilot, R130).
+
 ## Open questions
 
 1. A global unit cut (all sets pooled) or one per set (C4)? This depends on whether models are fit across sets.

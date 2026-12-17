@@ -18,6 +18,9 @@ Quick checks (R128, options): --rank family / order (KO side from <rank>_counts.
 --source otu: SingleM read counts (num_hits) summed per taxon from the OTU table (each OTU's own taxonomy, so deeper
 than the condensed profile; true counts, so the KO-style pseudocount 0.5 / total); --drop-flagged: leave out runs
 flagged by scripts/singlem_check.py (coverage or markers far below the median). Each variant writes to OUT/<tag>.
+--source kraken2 (R130): Bracken re-estimated read counts per taxon at the rank (cluster/kraken2_profile.sbatch,
+GTDB r226), from data/external/biogoship_public/kraken2/<run>/bracken_<rank>.tsv; the "singlem" target columns then
+hold the Kraken2 side.
 Bar (R119, proposed): median genus R2 and pooled state R2 of SingleM within 0.02 of the KO pipeline, or inside the
 spread over held-out cruises. To be confirmed by the user.
 Outputs: data/results/singlem_granite/{genus_r2.csv, matched_r2.csv, scores.csv, by_cruise.csv, summary.txt}
@@ -60,6 +63,9 @@ def say(s=""):
 def sm_rank(path):
     """Per-taxon SingleM abundance at A.rank, Bacteria + Archaea: profile coverage (rows at or below the rank) or OTU
     read counts (num_hits, each OTU's own taxonomy)."""
+    if A.source == "kraken2":  # Bracken re-estimated reads at the rank; the GTDB database holds only prokaryotes
+        b = pd.read_csv(path / f"bracken_{A.rank}.tsv", sep="\t")
+        return b.groupby(b["name"].str.replace(r"^[a-z]__", "", regex=True))["new_est_reads"].sum()
     if A.source == "otu":
         with gzip.open(path / "otu.tsv.gz", "rt") as f:
             p = pd.read_csv(f, sep="\t", usecols=["num_hits", "taxonomy"]).rename(columns={"num_hits": "v"})
@@ -80,7 +86,7 @@ def singlem_table(keys):
         flagged = set(chk.loc[chk["flags"].notna() & chk["flags"].astype(str).str.strip().ne(""), "run"])
         say(f"Leaving out {len(flagged)} flagged runs: {', '.join(sorted(flagged))}")
     rows, tot = {}, {}
-    for d in sorted((SET / "singlem").iterdir()):
+    for d in sorted((SET / ("kraken2" if A.source == "kraken2" else "singlem")).iterdir()):
         if not (d / "done").exists() or d.name not in runs.index or d.name in flagged:
             continue
         lib = runs[d.name]
@@ -110,7 +116,7 @@ def clr(shares, pseudo):
 
 
 def sm_pseudo(sh, tot):
-    if A.source == "otu":
+    if A.source in ("otu", "kraken2"):
         return 0.5 / tot.loc[sh.index]  # read counts: half a read, as the KO side
     return sh.where(sh > 0).min(1) / 2  # coverage: half the smallest non-zero share of the sample
 
@@ -147,7 +153,7 @@ def main():
     global OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("--rank", default="genus", choices=list(DEPTH))
-    ap.add_argument("--source", default="profile", choices=["profile", "otu"])
+    ap.add_argument("--source", default="profile", choices=["profile", "otu", "kraken2"])
     ap.add_argument("--drop-flagged", action="store_true")
     a = ap.parse_args()
     A.rank, A.source, A.drop_flagged = a.rank, a.source, a.drop_flagged

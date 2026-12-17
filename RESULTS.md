@@ -13452,3 +13452,31 @@ CACNXQ01 0.352, AG-339-G14 0.320 and MGIIa-L3 0.301; 16S → 16S for the same ge
 **What would test it properly.** The realistic use is adding a 16S study to the KO-trained model. So: train on the other
 cruises' KO targets plus I07N / I09N as either KO or 16S + offset, and score the I07N / I09N latitude blocks against KO.
 That gives the model its full signal and asks whether 16S-derived data substitute for metagenomes. Not run yet.
+
+## R130. Whole-read profiler pilot: Kraken2 + Bracken on GTDB r226, set up (2026-12-17; coverage project; not run)
+
+**Why.** SingleM fails the R119 bar (R127), and no quick variant rescues it (R128). Its ~59 marker genes give few reads
+per mid-abundance genus and per-cruise offsets. A profiler that classifies every read should behave more like the KO
+pipeline, which maps all reads. The user chose Kraken2 (2026-12-17): the download, not the profiling time, is the
+limit now.
+
+**Database.** Prebuilt Kraken2 + Bracken index of GTDB r226 species representatives (Langmead index zone, AWS; "Latest:
+October 2026 update" table). Entry `k2_gtdb_genome_reps_20250609`: built 2025-06-09, archive 500.9 GB, index 644.0 GB,
+Bracken k-mer distributions for 50, 75, 100, 150, 200, 250 and 300-mers. The same release as SingleM's metapackage
+(r232 is SingleM's; r226 is the newest prebuilt Kraken2 GTDB). The older GTDB r220 build (387 GB archive, 497 GB
+index) was not chosen. The index lives in RAM, so profiling needs nodes with more than ~680 GB; the setup job prints
+node memory per partition.
+
+**Jobs** (CLUSTER.md X17):
+- `cluster/setup_kraken2.sbatch` (service): conda env (kraken2, bracken); resumable download; unpack; MD5 check against
+  the published list; archive deleted after the check.
+- `cluster/kraken2_profile.sbatch` (morrill, one whole node per array task). The index is read into the page cache
+  once per task, then `kraken2 --memory-mapping --paired --confidence 0.1`, then Bracken at genus, family and order
+  (read length 150, threshold 10). Outputs go to `data/external/<set>/kraken2/<run>/`.
+- Reads: the public Bio-GO-SHIP set again, first 5 M read pairs per run (~0.7 TB; the full set is 1.60 TB). The reads
+  were deleted after SingleM (DELETE_FASTQ=1). The KO pipeline used each library's full depth (median 11.3 M pairs),
+  so the pilot is slightly disadvantaged for rare genera.
+
+**Test.** `scripts/singlem_granite_test.py --source kraken2` (and `--rank family|order`): Bracken read counts, then the
+same targets, model and matched-genus comparison as R127 / R128. The bar is unchanged: median R² on matched genera
+within 0.02 of the KO pipeline. NMF states are reported but not judged, because they are unstable (R128).

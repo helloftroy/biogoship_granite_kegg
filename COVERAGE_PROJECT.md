@@ -1,5 +1,10 @@
 # Coverage project: where should we sample next? (handoff for a new agent)
 
+> **Moved 2026-12-17 to https://github.com/helloftroy/Global-eDNAscapes** (user request). The coverage project's
+> docs, scripts, cluster jobs and new results (R131 onwards) continue there; this file, the coverage scripts here and
+> RESULTS.md R106-R130 are frozen copies. Data stay in this working tree; the new repo reads them from here.
+
+
 Started 2026-12-02 as groundwork for the next paper. It reuses the Bio-GO-SHIP × Granite repo
 (`/Users/hellpark/multimodal_seusmbol/biogoship_granite_kegg`) but is separate from the current paper. A different
 chat keeps cleaning up the current paper in the **same repo**, so expect concurrent commits (see Working rules).

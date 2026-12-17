@@ -1,0 +1,21 @@
+SingleM profiles 935, KO genus samples 935, in main-model set and both: 935
+  by cruise: C13.5/A13.5-2020 249, I09N-2016 239, I07N-2018 235, P18-2016 102, AMT28-2018 62, NH1418-2014 23, AE1319-2013 13, BVAL46-2011 12
+Genera in >= 90%: current 429, KO prokaryote 350, SingleM 25, matched on both 17
+  ko_current        429 genera, 526 tiles: pooled explained 0.177, median genus R2 0.064 (IQR -0.073-0.313)
+  ko_prok           350 genera, 526 tiles: pooled explained 0.203, median genus R2 0.110 (IQR -0.072-0.350)
+  singlem            25 genera, 526 tiles: pooled explained 0.028, median genus R2 -0.074 (IQR -0.146-0.072)
+  matched_ko         17 genera, 526 tiles: pooled explained 0.113, median genus R2 0.183 (IQR -0.097-0.318)
+  matched_singlem    17 genera, 526 tiles: pooled explained -0.025, median genus R2 -0.140 (IQR -0.170--0.056)
+  states_ko_prok states: 727 genera in >= 50% of samples
+  states_ko_prok   pooled state explained 0.194; per-state R2 0.44 0.32 -0.00 -0.09 0.23 0.59 -0.35 -0.11
+  states_singlem states: 74 genera in >= 50% of samples
+  states_singlem   pooled state explained 0.131; per-state R2 -0.20 0.50 0.29 -0.07 0.41 0.28 -0.12 0.32
+Matched genera (17): median R2 KO 0.183, SingleM -0.140; median paired difference -0.116 (IQR -0.417 to +0.111); SingleM higher for 8 of 17
+Median genus / state R2 by held-out cruise:
+target       ko_current  ko_prok  matched_ko  matched_singlem  singlem  states_ko_prok  states_singlem
+cruise                                                                                                
+AMT28             0.002    0.087       0.327            0.009    0.056           0.004           0.130
+C13.5/A13.5      -0.004    0.018      -0.002           -0.049   -0.035           0.111           0.148
+I07N             -0.208   -0.297      -0.360           -0.200   -0.292          -0.727          -0.585
+I09N             -0.440   -0.532      -0.682           -0.692   -0.910          -1.805          -2.010
+P18               0.027    0.111       0.088           -0.542   -0.229          -0.021          -0.050

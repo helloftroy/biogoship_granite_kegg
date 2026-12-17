@@ -13276,3 +13276,66 @@ zero. The KO pipeline maps all reads to a 605 GB reference and keeps the rare ta
 SingleM coverage) is shared. But per-genus targets shrink from ~300 to ~20 genera at the 90% rule. This matters for the
 R119 bar: "median genus R²" must be compared on the matched genera, not on each side's own set. Options if the long tail
 is needed: targets at family or order rank, a lower prevalence rule, or SingleM's OTU table instead of the taxonomy.
+
+**Full run (2026-12-17), all 935 public libraries.** Morrill `--check`: 935 of 935 profiled; Bacteria + Archaea reads
+40.3% (27.2-53.8); 59 markers (58-59); placed at genus or deeper 0.89 (0.83-0.92). 8 runs flagged for coverage < 20%
+of the median: SRR12479946, SRR13122181, SRR12479891, SRR12479875, SRR12480178, SRR12479993 (also markers < 80%),
+SRR12480121, SRR12480120. They are kept in the test. 935 samples on 526 tiles; cruises C13.5 249, I09N 239, I07N 235,
+P18 102, AMT28 62, NH1418 23, AE1319 13, BVAL46 12.
+
+| Target | Features | Pooled explained | Median R² (IQR) |
+|---|---:|---:|---|
+| ko_current (paper genus targets) | 429 | 0.177 | 0.064 (−0.073 to 0.313) |
+| ko_prok | 350 | 0.203 | 0.110 (−0.072 to 0.350) |
+| singlem | 25 | 0.028 | −0.074 (−0.146 to 0.072) |
+| matched_ko | 17 | 0.113 | 0.183 (−0.097 to 0.318) |
+| matched_singlem | 17 | −0.025 | −0.140 (−0.170 to −0.056) |
+| states_ko_prok (NMF k = 8, 727 genera) | 8 | 0.194 | per state 0.44 0.32 −0.00 −0.09 0.23 0.59 −0.35 −0.11 |
+| states_singlem (NMF k = 8, 74 genera) | 8 | 0.131 | per state −0.20 0.50 0.29 −0.07 0.41 0.28 −0.12 0.32 |
+
+On the 17 matched genera, the paired difference (SingleM − KO) has median −0.116 (IQR −0.417 to +0.111); SingleM is
+higher for 8 of 17.
+
+**Verdict against the proposed bar: SingleM fails.**
+- Matched genera: median R² −0.140 against 0.183 (gap 0.32, bar 0.02).
+- States: 0.131 against 0.194 (gap 0.063).
+
+Median R² by held-out cruise (matched_ko / matched_singlem; states ko / singlem):
+
+| Cruise | matched KO | matched SingleM | states KO | states SingleM |
+|---|---:|---:|---:|---:|
+| AMT28 | 0.327 | 0.009 | 0.004 | 0.130 |
+| C13.5/A13.5 | −0.002 | −0.049 | 0.111 | 0.148 |
+| I07N | −0.360 | −0.200 | −0.727 | −0.585 |
+| I09N | −0.682 | −0.692 | −1.805 | −2.010 |
+| P18 | 0.088 | −0.542 | −0.021 | −0.050 |
+
+Per matched genus (CLR over the 17; Pearson r of the SingleM and KO CLR across samples; held-out R² KO / SingleM):
+
+| Genus | r | R² KO | R² SingleM |
+|---|---:|---:|---:|
+| Marinisoma | 0.680 | 0.603 | −0.258 |
+| CACIJG01 | 0.698 | 0.575 | −0.318 |
+| UBA3439 | 0.868 | 0.477 | 0.361 |
+| Pelagibacter | 0.902 | 0.473 | 0.541 |
+| UBA8309 | 0.804 | 0.318 | −0.170 |
+| HIMB59 | 0.635 | 0.311 | −0.073 |
+| CACNXK01 | 0.781 | 0.294 | −0.073 |
+| Marisimplicoccus | 0.882 | 0.278 | −0.140 |
+| Prochlorococcus | 0.958 | 0.183 | 0.373 |
+| MED-G13 | 0.775 | 0.137 | −0.061 |
+| Actinomarina | 0.746 | 0.083 | −0.686 |
+| CACNXQ01 | 0.415 | −0.030 | 0.082 |
+| TMED112 | 0.709 | −0.097 | −0.056 |
+| UBA4421 | 0.785 | −0.260 | −0.164 |
+| Luminiphilus | 0.869 | −0.265 | −0.152 |
+| SAR86A | 0.826 | −0.286 | −0.148 |
+| CACLCV01 | 0.860 | −0.688 | −0.382 |
+
+**Why.** For the two most abundant genera SingleM predicts as well or better: Prochlorococcus 0.373 against 0.183, and
+Pelagibacter 0.541 against 0.473. For mid-abundance genera it fails even where the two methods agree well (r 0.68-0.88).
+The difference SingleM − KO has cruise structure: share of its variance between cruises, median over genera 0.138.
+P18 is the clearest case: mean CLR difference Marinisoma −1.03 (other cruises −0.22 to −0.57), CACIJG01 +0.98 (others
+−0.31 to +0.26), Actinomarina −0.89 (others −0.21 to −0.45). So SingleM adds per-cruise offsets that a held-out cruise
+cannot learn. This is on top of low-count noise from about 59 markers. Library type does not explain it: P18 is all one
+instrument (OBI_2631, 102), as are C13.5 (249) and I07N (235).

@@ -13480,3 +13480,37 @@ node memory per partition.
 **Test.** `scripts/singlem_granite_test.py --source kraken2` (and `--rank family|order`): Bracken read counts, then the
 same targets, model and matched-genus comparison as R127 / R128. The bar is unchanged: median R² on matched genera
 within 0.02 of the KO pipeline. NMF states are reported but not judged, because they are unstable (R128).
+
+### R85 addendum (2026-12-18): how much genus composition the NMF states explain
+
+Script: scripts/nmf_variance_explained.py. Space: Hellinger (square-root genus shares), as fitted.
+- Uncentred = 1 − RSS / Σx², the usual NMF figure. It counts the average community as explained.
+- Centred = 1 − RSS / Σ(x − column mean)², i.e. variation among samples.
+
+| Fit | Rows scored | Uncentred | Centred |
+|---|---|---:|---:|
+| Bio-GO-SHIP only, k = 4 (649 genus columns) | 1,215 BGS tiles | 0.8676 | 0.4758 |
+| **Bio-GO-SHIP only, k = 5** | 1,215 BGS tiles | **0.8847** | **0.5435** |
+| Bio-GO-SHIP only, k = 6 | 1,215 BGS tiles | 0.8926 | 0.5746 |
+| Bio-GO-SHIP only, k = 8 | 1,215 BGS tiles | 0.9047 | 0.6226 |
+| Joint k = 5 (185 columns) | all 1,404 rows | 0.8826 | 0.5769 |
+| Joint k = 5 | BGS rows | 0.9009 | 0.5703 |
+| Joint k = 8 | all 1,404 rows | 0.9136 | 0.6886 |
+| **Joint k = 8** | **BGS rows** | **0.9237** | **0.6692** |
+| Joint k = 8 | Tara | 0.9336 | 0.4229 |
+| Joint k = 8 | EMO BON | 0.7155 | 0.3103 |
+| Joint k = 8 | JGI | 0.8863 | 0.3360 |
+
+Granite R² of the states (held-out cruise):
+- **k = 5 (Fig 2c):** 0.37–0.88.
+- **Joint k = 8 on Bio-GO-SHIP (state_skill.csv):**
+  - The five Bio-GO-SHIP-like states: Tropical 0.80, Cold 0.82, Gyre 0.68, Prochlorococcus 0.36, "?" (Cool deep-mixed) −0.18.
+  - Coastal Synechococcus / Ostreococcus: 0.25.
+  - Nearshore and upwelling: ≈ 0 (−0.01, 0.01; these are rare on the cruises).
+  - Pooled: 0.53.
+
+**Reading.**
+- The bracketed "92%" matches only the uncentred joint k = 8 figure on Bio-GO-SHIP rows (92.4%).
+- For the five-state claim, the comparable figures are:
+  - 88.5% uncentred;
+  - 54% of the variation among samples (centred).

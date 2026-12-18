@@ -13514,3 +13514,67 @@ Granite R² of the states (held-out cruise):
 - For the five-state claim, the comparable figures are:
   - 88.5% uncentred;
   - 54% of the variation among samples (centred).
+
+### R85 addendum, part 2 (2026-12-18): is satellite colour better at predicting genes directly than through community states?
+
+Script: scripts/route_vs_direct_counts.py. Data: 3,933 core KOs (Table S1, plus nmf_route_ko.csv for the oracle). All
+R² are held-out cruise.
+
+**Median R²:**
+
+| Model | Median R² |
+|---|---:|
+| hel k = 5 community route | 0.1332 |
+| Granite direct (32 PCs) | 0.1054 |
+| Raw satellite (OLCI bands + SST) | 0.0632 |
+| Oracle (observed state fractions) | 0.2931 |
+
+- The route is ≥ Granite direct for 75.4% of KOs, and ≥ raw satellite for 83.6%.
+
+**Genes where a direct satellite model beats the route.** The satellite R² must itself be ≥ 0.1; R85's "29
+direct-ahead" count included KOs where both models are negative.
+
+| Margin over the route | KOs | Granite direct | Raw satellite |
+|---|---:|---:|---:|
+| ≥ 0.1 | 28 (0.7%) | 11 | 19 |
+| ≥ 0.05 | 101 (2.6%) | 60 | 57 |
+
+The 28 genes at ≥ 0.1:
+- **Pho regulon / phosphate transport:** phoB, phoU, ompR, pstS, pstA, pstB, pstC, phoH2.
+- **Aerobic anoxygenic phototrophy:** pufL, pufM, pucC (raw bands).
+- **Glycolate:** glcD, glcE.
+- **Other:** gtsA, phycocyanin cpcG, chrA, p19, ldhA, SELENBP1, splB, mtsT, adeR, mgsA, dhaL, K09386, K01594, TC.NCS2,
+  E3.5.5.1.
+
+At ≥ 0.05 the list adds:
+- more phycobilisome genes: cpcC, cpeC, cpeE, apcE;
+- narB, gtsB, ureAB, csoR, tenA, among others.
+
+**Pigment genes** (R² route / Granite direct / raw / temperature):
+
+| Gene | Route | Granite direct | Raw | Temperature |
+|---|---:|---:|---:|---:|
+| cpcC | 0.185 | 0.283 | 0.248 | 0.122 |
+| cpcG | 0.175 | 0.282 | 0.211 | 0.109 |
+| cpeC | 0.207 | 0.267 | 0.185 | 0.175 |
+| cpeE | 0.174 | 0.256 | 0.194 | 0.101 |
+| apcE | 0.131 | 0.206 | 0.169 | 0.004 |
+| cpeB | 0.624 | 0.621 | 0.517 | 0.645 |
+| cpeS | 0.641 | 0.647 | 0.553 | 0.668 |
+
+The PE:PC ratio (R83) also scores higher directly than through the route: Granite direct 0.231, community route 0.129,
+one band ratio alone 0.156–0.196.
+
+**Oracle comparison (not a "few genes" count).**
+- The route is ≥ 0.1 below the oracle for 2,132 KOs. This mostly reflects error in predicting the states from
+  Granite.
+- The oracle is < 0.1 for 698 of the 3,856 KOs with ceiling ≥ 0.3. Composition does not explain these, but satellite
+  mostly cannot either.
+
+**Reading.**
+- No: direct satellite colour is not generally better. Colour reaches genes mainly through community composition.
+  Through the states it does better than either direct model for most genes.
+- The exceptions are few (28, 0.7%; 101, 2.6% at a 0.05 margin) and biologically coherent:
+  - phosphate-stress genes;
+  - bacteriochlorophyll phototrophy;
+  - Synechococcus phycobilisome genes and their PE:PC ratio.

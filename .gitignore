@@ -82,3 +82,7 @@ data/external/packs/
 
 # Tara Pacific environmental context (Zenodo 6299409; 45 MB; re-download, see scripts/external_env.py)
 data/external/tara_pacific/source/env_context/
+
+# personal notes, kept local only
+/RESULTS.md
+/METHODS_RESULTS.md

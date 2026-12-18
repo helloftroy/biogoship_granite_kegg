@@ -13649,3 +13649,78 @@ The 33 KOs (oracle → best Granite):
 - Granite direct gains more (+0.06 to +0.10).
 - For the PE:PC ratio (R83), the band ratio alone (0.16–0.20) beats the route (0.13).
 - So "raw satellite was no better than the community model for pigments" holds only roughly.
+
+### R85 addendum, part 4 (2026-12-18): which genes the taxonomy oracle explains poorly
+
+Script: scripts/oracle_poor.py; output data/results/ko_composition/oracle_poor.csv.
+- **Oracle:** Fig 2a's genus composition × gene content.
+- **Scope:** core KOs with ceiling ≥ 0.3 (3,856).
+- **"Poor":** oracle < 25% of the ceiling.
+
+**Counts.**
+- **Poor:** 161 KOs (4.2%). Below 50% of the ceiling: 644 (16.7%). Oracle R² < 0: 27.
+- **By domain (poor / all):**
+
+  | Domain | Poor | All | Share |
+  |---|---:|---:|---:|
+  | Prokaryotic | 127 | 3,112 | 4.1% |
+  | Mixed | 31 | 482 | 6.4% |
+  | Eukaryotic | 3 | 262 | 1.1% |
+
+- **Poor vs rest, medians:**
+
+  | Measure | Poor | Rest |
+  |---|---:|---:|
+  | Genus coverage | 0.944 | 0.963 |
+  | Effective genera | 20.1 | 21.5 |
+  | Top-genus share | 0.236 | 0.254 |
+  | Ceiling | 0.696 | 0.745 |
+  | Route R² | 0.042 | 0.141 |
+  | Direct R² | 0.030 | 0.113 |
+
+  Not narrower, not less covered. Satellite also fails on them.
+- **Carriers:** Pelagibacter 43, Prochlorococcus_A 23, Actinomarina 17.
+- **Highest-share pathways (≥ 10 KOs):**
+
+  | Pathway | Poor / all | Share |
+  |---|---:|---:|
+  | Sulfur relay | 3/19 | 15.8% |
+  | Ribosome | 10/82 | 12.2% |
+  | Folate | 5/46 | 10.9% |
+  | Nucleotide sugars | 5/46 | 10.9% |
+  | Glycerophospholipid | 4/34 | 11.8% |
+  | Purine metabolism | 10/99 | 10.1% |
+  | LPS | 2/19 | 10.5% |
+  | Two-component | 8/103 | 7.8% |
+
+  Lowest share: cell motility 1.1%, transcription 0%, eukaryotic cellular community 0%.
+
+**Themes among the 161 (oracle R² / ceiling).**
+1. **Phosphorus scavenging:**
+   - Phosphonate uptake and breakdown: phnS −0.08 / 0.81; phnY −0.01 / 0.78; phnZ 0.04 / 0.76.
+   - Alkaline phosphatase phoA (ALP) 0.07 / 0.87.
+   - Arsenate response, linked to P stress: arsR 0.08 / 0.89; chrA 0.08 / 0.93.
+2. **Other nutrient and metal acquisition:**
+   - Nitrogen: urease ureAB 0.08 / 0.87; allantoicase alc 0.05 / 0.72; PRHOXNB (urate) 0.05 / 0.73.
+   - Sulfate: cysA 0.00 / 0.74.
+   - Metals: zurR −0.01 / 0.79; copC 0.05 / 0.87; mgtC −0.05 / 0.62; heme oxygenase hutZ 0.01 / 0.86; nickel SOD sodN
+     0.10 / 0.87.
+3. **Cell-surface and polysaccharide genes** (typically in hypervariable genomic islands): wza, wbiB, per, hddC,
+   TSTA3/fcl, lpxO, csgG, pgmB.
+4. **Defence and mobile elements:** restriction-modification mod and mcrB; phage baseplate W; recombinase spoIVCA.
+5. **SAR11 accessory metabolism:** creatinase, tatB, acoR, slcC (sulfolactate), moaC/mobA.
+6. **Mixed-domain ribosomal and organellar proteins:** RP-L11, L14, L24, L36, S12; groES; NDUFS7. Genus coverage is
+   0.56–0.73, so this is likely an organelle / annotation artefact rather than biology.
+7. **A few eukaryotic genes with almost no genus coverage:** CRB 0.02; α-1,3-glucan synthase 0.10.
+
+**Reading.**
+- Taxonomy fails mainly for flexible-genome genes, whose presence varies among strains within a genus:
+  - nutrient-scavenging systems, especially phosphorus (phosphonate, phoA, arsenate);
+  - urea and purine nitrogen;
+  - metals;
+  - surface polysaccharides;
+  - defence genes.
+- Narrow taxonomic distribution and missing taxa do not explain the failures.
+- These genes are also the hardest for satellite (route median 0.04), so they are hard in general, not a
+  taxonomy-specific weakness.
+- The core phosphate regulon (phoB/U/R, pst) is not in this group: the oracle explains it.

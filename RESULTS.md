@@ -13578,3 +13578,74 @@ one band ratio alone 0.156–0.196.
   - phosphate-stress genes;
   - bacteriochlorophyll phototrophy;
   - Synechococcus phycobilisome genes and their PE:PC ratio.
+
+### R85 addendum, part 3 (2026-12-18): genes the taxonomy oracle gets wrong; "much of" for the oracle
+
+Script: scripts/oracle_failures.py. The oracle is Fig 2a's: observed genus composition × per-genus gene content
+(training cruises), calibrated per KO. Data: 3,933 core KOs, held-out cruise.
+
+**How much the oracle recovers.**
+- Median R² 0.556, or **0.80 of the ceiling** (IQR 0.60–0.93).
+- By domain (share of ceiling): eukaryotic 0.89, mixed 0.72, prokaryotic 0.80.
+- ≥ 50% of the ceiling for 83.4% of KOs; ≥ 75% for 57.4%.
+- The oracle beats the route for 97.3% of KOs and Granite direct for 97.7%.
+- For comparison: route 0.133 (0.19 of the ceiling), direct 0.105 (0.15).
+
+**Oracle failures.** KOs where Granite (route or direct) beats the oracle, with Granite R² ≥ 0.1.
+
+| Granite beats the oracle by | KOs | Of which oracle < route < direct |
+|---|---:|---:|
+| ≥ 0.1 | 33 (0.8%) | 10 |
+| ≥ 0.05 | 49 (1.2%) | 12 |
+
+The 33 KOs (oracle → best Granite):
+- **Urease ureAB:** 0.08 → 0.28 (direct).
+- **Glutaminase glsA:** 0.13 → 0.47.
+- **Metal and siderophore uptake:**
+  - manganese transporter mntB 0.17 → 0.40;
+  - catecholate siderophore receptor fiu 0.26 → 0.42;
+  - ECF transporter mtsT 0.34 → 0.51.
+- **SAR11-carried accessory genes:** tatB −0.06 → 0.29, creatinase −0.05 → 0.21, acoR 0.03 → 0.29, hipO, poxB, lsrG,
+  moaC.
+- **Others:**
+  - α-1,3-glucan synthase (Pelagomonas) −0.02 → 0.37;
+  - dgkA, cysA, ams, thiY, petM, PMM, K07069.
+- **Ribosomal proteins of mixed read domain:** RP-L11, RP-L14, RP-L35, RP-L36. These are likely an
+  organelle / annotation artefact.
+
+**The phosphate genes are not oracle failures** (R²: oracle / route / direct / raw):
+
+| Gene | Oracle | Route | Direct | Raw |
+|---|---:|---:|---:|---:|
+| phoB | 0.31 | 0.04 | 0.15 | 0.23 |
+| phoU | 0.33 | 0.06 | 0.17 | 0.24 |
+| phoR | 0.40 | −0.11 | 0.01 | 0.06 |
+| ompR | 0.66 | 0.05 | 0.16 | 0.09 |
+| pstS | 0.48 | 0.36 | 0.39 | 0.47 |
+| pstB | 0.44 | 0.37 | 0.42 | 0.47 |
+
+- **Pattern:** route < direct ≤ oracle. Taxonomy explains the phosphate genes; the five states do not resolve the
+  carriers well enough.
+- **Urease is the only clear oracle < route < direct case among the named examples:**
+
+  | Gene | Oracle | Route | Direct |
+  |---|---:|---:|---:|
+  | ureAB | 0.08 | 0.19 | 0.28 |
+
+  ureC and urtA follow the oracle (0.43 and 0.63).
+- **Pigment genes have very high oracle R²:** cpcC 0.88, cpeE 0.78, cpcG 0.75, cpeC 0.62. They are
+  taxonomy-determined; the satellite falls short because it cannot resolve Synechococcus composition.
+
+**Pigments, raw satellite vs route** (R²):
+
+| Gene | Raw satellite | Route |
+|---|---:|---:|
+| cpcC | 0.25 | 0.18 |
+| cpcG | 0.21 | 0.17 |
+| cpeE | 0.19 | 0.17 |
+| cpeC | 0.18 | 0.21 |
+
+- Raw is modestly ahead for three of the four (+0.02 to +0.06).
+- Granite direct gains more (+0.06 to +0.10).
+- For the PE:PC ratio (R83), the band ratio alone (0.16–0.20) beats the route (0.13).
+- So "raw satellite was no better than the community model for pigments" holds only roughly.
